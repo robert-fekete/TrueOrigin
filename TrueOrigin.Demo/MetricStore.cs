@@ -18,64 +18,79 @@ namespace TrueOrigin.Demo
 
         public void Insert(MetricPoint point)
         {
-            var day = point.TimestampUtc.Date;
+            var day = point.TimestampUtc;
             string dir = Path.Combine(_root, point.Topic);
             Directory.CreateDirectory(dir);
 
-            string file = Path.Combine(dir, $"{day:yyyyMMdd}.log");
+            string file = Path.Combine(dir, $"{day:yyyyMMddHHmm}.log");
+            var aggregators = ReadAggregators(file);
 
-            string line = $"{point.TimestampUtc:o}|{point.Subtopic}|{point.Value}";
-            File.AppendAllLines(file, new[] { line });
+            if (!aggregators.ContainsKey(point.Subtopic))
+            {
+                aggregators.Add(point.Subtopic, new MetricAggregator(point.TimestampUtc, point.Value, point.Value, point.Value, 1));
+            }
+            else
+            {
+                aggregators[point.Subtopic].Add(point.Value);
+            }
+
+            var lines = new List<string>();
+            foreach (var key in aggregators.Keys)
+            {
+                var line = aggregators[key].Serialize(key);
+                lines.Add(line);
+            }
+            File.WriteAllLines(file, lines);
         }
 
         public Dictionary<string, List<(DateTime, double)>> Query(MetricQuery query)
         {
             var result = new Dictionary<string, List<(DateTime, double)>>();
 
-            DateTime current = query.From.Date;
-            while (current <= query.To.Date)
+            DateTime current = query.From;
+            while (current <= query.To)
             {
-                string file = Path.Combine(_root, query.Topic, $"{current:yyyyMMdd}.log");
+                string file = Path.Combine(_root, query.Topic, $"{current:yyyyMMddHHmm}.log");
                 if (File.Exists(file))
                 {
-                    foreach (var line in File.ReadAllLines(file))
+                    var aggregators = ReadAggregators(file);
+                    foreach(var subTopic in aggregators.Keys)
                     {
-                        var parts = line.Split('|');
-                        if (parts.Length != 3) continue;
-
-                        if (!DateTime.TryParse(parts[0], out var ts)) continue;
-                        if (ts < query.From || ts > query.To) continue;
-
-                        var sub = parts[1];
-                        if (!double.TryParse(parts[2], out var value)) continue;
-
-                        var bucket = new DateTime((ts.Ticks / query.BucketSize.Ticks) * query.BucketSize.Ticks, DateTimeKind.Utc);
-
-                        if (!result.TryGetValue(sub, out var list))
+                        if (!result.TryGetValue(subTopic, out var list))
                         {
                             list = new List<(DateTime, double)>();
-                            result[sub] = list;
+                            result[subTopic] = list;
                         }
 
-                        // Find existing bucket or create new
-                        var found = list.FindIndex(x => x.Item1 == bucket);
-                        if (found >= 0)
-                        {
-                            var existing = list[found];
-                            var updated = Aggregate(query.Aggregation, existing.Item2, value, 1); // naive count 1
-                            list[found] = (bucket, updated);
-                        }
-                        else
-                        {
-                            list.Add((bucket, value));
-                        }
+                        result[subTopic].Add((aggregators[subTopic].timestamp, aggregators[subTopic].Get(query.Aggregation)));
                     }
                 }
 
-                current = current.AddDays(1);
+                current = current.AddMinutes(1);
             }
 
             return result;
+        }
+
+        private static Dictionary<string, MetricAggregator> ReadAggregators(string file)
+        {
+            var aggregators = new Dictionary<string, MetricAggregator>();
+            if (File.Exists(file))
+            {
+                foreach (var line in File.ReadAllLines(file))
+                {
+                    var parts = line.Split('|');
+                    var timestamp = parts[0];
+                    var subtopic = parts[1];
+                    var min = double.Parse(parts[2]);
+                    var max = double.Parse(parts[3]);
+                    var sum = double.Parse(parts[4]);
+                    var count = int.Parse(parts[5]);
+                    aggregators.Add(subtopic, new MetricAggregator(DateTime.Parse(timestamp), min, max, sum, count));
+                }
+            }
+
+            return aggregators;
         }
 
         private double Aggregate(AggregationType type, double existing, double newValue, int count)
