@@ -2,7 +2,7 @@
 
 namespace TrueOrigin.Benchmark
 {
-    internal class Benchmark
+    internal class Benchmark :IDisposable
     {
         private readonly IPublisher publisherStrategy;
         private readonly IConsumer consumerStrategy;
@@ -91,6 +91,18 @@ namespace TrueOrigin.Benchmark
                 //Console.WriteLine("Starting consuming");
                 await consumerStrategy.Run(ConsumeCallback, consumerReadyEvent, cts.Token);
                 //Console.WriteLine("Finished consuming");
+            }
+        }
+
+        public void Dispose()
+        {
+            if (publisherStrategy is IDisposable d1 && d1 is not null)
+            {
+                d1.Dispose();
+            }
+            if (consumerStrategy is IDisposable d2 && d2 is not null)
+            {
+                d2.Dispose();
             }
         }
     }

@@ -8,7 +8,7 @@ namespace TrueOrigin.Benchmark
         {
             var maybe = 1000000;
             var config = new BenchmarkConfig();
-            var testPlan = new TestPlan(new[] { "Baseline", "HddFileReuse", "SsdFileReuse" }, 5, 10000, config);
+            var testPlan = new TestPlan(new[] { /*"Baseline", "HddFileReuse", "SsdFileReuse",*/  "UdpConnectionReuse" }, 5, 100000, config);
             testPlan.Run();
         }
     }

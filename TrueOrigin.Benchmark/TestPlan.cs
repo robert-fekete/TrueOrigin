@@ -26,19 +26,21 @@ namespace TrueOrigin.Benchmark
             {
                 foreach(var testCase in testCases)
                 {
-                    var benchmark = Create(testCase);
-                    var elapsedTimes = benchmark.Run();
-                    Console.WriteLine($"{i + 1}. {testCase}: {elapsedTimes.PublishTime}/{elapsedTimes.TotalTime}");
-                    if (!publishDurations.ContainsKey(testCase))
+                    using (var benchmark = Create(testCase))
                     {
-                        publishDurations[testCase] = new TimeSpan();
+                        var elapsedTimes = benchmark.Run();
+                        Console.WriteLine($"{i + 1}. {testCase}: {elapsedTimes.PublishTime}/{elapsedTimes.TotalTime}");
+                        if (!publishDurations.ContainsKey(testCase))
+                        {
+                            publishDurations[testCase] = new TimeSpan();
+                        }
+                        publishDurations[testCase] = publishDurations[testCase].Add(elapsedTimes.PublishTime);
+                        if (!totalDurations.ContainsKey(testCase))
+                        {
+                            totalDurations[testCase] = new TimeSpan();
+                        }
+                        totalDurations[testCase] = totalDurations[testCase].Add(elapsedTimes.TotalTime);
                     }
-                    publishDurations[testCase] = publishDurations[testCase].Add(elapsedTimes.PublishTime);
-                    if (!totalDurations.ContainsKey(testCase))
-                    {
-                        totalDurations[testCase] = new TimeSpan();
-                    }
-                    totalDurations[testCase] = totalDurations[testCase].Add(elapsedTimes.TotalTime);
                 }
             }
 
@@ -87,7 +89,14 @@ namespace TrueOrigin.Benchmark
                         var benchmark = new Benchmark(publisher, consumer, number);
                         return benchmark;
                     }
-
+                case "UdpConnectionReuse":
+                    {
+                        var port = 34568;
+                        var publisher = new UdpPublisher(port);
+                        var consumer = new UdpConsumer(port);
+                        var benchmark = new Benchmark(publisher, consumer, number);
+                        return benchmark;
+                    }
                 default:
                     throw new Exception($"Invalid test case name: {name}");
             }
