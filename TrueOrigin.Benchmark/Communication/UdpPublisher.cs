@@ -24,9 +24,10 @@ namespace TrueOrigin.Benchmark.Communication
         {
             if (client is null)
             {
+                //Console.Out.WriteLine($"Connecting to server");
                 client = new UdpClient("127.0.0.1", port);
             }
-
+            //Console.Out.WriteLine($"Publishing {data}");
             var bytes = BitConverter.GetBytes(data);
             await client.SendAsync(bytes, token);
         }

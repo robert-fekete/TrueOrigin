@@ -15,6 +15,7 @@ namespace TrueOrigin.Benchmark.Communication
         public async Task Run(Action<long> callback, ManualResetEventSlim consumerReadyEvent, CancellationToken token)
         {
             var task = Loop(callback, token);
+            //Console.Out.WriteLine($"Setting ready flag");
             consumerReadyEvent.Set();
             await task;
         }
@@ -25,6 +26,7 @@ namespace TrueOrigin.Benchmark.Communication
             {
                 while (!token.IsCancellationRequested)
                 {
+                    //Console.Out.WriteLine($"Server listening...");
                     var received = await client.ReceiveAsync(token);
                     var data = BitConverter.ToInt64(received.Buffer);
                     callback(data);
