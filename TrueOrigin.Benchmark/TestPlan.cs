@@ -97,6 +97,14 @@ namespace TrueOrigin.Benchmark
                         var benchmark = new Benchmark(publisher, consumer, number);
                         return benchmark;
                     }
+                case "TcpConnectionReuse":
+                    {
+                        var port = 34568;
+                        var publisher = new TcpPublisher(port);
+                        var consumer = new TcpConsumer(port);
+                        var benchmark = new Benchmark(publisher, consumer, number);
+                        return benchmark;
+                    }
                 default:
                     throw new Exception($"Invalid test case name: {name}");
             }
