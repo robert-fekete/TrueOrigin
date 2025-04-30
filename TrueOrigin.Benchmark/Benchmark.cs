@@ -8,6 +8,7 @@ namespace TrueOrigin.Benchmark
         private readonly IConsumer consumerStrategy;
         private readonly ManualResetEventSlim startEvent = new();
         private readonly ManualResetEventSlim consumerReadyEvent = new();
+        private readonly ManualResetEventSlim publishingFinishedEvent = new();
         private readonly ManualResetEventSlim endEvent = new();
         private readonly Thread producerThread;
         private readonly Thread consumerThread;
@@ -23,7 +24,7 @@ namespace TrueOrigin.Benchmark
             consumerThread = new Thread(Consume);
         }
 
-        public TimeSpan Run()
+        public (TimeSpan PublishTime, TimeSpan TotalTime) Run()
         {
             consumerThread.Start();
             producerThread.Start();
@@ -32,10 +33,10 @@ namespace TrueOrigin.Benchmark
             stopwatch.Start();
             startEvent.Set();
 
-            while (!endEvent.IsSet)
-            {
-                Thread.Sleep(10);
-            }
+            publishingFinishedEvent.Wait();
+            var publishTime = stopwatch.Elapsed;
+
+            endEvent.Wait();
 
             stopwatch.Stop();
             //Console.WriteLine(stopwatch.Elapsed);
@@ -43,7 +44,7 @@ namespace TrueOrigin.Benchmark
             consumerThread.Join();
             producerThread.Join();
 
-            return stopwatch.Elapsed;
+            return (publishTime, stopwatch.Elapsed);
         }
 
         private async void Produce(object? obj)
@@ -60,6 +61,7 @@ namespace TrueOrigin.Benchmark
                         {
                             await publisherStrategy.Publish(iter, cts.Token);
                         }
+                        publishingFinishedEvent.Set();
                         //Console.WriteLine("Finished producing");
                     }
                 }

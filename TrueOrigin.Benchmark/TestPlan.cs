@@ -9,7 +9,8 @@ namespace TrueOrigin.Benchmark
         private readonly int iterations;
         private readonly int number;
         private readonly BenchmarkConfig config;
-        private readonly Dictionary<string, TimeSpan> durations = new();
+        private readonly Dictionary<string, TimeSpan> publishDurations = new();
+        private readonly Dictionary<string, TimeSpan> totalDurations = new();
 
         public TestPlan(string[] testCases, int iterations, int number, BenchmarkConfig config)
         {
@@ -26,20 +27,25 @@ namespace TrueOrigin.Benchmark
                 foreach(var testCase in testCases)
                 {
                     var benchmark = Create(testCase);
-                    var elapsed = benchmark.Run();
-                    Console.WriteLine($"{i + 1}. {testCase}: {elapsed}");
-                    if (!durations.ContainsKey(testCase))
+                    var elapsedTimes = benchmark.Run();
+                    Console.WriteLine($"{i + 1}. {testCase}: {elapsedTimes.PublishTime}/{elapsedTimes.TotalTime}");
+                    if (!publishDurations.ContainsKey(testCase))
                     {
-                        durations[testCase] = new TimeSpan();
+                        publishDurations[testCase] = new TimeSpan();
                     }
-                    durations[testCase] = durations[testCase].Add(elapsed);
+                    publishDurations[testCase] = publishDurations[testCase].Add(elapsedTimes.PublishTime);
+                    if (!totalDurations.ContainsKey(testCase))
+                    {
+                        totalDurations[testCase] = new TimeSpan();
+                    }
+                    totalDurations[testCase] = totalDurations[testCase].Add(elapsedTimes.TotalTime);
                 }
             }
 
             foreach(var testCase in testCases)
             {
                 //Console.WriteLine($"Total {testCase}: {durations[testCase]}");
-                Console.WriteLine($"Avg. {testCase}: {durations[testCase] / iterations}");
+                Console.WriteLine($"Avg. {testCase}: {publishDurations[testCase] / iterations}/{totalDurations[testCase] / iterations}");
             }
         }
 
