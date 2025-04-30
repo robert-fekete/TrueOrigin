@@ -1,8 +1,8 @@
 ﻿namespace TrueOrigin.Benchmark.Configuration
 {
-    internal class BenchmarkConfig
+    public class BenchmarkConfig : IBenchmarkConfig
     {
-        public string HddBusFolder = @"D:\TrueOrigin\Bus";
-        public string SsdBusFolder = @"C:\Users\Roberto\Downloads\Test";
+        public string HddBusFolder { get; set; } = @"D:\TrueOrigin\Bus";
+        public string SsdBusFolder { get; set; } = @"C:\Users\Roberto\Downloads\Test";
     }
 }

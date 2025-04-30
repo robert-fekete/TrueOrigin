@@ -8,11 +8,11 @@ namespace TrueOrigin.Benchmark
         private readonly string[] testCases;
         private readonly int iterations;
         private readonly int number;
-        private readonly BenchmarkConfig config;
+        private readonly IBenchmarkConfig config;
         private readonly Dictionary<string, TimeSpan> publishDurations = new();
         private readonly Dictionary<string, TimeSpan> totalDurations = new();
 
-        public TestPlan(string[] testCases, int iterations, int number, BenchmarkConfig config)
+        public TestPlan(string[] testCases, int iterations, int number, IBenchmarkConfig config)
         {
             this.testCases = testCases;
             this.iterations = iterations;
