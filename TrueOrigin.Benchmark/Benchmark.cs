@@ -59,7 +59,7 @@ namespace TrueOrigin.Benchmark
                     {
                         for (; iter < number; iter++)
                         {
-                            await publisherStrategy.Publish(iter, cts.Token);
+                            await publisherStrategy.Publish(iter*99, cts.Token);
                         }
                         publishingFinishedEvent.Set();
                         //Console.WriteLine("Finished producing");
@@ -76,7 +76,7 @@ namespace TrueOrigin.Benchmark
                 var data = new List<long>();
                 void ConsumeCallback(long value)
                 {
-                    //Console.WriteLine($"Consuming {iter}");
+                    //Console.WriteLine($"Consuming {value}");
                     iter++;
                     data.Add(value);
                     //Console.WriteLine($"{iter} - {number}");
