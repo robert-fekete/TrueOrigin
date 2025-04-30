@@ -7,8 +7,8 @@ namespace TrueOrigin.Benchmark
         static void Main(string[] args)
         {
             var maybe = 1000000;
-            var config = new BenchmarkConfig();
-            var testPlan = new TestPlan(new[] { /*"Baseline", "HddFileReuse", "SsdFileReuse",*/  "UdpConnectionReuse" }, 5, 100000, config);
+            var config = new BenchmarkConfigProd();
+            var testPlan = new TestPlan(new[] { "Baseline", "HddFileReuse", "SsdFileReuse", /*"UdpConnectionReuse",*/ "TcpConnectionReuse" }, 5, 10000, config);
             testPlan.Run();
         }
     }
