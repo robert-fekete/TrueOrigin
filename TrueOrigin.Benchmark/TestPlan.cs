@@ -26,6 +26,7 @@ namespace TrueOrigin.Benchmark
             {
                 foreach(var testCase in testCases)
                 {
+                    //Console.WriteLine($"Creating benchmark for {testCase}");
                     using (var benchmark = Create(testCase))
                     {
                         var elapsedTimes = benchmark.Run();

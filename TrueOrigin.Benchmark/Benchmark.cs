@@ -26,16 +26,20 @@ namespace TrueOrigin.Benchmark
 
         public (TimeSpan PublishTime, TimeSpan TotalTime) Run()
         {
+            //Console.WriteLine("Starting consumer");
             consumerThread.Start();
+            //Console.WriteLine("Starting publisher");
             producerThread.Start();
 
             var stopwatch = new Stopwatch();
             stopwatch.Start();
             startEvent.Set();
 
+            //Console.WriteLine("Waiting for finished event");
             publishingFinishedEvent.Wait();
             var publishTime = stopwatch.Elapsed;
 
+            //Console.WriteLine("Waiting for final end event");
             endEvent.Wait();
 
             stopwatch.Stop();
@@ -76,7 +80,7 @@ namespace TrueOrigin.Benchmark
                 var data = new List<long>();
                 void ConsumeCallback(long value)
                 {
-                    //Console.WriteLine($"Consuming {value}");
+                    //Console.WriteLine($"Consuming {iter}. {value / 99}");
                     iter++;
                     data.Add(value);
                     //Console.WriteLine($"{iter} - {number}");
