@@ -6,7 +6,7 @@ namespace TrueOrigin.Core
 {
     public static class ServiceCollectionExtensions
     {
-        public static void RegisterMetricPublishers(this IServiceCollection services, IConfiguration config)
+        public static void RegisterMetricsServices(this IServiceCollection services, IConfiguration config)
         {
             services.AddSingleton<BucketStartTimeConverter>();
             services.AddSingleton<IMetricsStore, InMemoryStore>();

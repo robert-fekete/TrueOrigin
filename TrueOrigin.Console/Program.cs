@@ -94,7 +94,7 @@ namespace TrueOrigin.Console
         private static void RegisterServices(ServiceCollection services, IConfigurationRoot configuration)
         {
             services.RegisterLogger(configuration);
-            services.RegisterMetricPublishers(configuration);
+            services.RegisterMetricsServices(configuration);
             services.RegisterMetricsClient(configuration.GetSection("MetricsConfig"));
             //services.RegisterConfig<OfflineDataStoreConfiguration>(configuration.GetSection("OfflineDataStoreConfiguration"));
             //services.RegisterConfig<ExecutionEngineConfiguration>(configuration.GetSection("ExecutionEngineConfiguration"));
