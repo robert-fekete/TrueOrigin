@@ -17,10 +17,10 @@ namespace TrueOrigin.Client.Publishing
         private readonly ManualResetEventSlim workPublished = new();
         private readonly Thread worker;
         private readonly MetricsConfig config;
-        private readonly IMetricsService metricsService;
+        private readonly FilePublisher filePublisher;
 
         public MetricsBackgroundService(MetricsConfig config,
-                                        IMetricsService metricsService,
+                                        FilePublisher filePublisher,
                                         MetricsBufferObjectPool objectPool,
                                         ILogger logger)
         {
@@ -30,7 +30,7 @@ namespace TrueOrigin.Client.Publishing
             };
             workPublished.Reset();
             this.config = config;
-            this.metricsService = metricsService;
+            this.filePublisher = filePublisher;
             this.objectPool = objectPool;
             this.logger = logger;
         }
@@ -40,7 +40,7 @@ namespace TrueOrigin.Client.Publishing
             return new MetricsClient(queue, workPublished, objectPool);
         }
 
-        public void ProcessQueue()
+        public async void ProcessQueue()
         {
             while (true)
             {
@@ -51,7 +51,7 @@ namespace TrueOrigin.Client.Publishing
                 {
                     if (queue.TryDequeue(out var dataPoint))
                     {
-                        metricsService.Insert(dataPoint, CancellationToken.None);
+                        await filePublisher.Publish(dataPoint, CancellationToken.None);
                         objectPool.Return(dataPoint);
                     }
                 }

@@ -5,6 +5,7 @@ namespace TrueOrigin.Client.Configuration
     internal class MetricsConfig
     {
         public string PublishFolderPath { get; set; }
+        public string PublishFilePrefix { get; set; }
         public TimeSpan LoopSleepTime { get; set; }
     }
 }

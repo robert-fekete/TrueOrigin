@@ -21,16 +21,18 @@
             Value = value;
         }
 
-        public void Serialize(byte[] buffer)
+        public int Serialize(byte[] buffer)
         {
             //if (buffer.Length < TOTAL_SIZE)
             //{
             //    throw new ArgumentException($"Buffer size {buffer.Length} is too small. {TOTAL_SIZE} bytes are needed");
             //}
 
+            buffer[0] = 65;
+            return 2;
         }
 
-        public void Deserialize(byte[] buffer)
+        public void Deserialize(ReadOnlySpan<byte> buffer)
         {
 
         }
