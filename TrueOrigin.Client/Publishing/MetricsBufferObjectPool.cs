@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using TrueOrigin.Core;
 
-namespace TrueOrigin.Client
+namespace TrueOrigin.Client.Publishing
 {
     internal class MetricsBufferObjectPool
     {
@@ -41,7 +41,7 @@ namespace TrueOrigin.Client
 
         private void Populate(int additionalCapacity)
         {
-            for(int i = 0; i < additionalCapacity; i++)
+            for (int i = 0; i < additionalCapacity; i++)
             {
                 pool.Push(new());
             }

@@ -3,6 +3,7 @@ using Common.Primitives.Initializable;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TrueOrigin.Client.Configuration;
+using TrueOrigin.Client.Publishing;
 
 namespace TrueOrigin.Client
 {

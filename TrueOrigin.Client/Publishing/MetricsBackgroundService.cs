@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using TrueOrigin.Client.Configuration;
 using TrueOrigin.Core;
 
-namespace TrueOrigin.Client
+namespace TrueOrigin.Client.Publishing
 {
     internal class MetricsBackgroundService : IInitializable
     {
@@ -47,7 +47,7 @@ namespace TrueOrigin.Client
                 workPublished.Wait(config.LoopSleepTime);
 
                 logger.LogTrace($"There are {queue.Count} items in the metrics queue to process");
-                while(queue.Count > 0)
+                while (queue.Count > 0)
                 {
                     if (queue.TryDequeue(out var dataPoint))
                     {

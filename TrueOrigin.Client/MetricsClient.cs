@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Threading;
+using TrueOrigin.Client.Publishing;
 using TrueOrigin.Core;
 
 namespace TrueOrigin.Client
