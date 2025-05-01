@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+    <PropertyGroup>
+        <Authors>robert-fekete</Authors>
+        <PackageId>RF.TrueOrigin.Client</PackageId>
+        <Description>
+            This package includes the client for the TrueOrigin metrics service
+        </Description>
+        <RepositoryUrl>https://github.com/robert-fekete/Common</RepositoryUrl>
+        <Version>0.0.1</Version>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    </PropertyGroup>
+
+</Project>
