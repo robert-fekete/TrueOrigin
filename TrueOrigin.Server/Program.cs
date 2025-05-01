@@ -1,0 +1,84 @@
+using Common.Core.Log;
+using Common.Primitives.Initializable;
+using Common.Primitives.Log;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using TrueOrigin.Core;
+using TrueOrigin.Server.Configuration;
+using Common.DependencyInjection;
+using TrueOrigin.Server.Processing;
+using System;
+
+namespace TrueOrigin.Server
+{
+    public class Program
+    {
+        public static async Task Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+            //foreach (var kvp in builder.Configuration.AsEnumerable())
+            //{
+            //    Console.WriteLine($"{kvp.Key} = {kvp.Value}");
+            //}
+
+            // Add services to the container.
+            RegisterServices(builder.Services, builder.Configuration);
+
+            builder.Services.AddControllers();
+            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthorization();
+
+
+            app.MapControllers();
+
+            var logger = app.Services.GetRequiredService<ILogger>();
+            logger.LogInfo("Starting the application");
+            var initializables = app.Services.GetRequiredService<IEnumerable<IInitializable>>();
+            await ValidateInitializables(initializables, logger, CancellationToken.None);
+
+            app.Run();
+        }
+
+        static async Task ValidateInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
+        {
+            await logger.LogInfoAsync("Initializing objects", token);
+            var count = 0;
+            foreach (var initializable in initializables)
+            {
+                await initializable.InitAsync(token);
+                count++;
+            }
+            await logger.LogInfoAsync($"Successfully initialized {count} initializables", token);
+        }
+
+        private static void RegisterServices(IServiceCollection services, IConfigurationRoot configuration)
+        {
+            services.RegisterConfig<MetricsConfig>(configuration.GetSection("MetricsConfig"));
+            services.RegisterLogger(configuration);
+            services.RegisterMetricsServices(configuration);
+
+            services.AddSingleton<FileProcessor>();
+            services.AddHostedService<MetricsProcessingService>();
+        }
+    }
+}

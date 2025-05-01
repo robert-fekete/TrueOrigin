@@ -2,7 +2,7 @@
 {
     public class MetricDataBuffer
     {
-        private const int TOTAL_SIZE = 6 * 8;
+        public const int TOTAL_SIZE = 6 * 8;
 
         public string Namespace { get; private set; }
         public string Topic { get; private set; }
