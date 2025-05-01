@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TrueOrigin.Client\TrueOrigin.Client.csproj" />
     <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
   </ItemGroup>
 

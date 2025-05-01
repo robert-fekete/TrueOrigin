@@ -5,6 +5,7 @@ using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TrueOrigin.Client;
 using TrueOrigin.Core;
 
 namespace TrueOrigin.Console
@@ -22,18 +23,25 @@ namespace TrueOrigin.Console
 
             //var service = serviceProvider.GetRequiredService<AgentCreator>();
             var service = serviceProvider.GetRequiredService<IMetricsService>();
+            var client = serviceProvider.GetRequiredService<IMetricsClient>();
 
             var now = DateTime.UtcNow;
-            var data = new MetricDataBuffer();
-            data.Reset("Test", "Data", "default", "default", now, 1);
-            await service.Insert(data, cancellationToken);
-            data.Reset("Test", "Data", "default", "default", now.AddMinutes(1), 2);
-            await service.Insert(data, cancellationToken);
-            data.Reset("Test", "Data", "default", "default", now.AddMinutes(90), 4);
-            await service.Insert(data, cancellationToken);
-            data.Reset("Test", "Data", "default", "default", now.AddMinutes(91), 2);
-            await service.Insert(data, cancellationToken);
+            client.Emit("Test", "Data", "default", "default", 1);
+            client.Emit("Test", "Data", "default", "default", 3);
+            client.Emit("Test", "Data", "default", "default", 6);
+            client.Emit("Test", "Data", "default", "default", 7);
 
+            //var data = new MetricDataBuffer();
+            //data.Reset("Test", "Data", "default", "default", now, 1);
+            //await service.Insert(data, cancellationToken);
+            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(1), 2);
+            //await service.Insert(data, cancellationToken);
+            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(90), 4);
+            //await service.Insert(data, cancellationToken);
+            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(91), 2);
+            //await service.Insert(data, cancellationToken);
+
+            Thread.Sleep(100);
             var result = await service.Query("Test", "Data", now.AddMinutes(-10), now.AddHours(2), BucketSize.Size1m, cancellationToken);
             System.Console.WriteLine("Minute results");
             foreach (var item in result.OrderBy(i => i.Timestamp))
@@ -41,7 +49,7 @@ namespace TrueOrigin.Console
                 System.Console.WriteLine(item);
             }
             var result2 = await service.Query("Test", "Data", now.AddMinutes(-20), now.AddHours(2), BucketSize.Size1h, cancellationToken);
-            System.Console.WriteLine("Minute results");
+            System.Console.WriteLine("Hour results");
             foreach (var item in result2.OrderBy(i => i.Timestamp))
             {
                 System.Console.WriteLine(item);
@@ -87,6 +95,7 @@ namespace TrueOrigin.Console
         {
             services.RegisterLogger(configuration);
             services.RegisterMetricPublishers(configuration);
+            services.RegisterMetricsClient(configuration.GetSection("MetricsConfig"));
             //services.RegisterConfig<OfflineDataStoreConfiguration>(configuration.GetSection("OfflineDataStoreConfiguration"));
             //services.RegisterConfig<ExecutionEngineConfiguration>(configuration.GetSection("ExecutionEngineConfiguration"));
 

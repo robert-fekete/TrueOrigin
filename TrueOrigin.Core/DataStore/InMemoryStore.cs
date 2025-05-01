@@ -40,7 +40,7 @@
 
             if (!stores.ContainsKey(key))
             {
-                throw new InvalidOperationException($"Topic store doesn't exist {@namespace}:{topic}");
+                return Task.FromResult(Enumerable.Empty<DataPoint>());
             }
 
             return stores[key].Query(from, to, bucketSize, cancellationToken);

@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Concurrent;
+using System.Threading;
+using TrueOrigin.Core;
+
+namespace TrueOrigin.Client
+{
+    internal class MetricsClient : IMetricsClient
+    {
+        private readonly ConcurrentQueue<MetricDataBuffer> queue;
+        private readonly ManualResetEventSlim workPublished;
+        private readonly MetricsBufferObjectPool objectPool;
+
+        public MetricsClient(ConcurrentQueue<MetricDataBuffer> queue, ManualResetEventSlim workPublished, MetricsBufferObjectPool objectPool)
+        {
+            this.queue = queue;
+            this.workPublished = workPublished;
+            this.objectPool = objectPool;
+        }
+
+        public void Emit(string @namespace, string topic, string instance, string type, long value)
+        {
+            var dataPoint = objectPool.Rent();
+            dataPoint.Reset(@namespace, topic, instance, type, DateTime.UtcNow, value);
+            queue.Enqueue(dataPoint);
+            workPublished.Set();
+        }
+    }
+}

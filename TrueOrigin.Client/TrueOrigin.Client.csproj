@@ -6,6 +6,21 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="7.0.0" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="7.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Options" Version="7.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="7.0.0" />
+        <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.0" />
+        <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
+    </ItemGroup>
+
+
+    <ItemGroup>
+      <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
+    </ItemGroup>
+    
     <PropertyGroup>
         <Authors>robert-fekete</Authors>
         <PackageId>RF.TrueOrigin.Client</PackageId>
