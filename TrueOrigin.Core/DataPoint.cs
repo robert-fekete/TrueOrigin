@@ -1,0 +1,30 @@
+﻿namespace TrueOrigin.Core
+{
+    public class DataPoint
+    {
+        public DataPoint(string instance, string type, DateTime timestamp, long min, long max, long sum, long count)
+        {
+            Instance = instance;
+            Type = type;
+            Timestamp = timestamp;
+            Min = min;
+            Max = max;
+            Sum = sum;
+            Count = count;
+        }
+
+        public string Instance { get; }
+        public string Type { get; }
+        public DateTime Timestamp { get; }
+        public long Min { get; }
+        public long Max { get; }
+        public long Sum { get; }
+        public long Count { get; }
+        public decimal Average => ((decimal)Sum) / Count;
+
+        public override string ToString()
+        {
+            return $"{Timestamp} {Instance}\\{Type}: Min[{Min}], Max[{Max}], Sum[{Sum}], Count[{Count}], Avg[{Average}]";
+        }
+    }
+}

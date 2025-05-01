@@ -6,6 +6,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Benchmark", "Tru
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Demo", "TrueOrigin.Demo\TrueOrigin.Demo.csproj", "{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Core", "TrueOrigin.Core\TrueOrigin.Core.csproj", "{74A41BA3-A01B-49BB-8076-16B827A1D85A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Console", "TrueOrigin.Console\TrueOrigin.Console.csproj", "{71799013-DB2A-4F83-8E34-DD628D0F0B5E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,6 +24,14 @@ Global
 		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Release|Any CPU.Build.0 = Release|Any CPU
+		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71799013-DB2A-4F83-8E34-DD628D0F0B5E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71799013-DB2A-4F83-8E34-DD628D0F0B5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71799013-DB2A-4F83-8E34-DD628D0F0B5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71799013-DB2A-4F83-8E34-DD628D0F0B5E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
