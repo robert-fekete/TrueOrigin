@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -14,7 +15,8 @@ namespace TrueOrigin.Server.Processing
         private readonly MetricsConfig config;
         private readonly IMetricsService metricsService;
         private readonly ILogger logger;
-        private readonly byte[] buffer = new byte[MetricDataBuffer.TOTAL_SIZE];
+        private readonly byte[] dataBuffer = new byte[4096];
+        private readonly byte[] sizeBuffer = new byte[4];
         private readonly MetricDataBuffer metricData = new();
 
         public FileProcessor(MetricsConfig config, IMetricsService metricsService, ILogger logger)
@@ -47,16 +49,36 @@ namespace TrueOrigin.Server.Processing
                     using(var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
                         var bytesRead = 0;
-                        do
+                        var endReached = false;
+                        while(!endReached)
                         {
-                            bytesRead = await stream.ReadAsync(buffer.AsMemory(0, MetricDataBuffer.TOTAL_SIZE), cancellationToken);
-                            if (bytesRead == MetricDataBuffer.TOTAL_SIZE)
+                            bytesRead = await stream.ReadAsync(sizeBuffer, 0, 4, cancellationToken);
+                            if (bytesRead == 0)
                             {
-                                metricData.Deserialize(buffer);
-                                await metricsService.Insert(metricData, cancellationToken);
+                                endReached = true;
+                                break;
                             }
+                            else if (bytesRead != 4)
+                            {
+                                throw new InvalidOperationException($"{bytesRead} was read instead of 4, something is wrong");
+                            }
+
+                            int size = BinaryPrimitives.ReadInt32BigEndian(sizeBuffer);
+                            bytesRead = await stream.ReadAsync(dataBuffer, 0, size, cancellationToken);
+                            if (bytesRead == 0)
+                            {
+                                endReached = true;
+                                break;
+                            }
+                            else if (bytesRead != size)
+                            {
+                                throw new InvalidOperationException($"{bytesRead} was read instead of {size}, something is wrong");
+                            }
+
+                            metricData.Deserialize(dataBuffer);
+                            await logger.LogTraceAsync($"Deserialized data point: {metricData}", cancellationToken);
+                            await metricsService.Insert(metricData, cancellationToken);
                         }
-                        while (bytesRead > 0);
                     }
                     await logger.LogDebugAsync($"Finished processing file {filePath}", cancellationToken);
                     File.Delete(filePath);

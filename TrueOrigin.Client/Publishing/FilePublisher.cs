@@ -16,7 +16,9 @@ namespace TrueOrigin.Client.Publishing
 
         private readonly MetricsConfig config;
         private readonly ILogger logger;
-        private readonly byte[] buffer = new byte[4096];
+        private readonly Timer rotationTimer;
+        private readonly byte[] dataBuffer = new byte[4096];
+        private readonly byte[] sizeBuffer = new byte[4];
 
         private FileStream? stream;
         private string inProgressFilePath = string.Empty;
@@ -29,7 +31,7 @@ namespace TrueOrigin.Client.Publishing
             this.logger = logger;
         }
 
-        public async Task Publish(MetricDataBuffer dataBuffer, CancellationToken cancellationToken)
+        public async Task Publish(MetricDataBuffer metricsData, CancellationToken cancellationToken)
         {
             try
             {
@@ -40,8 +42,11 @@ namespace TrueOrigin.Client.Publishing
                     throw new InvalidOperationException($"File stream is null after rotating");
                 }
 
-                var size = dataBuffer.Serialize(buffer);
-                await stream.WriteAsync(buffer, 0, size, cancellationToken);
+                await logger.LogTraceAsync($"Serializing data point: {metricsData}", cancellationToken);
+                var size = metricsData.Serialize(dataBuffer);
+                BinaryPrimitives.WriteInt32BigEndian(sizeBuffer, size);
+                await stream.WriteAsync(sizeBuffer, 0, 4, cancellationToken);
+                await stream.WriteAsync(dataBuffer, 0, size, cancellationToken);
 
                 await stream.FlushAsync(cancellationToken); // TODO We might have to remove this if it hinders performance?
                 
@@ -53,23 +58,33 @@ namespace TrueOrigin.Client.Publishing
             }
         }
 
-        private void RotateFileIfNeeded()
+        private async Task RotateFileIfNeeded(CancellationToken cancellationToken)
         {
             var utcNow = DateTime.UtcNow;
-            if (utcNow.Hour == currentHour && utcNow.Minute == currentMinute)
+                if (!IsRotationNeeded(utcNow))
             {
+                    await logger.LogTraceAsync($"Ingestion file rotation is not needed", cancellationToken);
                 return;
             }
+
+                await logger.LogDebugAsync($"Rotating metrics ingestion file", cancellationToken);
+                CloseCurrentFile();
+
+                inProgressFilePath = CreateFilePath(utcNow);
+                stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+        private void CloseCurrentFile()
+        {
+            // TODO: We should call this function when the process stops/crashes, to close off the current file
+            // Note: We probably need to use some _crash suffix for the file, otherwise when the process restarts
+            // in the same minute it will try to use the same file name and there might be clashes
             stream?.Dispose();
+            stream = null;
 
             if (File.Exists(inProgressFilePath))
             {
                 var readyFilePath = inProgressFilePath.Replace(IN_PROGRESS_EXTENSION, READY_EXTENSION);
                 File.Move(inProgressFilePath, readyFilePath);
             }
-
-            inProgressFilePath = CreateFilePath(utcNow);
-            stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
         }
 
         private string CreateFilePath(DateTime utcNow)
@@ -79,14 +94,26 @@ namespace TrueOrigin.Client.Publishing
             return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
         }
 
-        public Task InitAsync(CancellationToken cancellationToken)
+        public async Task InitAsync(CancellationToken cancellationToken)
         {
             if (!Directory.Exists(config.PublishFolderPath))
             {
+                await logger.LogInfoAsync($"Metrics publish folder doesn't exist. Creating {config.PublishFolderPath}", cancellationToken);
                 Directory.CreateDirectory(config.PublishFolderPath);
             }
+        }
 
-            return Task.CompletedTask;
+        private bool IsRotationNeeded(DateTime utcNow)
+        {
+            if (utcNow.Hour == currentHour && utcNow.Minute == currentMinute)
+            {
+                    return false;
+        }
+            else
+            {
+                // Hour or minute is different, we need to rotate
+                return true;
+            }
         }
     }
 }
