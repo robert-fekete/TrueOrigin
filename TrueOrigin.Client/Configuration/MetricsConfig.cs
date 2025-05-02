@@ -6,6 +6,7 @@ namespace TrueOrigin.Client.Configuration
     {
         public string PublishFolderPath { get; set; }
         public string PublishFilePrefix { get; set; }
+        public bool IsDebugFileRotation { get; set; }
         public TimeSpan LoopSleepTime { get; set; }
     }
 }

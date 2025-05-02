@@ -1,6 +1,7 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,6 +25,7 @@ namespace TrueOrigin.Client.Publishing
         private string inProgressFilePath = string.Empty;
         private int currentHour = 100;
         private int currentMinute = 100;
+        private int currentSecond = 100;
 
         public FilePublisher(MetricsConfig config, ILogger logger)
         {
@@ -35,7 +37,7 @@ namespace TrueOrigin.Client.Publishing
         {
             try
             {
-                RotateFileIfNeeded();
+                await RotateFileIfNeeded(cancellationToken);
 
                 if (stream is null)
                 {
@@ -91,7 +93,15 @@ namespace TrueOrigin.Client.Publishing
         {
             currentHour = utcNow.Hour;
             currentMinute = utcNow.Minute;
+            currentSecond = utcNow.Second;
+            if (config.IsDebugFileRotation)
+            {
+                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmmss}{IN_PROGRESS_EXTENSION}");
+            }
+            else
+            {
             return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
+        }
         }
 
         public async Task InitAsync(CancellationToken cancellationToken)
@@ -107,8 +117,25 @@ namespace TrueOrigin.Client.Publishing
         {
             if (utcNow.Hour == currentHour && utcNow.Minute == currentMinute)
             {
+                if (!config.IsDebugFileRotation)
+                {
+                    // If seconds rotation is disabled we don't need to rotate
+                    return false;
+                }
+                else
+                {
+                    if (utcNow.Second == currentSecond)
+                    {
+                        // If seconds rotation is enabled, but we are in the same second then we don't need to rotate
                     return false;
         }
+            else
+            {
+                        // We need to rotate
+                        return true;
+                    }
+                }
+            }
             else
             {
                 // Hour or minute is different, we need to rotate
