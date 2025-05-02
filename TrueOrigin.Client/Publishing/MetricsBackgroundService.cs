@@ -38,12 +38,12 @@ namespace TrueOrigin.Client.Publishing
             this.logger = logger;
 
             queueSizeReportingTimer = new ReportingTimer(config.QueueSizeReportingInterval);
-            queueSizeDataPoint.Reset("Namespace", "Metrics", "Queue Size", "default", DateTime.UtcNow, 0);
+            queueSizeDataPoint.Reset(config.DefaultNamespace, "Metrics", "Queue Size", "default", DateTime.UtcNow, 0);
         }
 
         public IMetricsClient CreateClient()
         {
-            return new MetricsClient(queue, workPublished, objectPool);
+            return new MetricsClient(config, queue, workPublished, objectPool);
         }
 
         public async void ProcessQueue()
