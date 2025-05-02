@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
@@ -18,6 +19,8 @@ namespace TrueOrigin.Client.Publishing
         private readonly Thread worker;
         private readonly MetricsConfig config;
         private readonly FilePublisher filePublisher;
+        private readonly ReportingTimer queueSizeReportingTimer;
+        private readonly MetricDataBuffer queueSizeDataPoint = new();
 
         public MetricsBackgroundService(MetricsConfig config,
                                         FilePublisher filePublisher,
@@ -33,6 +36,9 @@ namespace TrueOrigin.Client.Publishing
             this.filePublisher = filePublisher;
             this.objectPool = objectPool;
             this.logger = logger;
+
+            queueSizeReportingTimer = new ReportingTimer(config.QueueSizeReportingInterval);
+            queueSizeDataPoint.Reset("Namespace", "Metrics", "Queue Size", "default", DateTime.UtcNow, 0);
         }
 
         public IMetricsClient CreateClient()
@@ -42,10 +48,13 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
+            queueSizeReportingTimer.Set();
+
             while (true)
             {
                 workPublished.Wait(config.LoopSleepTime);
 
+                await ReportQueueSize();
                 logger.LogTrace($"There are {queue.Count} items in the metrics queue to process");
                 while (queue.Count > 0)
                 {
@@ -59,6 +68,19 @@ namespace TrueOrigin.Client.Publishing
                 logger.LogTrace($"Finished processing the metrics queue");
                 workPublished.Reset();
             }
+        }
+
+        private async Task ReportQueueSize()
+        {
+            if (!queueSizeReportingTimer.IsTime())
+            {
+                return;
+            }
+
+            queueSizeDataPoint.Reset(DateTime.UtcNow, queue.Count);
+            await filePublisher.Publish(queueSizeDataPoint, CancellationToken.None);
+
+            queueSizeReportingTimer.Set();
         }
 
         async Task IInitializable.InitAsync(CancellationToken cancellationToken)

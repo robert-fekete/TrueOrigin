@@ -22,6 +22,12 @@ namespace TrueOrigin.Core
             Value = value;
         }
 
+        public void Reset(DateTime timestamp, long value)
+        {
+            Timestamp = timestamp;
+            Value = value;
+        }
+
         public int Serialize(byte[] buffer)
         {
             var estimatedSize = EstimateSize();
