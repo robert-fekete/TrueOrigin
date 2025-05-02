@@ -43,7 +43,7 @@ namespace TrueOrigin.Core
             offset = WriteString(offset, span, Type);
             offset = WriteLong(offset, span, Timestamp.Ticks);
             offset = WriteLong(offset, span, Value);
-            Console.WriteLine(BitConverter.ToString(buffer[..estimatedSize].ToArray()));
+            //Console.WriteLine(BitConverter.ToString(buffer[..estimatedSize].ToArray()));
 
             return offset;
         }
@@ -52,7 +52,7 @@ namespace TrueOrigin.Core
         {
             // Size was already read by the caller code
             var offset = 0;
-            Console.WriteLine(BitConverter.ToString(buffer[..70].ToArray()));
+            //Console.WriteLine(BitConverter.ToString(buffer[..70].ToArray()));
             (Namespace, offset) = ReadString(offset, buffer);
             (Topic, offset) = ReadString(offset, buffer);
             (Instance, offset) = ReadString(offset, buffer);
