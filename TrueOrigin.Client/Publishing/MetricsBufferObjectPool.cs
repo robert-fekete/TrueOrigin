@@ -6,11 +6,12 @@ namespace TrueOrigin.Client.Publishing
 {
     internal class MetricsBufferObjectPool
     {
-        private const int STARTING_CAPACITY = 100;
-        private const int INCREMENT = 100;
+        private const int STARTING_CAPACITY = 1000;
+        private const int INCREMENT = 1000;
         private readonly Stack<MetricDataBuffer> pool = new();
         private readonly object poolLock = new();
         private readonly ILogger logger;
+        private int size = 0;
 
         public MetricsBufferObjectPool(ILogger logger)
         {
@@ -24,8 +25,8 @@ namespace TrueOrigin.Client.Publishing
             {
                 if (pool.Count == 0)
                 {
-                    logger.LogWarning($"Object pool is empty, increasing by {INCREMENT}");
                     Populate(INCREMENT);
+                    //logger.LogWarning($"Object pool is empty, increasing by {INCREMENT}. New size: {size}");
                 }
                 return pool.Pop();
             }
@@ -45,6 +46,7 @@ namespace TrueOrigin.Client.Publishing
             {
                 pool.Push(new());
             }
+            size += additionalCapacity;
         }
     }
 }
