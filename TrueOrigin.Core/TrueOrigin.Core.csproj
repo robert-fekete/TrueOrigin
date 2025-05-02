@@ -15,4 +15,9 @@
     <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
   </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="TrueOrigin.Core.Tests" />
+    </ItemGroup>
+
+
 </Project>

@@ -8,7 +8,7 @@ namespace TrueOrigin.Core.DataStore.Cache
     {
         private readonly CatalogService catalogService;
         private readonly ILogger logger;
-        private readonly WriteThroughCache<(long, string, string), MetricDefinitionEntry> cache;
+        private readonly WriteThroughCache<MetricDefinitionEntry, (long, string, string)> cache;
 
         public MetricDefinitionCache(CatalogService catalogService, ILogger logger)
         {
@@ -18,9 +18,9 @@ namespace TrueOrigin.Core.DataStore.Cache
             cache = new("Metric definition", CreateMetricDefinitionEntry, TransformEntryToValue, GetAllMetricDefinitions, logger);
         }
 
-        public async Task<long> GetIdId((long, string, string) value, CancellationToken cancellationToken)
+        public async Task<long> GetId((long, string, string) value, CancellationToken cancellationToken)
         {
-            return await cache.GetIdId(value, cancellationToken);
+            return await cache.GetId(value, cancellationToken);
         }
 
         public Task<(long, string, string)> GetValue(long id, CancellationToken cancellationToken)

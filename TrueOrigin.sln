@@ -14,6 +14,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Client", "TrueOr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Server", "TrueOrigin.Server\TrueOrigin.Server.csproj", "{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Core.Tests", "TrueOrigin.Core.Tests\TrueOrigin.Core.Tests.csproj", "{C66F1B88-3031-4E30-AA36-6BD72663094F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{65778FF2-7FD6-4A64-9058-B9A356148700}"
+	ProjectSection(SolutionItems) = preProject
+		generate_coverage.ps1 = generate_coverage.ps1
+		run_coverage.cmd = run_coverage.cmd
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -44,6 +52,10 @@ Global
 		{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

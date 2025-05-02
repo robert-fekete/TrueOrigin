@@ -79,6 +79,7 @@ ipch/
 
 # DotCover is a Code Coverage Tool
 *.dotCover
+coveragereport
 
 # Click-Once directory
 publish/

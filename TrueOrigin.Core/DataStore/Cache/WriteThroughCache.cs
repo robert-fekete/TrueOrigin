@@ -3,7 +3,7 @@ using TrueOrigin.Core.Catalog;
 
 namespace TrueOrigin.Core.DataStore.Cache
 {
-    internal class WriteThroughCache<TValue, TEntry> : ICache<TValue> where TValue : notnull where TEntry : IEntry
+    internal class WriteThroughCache<TEntry, TValue> : ICache<TValue> where TValue : notnull where TEntry : IEntry
     {
         private readonly Dictionary<TValue, long> valueToIdMap = new();
         private readonly Dictionary<long, TValue> idToValue = new();
@@ -18,7 +18,7 @@ namespace TrueOrigin.Core.DataStore.Cache
         public WriteThroughCache(string name,
                                  Func<TValue, CancellationToken, Task<TEntry>> createEntryCallback,
                                  Func<TEntry, TValue> transformEntryCallback,
-                                 Func<CancellationToken, Task<IEnumerable<TEntry>>> getAllEntriesCallback
+                                 Func<CancellationToken, Task<IEnumerable<TEntry>>> getAllEntriesCallback,
                                  ILogger logger)
         {
             this.createEntryCallback = createEntryCallback;
@@ -27,9 +27,9 @@ namespace TrueOrigin.Core.DataStore.Cache
             this.logger = logger;
         }
 
-        public async Task<long> GetIdId(TValue value, CancellationToken cancellationToken)
+        public async Task<long> GetId(TValue value, CancellationToken cancellationToken)
         {
-            cacheLock.EnterReadLock();
+            cacheLock.EnterUpgradeableReadLock();
             try
             {
                 if (!valueToIdMap.ContainsKey(value))
@@ -41,7 +41,7 @@ namespace TrueOrigin.Core.DataStore.Cache
             }
             finally
             {
-                cacheLock.ExitReadLock();
+                cacheLock.ExitUpgradeableReadLock();
             }
         }
 
@@ -65,19 +65,23 @@ namespace TrueOrigin.Core.DataStore.Cache
 
         public async Task<TValue> GetValue(long id, CancellationToken cancellationToken)
         {
-            cacheLock.EnterReadLock();
+            cacheLock.EnterUpgradeableReadLock();
             try
             {
                 if (!idToValue.ContainsKey(id))
                 {
                     await ForceReloadCache(id, cancellationToken);
+                    if (!idToValue.ContainsKey(id))
+                    {
+                        throw new EntryNotFoundException($"Entry with ID {id} is not in the DB");
+                    }
                 }
 
                 return idToValue[id];
             }
             finally
             {
-                cacheLock.ExitReadLock();
+                cacheLock.ExitUpgradeableReadLock();
             }
         }
 

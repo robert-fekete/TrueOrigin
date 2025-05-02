@@ -8,7 +8,7 @@ namespace TrueOrigin.Core.DataStore.Cache
     {
         private readonly CatalogService catalogService;
         private readonly ILogger logger;
-        private readonly WriteThroughCache<(string Namespace, string Topic), TopicEntry> cache;
+        private readonly WriteThroughCache<TopicEntry, (string Namespace, string Topic)> cache;
 
         public TopicCache(CatalogService catalogService, ILogger logger)
         {
@@ -18,9 +18,9 @@ namespace TrueOrigin.Core.DataStore.Cache
             cache = new("Topic", CreateTopicEntry, TransformEntryToValue, GetAllTopics, logger);
         }
 
-        public async Task<long> GetIdId((string, string) value, CancellationToken cancellationToken)
+        public async Task<long> GetId((string, string) value, CancellationToken cancellationToken)
         {
-            return await cache.GetIdId(value, cancellationToken);
+            return await cache.GetId(value, cancellationToken);
         }
 
         public Task<(string, string)> GetValue(long id, CancellationToken cancellationToken)
