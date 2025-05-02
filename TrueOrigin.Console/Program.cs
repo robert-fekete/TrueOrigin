@@ -1,6 +1,5 @@
 ﻿using Common.Core.Extensions;
 using Common.Core.Log;
-using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using Microsoft.Extensions.Configuration;
@@ -23,37 +22,35 @@ namespace TrueOrigin.Console
 
             //var service = serviceProvider.GetRequiredService<AgentCreator>();
             var service = serviceProvider.GetRequiredService<IMetricsService>();
-            var client = serviceProvider.GetRequiredService<IMetricsClient>();
+            var client1 = serviceProvider.GetRequiredService<IMetricsClient>();
+            var client2 = serviceProvider.GetRequiredService<IMetricsClient>();
 
-            var now = DateTime.UtcNow;
-            client.Emit("Test", "Data", "default", "default", 1);
-            client.Emit("Test", "Data", "default", "default", 3);
-            client.Emit("Test", "Data", "default", "default", 6);
-            client.Emit("Test", "Data", "default", "default", 7);
+            var emitter1 = new Emitter(client1, "Test emitter 1");
+            var emitter2 = new Emitter(client2, "Test emitter 2");
 
-            //var data = new MetricDataBuffer();
-            //data.Reset("Test", "Data", "default", "default", now, 1);
-            //await service.Insert(data, cancellationToken);
-            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(1), 2);
-            //await service.Insert(data, cancellationToken);
-            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(90), 4);
-            //await service.Insert(data, cancellationToken);
-            //data.Reset("Test", "Data", "default", "default", now.AddMinutes(91), 2);
-            //await service.Insert(data, cancellationToken);
-
-            Thread.Sleep(100);
-            var result = await service.Query("Test", "Data", now.AddMinutes(-10), now.AddHours(2), BucketSize.Size1m, cancellationToken);
-            System.Console.WriteLine("Minute results");
-            foreach (var item in result.OrderBy(i => i.Timestamp))
+            emitter1.Start();
+            emitter2.Start();
+            
+            for(int i = 0; i < 5; i++)
             {
-                System.Console.WriteLine(item);
+                Thread.Sleep(60 * 1000);
             }
-            var result2 = await service.Query("Test", "Data", now.AddMinutes(-20), now.AddHours(2), BucketSize.Size1h, cancellationToken);
-            System.Console.WriteLine("Hour results");
-            foreach (var item in result2.OrderBy(i => i.Timestamp))
-            {
-                System.Console.WriteLine(item);
-            }
+
+            emitter1.Stop();
+            emitter2.Stop();
+
+            //var result = await service.Query("Test", "Data", now.AddMinutes(-10), now.AddHours(2), BucketSize.Size1m, cancellationToken);
+            //System.Console.WriteLine("Minute results");
+            //foreach (var item in result.OrderBy(i => i.Timestamp))
+            //{
+            //    System.Console.WriteLine(item);
+            //}
+            //var result2 = await service.Query("Test", "Data", now.AddMinutes(-20), now.AddHours(2), BucketSize.Size1h, cancellationToken);
+            //System.Console.WriteLine("Hour results");
+            //foreach (var item in result2.OrderBy(i => i.Timestamp))
+            //{
+            //    System.Console.WriteLine(item);
+            //}
         }
 
 
