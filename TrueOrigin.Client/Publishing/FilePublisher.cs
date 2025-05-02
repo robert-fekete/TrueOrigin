@@ -17,7 +17,6 @@ namespace TrueOrigin.Client.Publishing
 
         private readonly MetricsConfig config;
         private readonly ILogger logger;
-        private readonly Timer rotationTimer;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
 
@@ -51,7 +50,7 @@ namespace TrueOrigin.Client.Publishing
                 await stream.WriteAsync(dataBuffer, 0, size, cancellationToken);
 
                 await stream.FlushAsync(cancellationToken); // TODO We might have to remove this if it hinders performance?
-                
+
                 await logger.LogDebugAsync($"Wrote file with size {size}", cancellationToken);
             }
             catch (Exception ex)
@@ -63,17 +62,19 @@ namespace TrueOrigin.Client.Publishing
         private async Task RotateFileIfNeeded(CancellationToken cancellationToken)
         {
             var utcNow = DateTime.UtcNow;
-                if (!IsRotationNeeded(utcNow))
+            if (!IsRotationNeeded(utcNow))
             {
-                    await logger.LogTraceAsync($"Ingestion file rotation is not needed", cancellationToken);
+                await logger.LogTraceAsync($"Ingestion file rotation is not needed", cancellationToken);
                 return;
             }
 
-                await logger.LogDebugAsync($"Rotating metrics ingestion file", cancellationToken);
-                CloseCurrentFile();
+            await logger.LogDebugAsync($"Rotating metrics ingestion file", cancellationToken);
+            CloseCurrentFile();
 
-                inProgressFilePath = CreateFilePath(utcNow);
-                stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+            inProgressFilePath = CreateFilePath(utcNow);
+            stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+        }
+
         private void CloseCurrentFile()
         {
             // TODO: We should call this function when the process stops/crashes, to close off the current file
@@ -100,8 +101,8 @@ namespace TrueOrigin.Client.Publishing
             }
             else
             {
-            return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
-        }
+                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
+            }
         }
 
         public async Task InitAsync(CancellationToken cancellationToken)
@@ -127,10 +128,10 @@ namespace TrueOrigin.Client.Publishing
                     if (utcNow.Second == currentSecond)
                     {
                         // If seconds rotation is enabled, but we are in the same second then we don't need to rotate
-                    return false;
-        }
-            else
-            {
+                        return false;
+                    }
+                    else
+                    {
                         // We need to rotate
                         return true;
                     }
