@@ -2,25 +2,21 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33723.286
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Benchmark", "TrueOrigin.Benchmark\TrueOrigin.Benchmark.csproj", "{13C53AB0-B6DF-480D-A1DC-11E86668E78B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Benchmark", "TrueOrigin.Benchmark\TrueOrigin.Benchmark.csproj", "{13C53AB0-B6DF-480D-A1DC-11E86668E78B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Demo", "TrueOrigin.Demo\TrueOrigin.Demo.csproj", "{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Demo", "TrueOrigin.Demo\TrueOrigin.Demo.csproj", "{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Core", "TrueOrigin.Core\TrueOrigin.Core.csproj", "{74A41BA3-A01B-49BB-8076-16B827A1D85A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Core", "TrueOrigin.Core\TrueOrigin.Core.csproj", "{74A41BA3-A01B-49BB-8076-16B827A1D85A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Console", "TrueOrigin.Console\TrueOrigin.Console.csproj", "{71799013-DB2A-4F83-8E34-DD628D0F0B5E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Console", "TrueOrigin.Console\TrueOrigin.Console.csproj", "{71799013-DB2A-4F83-8E34-DD628D0F0B5E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Client", "TrueOrigin.Client\TrueOrigin.Client.csproj", "{BBDCF7B7-25E5-4ACA-B12F-68A9B7C8EF99}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Client", "TrueOrigin.Client\TrueOrigin.Client.csproj", "{BBDCF7B7-25E5-4ACA-B12F-68A9B7C8EF99}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Server", "TrueOrigin.Server\TrueOrigin.Server.csproj", "{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Server", "TrueOrigin.Server\TrueOrigin.Server.csproj", "{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Core.Tests", "TrueOrigin.Core.Tests\TrueOrigin.Core.Tests.csproj", "{C66F1B88-3031-4E30-AA36-6BD72663094F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Core.Tests", "TrueOrigin.Core.Tests\TrueOrigin.Core.Tests.csproj", "{C66F1B88-3031-4E30-AA36-6BD72663094F}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{65778FF2-7FD6-4A64-9058-B9A356148700}"
-	ProjectSection(SolutionItems) = preProject
-		generate_coverage.ps1 = generate_coverage.ps1
-		run_coverage.cmd = run_coverage.cmd
-	EndProjectSection
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.Tooling", "TrueOrigin.Tooling\TrueOrigin.Tooling.csproj", "{C7FF6043-AA20-44DB-833B-2A65EEE39507}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -56,6 +52,10 @@ Global
 		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C66F1B88-3031-4E30-AA36-6BD72663094F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7FF6043-AA20-44DB-833B-2A65EEE39507}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7FF6043-AA20-44DB-833B-2A65EEE39507}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7FF6043-AA20-44DB-833B-2A65EEE39507}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7FF6043-AA20-44DB-833B-2A65EEE39507}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
