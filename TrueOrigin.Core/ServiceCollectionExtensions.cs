@@ -17,6 +17,7 @@ namespace TrueOrigin.Core
     {
         public static void RegisterMetricsServices(this IServiceCollection services, IConfigurationSection config)
         {
+            services.RegisterConfig<MetricsStoreConfiguration>(config);
             services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
 
             services.AddSingleton<CatalogService>();
@@ -32,7 +33,8 @@ namespace TrueOrigin.Core
             services.AddSingleton<MetricDefinitionCache>(new[] { typeof(IInitializable) });
 
             services.AddSingleton<BucketStartTimeConverter>();
-            services.AddSingleton<IMetricsStore, InMemoryStore>();
+            services.AddSingleton<SegmentFileFactory>();
+            services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
         }
     }

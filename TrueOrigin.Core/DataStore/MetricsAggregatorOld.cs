@@ -1,13 +1,13 @@
 ﻿namespace TrueOrigin.Core.DataStore
 {
-    internal class MetricsAggregator
+    internal class MetricsAggregatorOld
     {
         private long min = long.MaxValue;
         private long max = long.MinValue;
         private long sum = 0;
         private long count = 0;
 
-        public MetricsAggregator(DateTime bucketStart, long subTopicId)
+        public MetricsAggregatorOld(DateTime bucketStart, long subTopicId)
         {
             BucketStart = bucketStart;
             SubTopicId = subTopicId;

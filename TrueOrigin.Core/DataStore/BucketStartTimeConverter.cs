@@ -2,6 +2,11 @@
 {
     internal class BucketStartTimeConverter
     {
+        public DateTime CalculateSegmentFileDate(DateTime timestamp)
+        {
+            return timestamp.Date;
+        }
+
         public DateTime CalculateBucketStart(DateTime timestamp, BucketSize bucketSize)
         {
             switch(bucketSize)

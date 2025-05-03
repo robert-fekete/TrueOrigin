@@ -2,7 +2,7 @@
 {
     internal class InMemoryTopicStore
     {
-        private readonly Dictionary<BucketSize, Dictionary<(DateTime, long), MetricsAggregator>> store = new();
+        private readonly Dictionary<BucketSize, Dictionary<(DateTime, long), MetricsAggregatorOld>> store = new();
         private readonly BucketStartTimeConverter timeConverter;
 
         public InMemoryTopicStore(BucketStartTimeConverter timeConverter)
@@ -15,7 +15,7 @@
             this.timeConverter = timeConverter;
         }
 
-        public Task<MetricsAggregator> GetAggregator(long subTopicId, DateTime timestamp, BucketSize bucketSize, CancellationToken cancellationToken)
+        public Task<MetricsAggregatorOld> GetAggregator(long subTopicId, DateTime timestamp, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             var buckets = store[bucketSize];
             var bucketStart = timeConverter.CalculateBucketStart(timestamp, bucketSize);
@@ -29,7 +29,7 @@
             return Task.FromResult(buckets[key]);
         }
 
-        public Task UpdateAggregator(BucketSize bucketSize, MetricsAggregator aggregator, CancellationToken cancellationToken)
+        public Task UpdateAggregator(BucketSize bucketSize, MetricsAggregatorOld aggregator, CancellationToken cancellationToken)
         {
             var buckets = store[bucketSize];
             var key = (aggregator.BucketStart, aggregator.SubTopicId);
@@ -44,9 +44,9 @@
             return Task.FromResult(buckets[key]);
         }
 
-        internal Task<IEnumerable<MetricsAggregator>> Query(DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
+        internal Task<IEnumerable<MetricsAggregatorOld>> Query(DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            var result = new List<MetricsAggregator>();
+            var result = new List<MetricsAggregatorOld>();
             var buckets = store[bucketSize];
 
             foreach(var key in buckets.Keys)
@@ -59,7 +59,7 @@
                 result.Add(buckets[key]);
             }
 
-            return Task.FromResult<IEnumerable<MetricsAggregator>>(result);
+            return Task.FromResult<IEnumerable<MetricsAggregatorOld>>(result);
         }
     }
 }
