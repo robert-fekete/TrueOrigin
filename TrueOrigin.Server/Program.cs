@@ -75,7 +75,7 @@ namespace TrueOrigin.Server
         {
             services.RegisterConfig<MetricsConfig>(configuration.GetSection("MetricsConfig"));
             services.RegisterLogger(configuration);
-            services.RegisterMetricsServices(configuration);
+            services.RegisterMetricsServices(configuration.GetSection("MetricsConfig"));
 
             services.AddSingleton<FileProcessor>();
             services.AddHostedService<MetricsProcessingService>();
