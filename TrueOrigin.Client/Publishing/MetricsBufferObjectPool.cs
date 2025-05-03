@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.Collections.Generic;
+using System.Threading;
 using TrueOrigin.Core;
 
 namespace TrueOrigin.Client.Publishing
@@ -11,7 +12,9 @@ namespace TrueOrigin.Client.Publishing
         private readonly Stack<MetricDataBuffer> pool = new();
         private readonly object poolLock = new();
         private readonly ILogger logger;
-        private int size = 0;
+        private volatile int size = 0;
+        private volatile int returned = 0;
+        private volatile int rented = 0;
 
         public MetricsBufferObjectPool(ILogger logger)
         {
@@ -21,6 +24,7 @@ namespace TrueOrigin.Client.Publishing
 
         public MetricDataBuffer Rent()
         {
+            Interlocked.Increment(ref rented);
             lock (poolLock)
             {
                 if (pool.Count == 0)
@@ -34,11 +38,26 @@ namespace TrueOrigin.Client.Publishing
 
         public void Return(MetricDataBuffer dataPoint)
         {
+            Interlocked.Increment(ref returned);
             lock (poolLock)
             {
                 pool.Push(dataPoint);
             }
         }
+
+        public long ReportRented()
+        {
+            var value = Interlocked.Exchange(ref rented, 0);
+            return value;
+        }
+
+        public long ReportReturned()
+        {
+            var value = Interlocked.Exchange(ref returned, 0);
+            return value;
+        }
+
+        public long ReportSize() => size;
 
         private void Populate(int additionalCapacity)
         {

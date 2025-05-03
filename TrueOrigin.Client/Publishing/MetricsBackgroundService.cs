@@ -37,7 +37,10 @@ namespace TrueOrigin.Client.Publishing
             this.logger = logger;
 
             queueSizeEmitter = new PeriodicMetricEmitter(CreateClient(), config.QueueSizeReportingInterval);
-            queueSizeEmitter.Register(config.DefaultNamespace, "True Origin", "Client Queue Size", "default", () => queue.Count);
+            queueSizeEmitter.Register("True Origin", "Client Queue Size", "default", () => queue.Count);
+            queueSizeEmitter.Register("True Origin", "Client Object Pool", "Rented", objectPool.ReportRented);
+            queueSizeEmitter.Register("True Origin", "Client Object Pool", "Returned", objectPool.ReportReturned);
+            queueSizeEmitter.Register("True Origin", "Client Object Pool", "Size", objectPool.ReportSize);
         }
 
         public IMetricsClient CreateClient()
