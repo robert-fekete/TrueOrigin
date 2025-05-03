@@ -8,8 +8,10 @@ using TrueOrigin.Core.Catalog.Database;
 using TrueOrigin.Core.Catalog.Database.Component;
 using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
+using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore;
 
 namespace TrueOrigin.Core
 {
@@ -36,6 +38,14 @@ namespace TrueOrigin.Core
             services.AddSingleton<SegmentFileFactory>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
+        }
+
+        public static void RegisterSegmentFileInspectionTools(this IServiceCollection services, IConfigurationSection config)
+        {
+            services.RegisterConfig<MetricsStoreConfiguration>(config);
+
+            services.AddSingleton<BucketStartTimeConverter>();
+            services.AddSingleton<ISegmentFileDebugViewFactory, SegmentFileFactory>();
         }
     }
 }

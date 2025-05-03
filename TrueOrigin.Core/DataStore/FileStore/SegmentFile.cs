@@ -84,6 +84,26 @@ namespace TrueOrigin.Core.DataStore.FileStore
             throw new InvalidOperationException($"Couldn't find aggregator. Segment files seems corrupted");
         }
 
+        // WARNING: This should only be used in debug scenarios
+        IReadOnlyCollection<MetricAggregatorBuffer> ISegmentFileDebugView.GetAllEntries()
+        {
+            var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
+            var result = new List<MetricAggregatorBuffer>();
+
+            for (long offset = 0; offset + recordSize <= accessor.Capacity; offset += recordSize)
+            {
+                var agg = new MetricAggregatorBuffer();
+                accessor.ReadArray(offset, dataBuffer, 0, dataBuffer.Length);
+                agg.Deserialize(dataBuffer);
+                if (agg.MetricDefinitionId == 0)
+                {
+                    break;
+                }
+                result.Add(agg);
+            }
+
+            return result;
+        }
 
         private async Task ReadAggregator(long position, CancellationToken cancellationToken)
         {

@@ -36,6 +36,15 @@ namespace TrueOrigin.Core.DataStore.FileStore
             return new SegmentFile(filePath, logger);
         }
 
+        ISegmentFileDebugView ISegmentFileDebugViewFactory.GetSegmentFile(string filePath)
+        {
+            if (!File.Exists(filePath))
+            {
+                throw new InvalidOperationException($"Segment file doesn't exist: {filePath}");
+            }
+
+            return new SegmentFile(filePath, logger);
+        }
 
         private void CreateSegmentFile(string filePath, BucketSize bucketSize)
         {
