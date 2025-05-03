@@ -2,7 +2,6 @@
 {
     internal class InMemoryTopicStore
     {
-        private readonly InMemorySubtopicCache cache = new();
         private readonly Dictionary<BucketSize, Dictionary<(DateTime, long), MetricsAggregator>> store = new();
         private readonly BucketStartTimeConverter timeConverter;
 
@@ -16,11 +15,10 @@
             this.timeConverter = timeConverter;
         }
 
-        public Task<MetricsAggregator> GetAggregator(string instance, string type, DateTime timestamp, BucketSize bucketSize, CancellationToken cancellationToken)
+        public Task<MetricsAggregator> GetAggregator(long subTopicId, DateTime timestamp, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             var buckets = store[bucketSize];
             var bucketStart = timeConverter.CalculateBucketStart(timestamp, bucketSize);
-            var subTopicId = cache.GetSubtopicId(instance, type);
             var key = (bucketStart, subTopicId);
 
             if (!buckets.ContainsKey(key))
@@ -46,23 +44,22 @@
             return Task.FromResult(buckets[key]);
         }
 
-        internal Task<IEnumerable<DataPoint>> Query(DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
+        internal Task<IEnumerable<MetricsAggregator>> Query(DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            var result = new List<DataPoint>();
+            var result = new List<MetricsAggregator>();
             var buckets = store[bucketSize];
 
             foreach(var key in buckets.Keys)
             {
-                (var bucketStart, var subTopicId) = key;
+                (var bucketStart, var _) = key;
                 if (bucketStart < from || to < bucketStart)
                 {
                     continue;
                 }
-                (var instance, var type) = cache.GetNames(subTopicId);
-                result.Add(buckets[key].GetDataPoint(instance, type));                
+                result.Add(buckets[key]);
             }
 
-            return Task.FromResult<IEnumerable<DataPoint>>(result);
+            return Task.FromResult<IEnumerable<MetricsAggregator>>(result);
         }
     }
 }

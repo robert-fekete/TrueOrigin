@@ -16,9 +16,9 @@
         public DateTime BucketStart { get; }
         public long SubTopicId { get; }
 
-        public DataPoint GetDataPoint(string instance, string type)
+        public DataPoint GetDataPoint(string @namespace, string topic, string instance, string type)
         {
-            return new DataPoint(instance, type, BucketStart, min, max, sum, count);
+            return new DataPoint(@namespace, topic, instance, type, BucketStart, min, max, sum, count);
         }
 
         internal void Aggregate(MetricDataBuffer data)

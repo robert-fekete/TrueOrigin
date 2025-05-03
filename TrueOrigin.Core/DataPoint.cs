@@ -2,8 +2,10 @@
 {
     public class DataPoint
     {
-        public DataPoint(string instance, string type, DateTime timestamp, long min, long max, long sum, long count)
+        public DataPoint(string @namespace, string topic, string instance, string type, DateTime timestamp, long min, long max, long sum, long count)
         {
+            Namespace = @namespace;
+            Topic = topic;
             Instance = instance;
             Type = type;
             Timestamp = timestamp;
@@ -13,6 +15,8 @@
             Count = count;
         }
 
+        public string Namespace { get; }
+        public string Topic { get; }
         public string Instance { get; }
         public string Type { get; }
         public DateTime Timestamp { get; }
@@ -24,7 +28,7 @@
 
         public override string ToString()
         {
-            return $"{Timestamp} {Instance}\\{Type}: Min[{Min}], Max[{Max}], Sum[{Sum}], Count[{Count}], Avg[{Average}]";
+            return $"{Timestamp} {Namespace}\\{Topic}\\{Instance}\\{Type}: Min[{Min}], Max[{Max}], Sum[{Sum}], Count[{Count}], Avg[{Average}]";
         }
     }
 }
