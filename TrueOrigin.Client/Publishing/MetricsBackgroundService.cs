@@ -1,11 +1,11 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
-using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using TrueOrigin.Client.Configuration;
+using TrueOrigin.Client.Utils;
 using TrueOrigin.Core;
 
 namespace TrueOrigin.Client.Publishing
@@ -19,8 +19,7 @@ namespace TrueOrigin.Client.Publishing
         private readonly Thread worker;
         private readonly MetricsConfig config;
         private readonly FilePublisher filePublisher;
-        private readonly ReportingTimer queueSizeReportingTimer;
-        private readonly MetricDataBuffer queueSizeDataPoint = new();
+        private readonly PeriodicMetricEmitter queueSizeEmitter;
 
         public MetricsBackgroundService(MetricsConfig config,
                                         FilePublisher filePublisher,
@@ -37,8 +36,8 @@ namespace TrueOrigin.Client.Publishing
             this.objectPool = objectPool;
             this.logger = logger;
 
-            queueSizeReportingTimer = new ReportingTimer(config.QueueSizeReportingInterval);
-            queueSizeDataPoint.Reset(config.DefaultNamespace, "True Origin", "Client Queue Size", "default", DateTime.UtcNow, 0);
+            queueSizeEmitter = new PeriodicMetricEmitter(CreateClient(), config.QueueSizeReportingInterval);
+            queueSizeEmitter.Register(config.DefaultNamespace, "True Origin", "Client Queue Size", "default", () => queue.Count);
         }
 
         public IMetricsClient CreateClient()
@@ -48,8 +47,6 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
-            queueSizeReportingTimer.Set();
-
             while (true)
             {
                 workPublished.Wait(config.LoopSleepTime);
@@ -57,7 +54,8 @@ namespace TrueOrigin.Client.Publishing
                 logger.LogTrace($"There are {queue.Count} items in the metrics queue to process");
                 while (queue.Count > 0)
                 {
-                    await ReportQueueSize();
+                    queueSizeEmitter.EmitIfNeeded();
+
                     if (queue.TryDequeue(out var dataPoint))
                     {
                         await filePublisher.Publish(dataPoint, CancellationToken.None);
@@ -68,20 +66,6 @@ namespace TrueOrigin.Client.Publishing
                 logger.LogTrace($"Finished processing the metrics queue");
                 workPublished.Reset();
             }
-        }
-
-        private async Task ReportQueueSize()
-        {
-            if (!queueSizeReportingTimer.IsTime())
-            {
-                return;
-            }
-
-            await logger.LogDebugAsync($"Reporting queue size", CancellationToken.None);
-            queueSizeDataPoint.Reset(DateTime.UtcNow, queue.Count);
-            await filePublisher.Publish(queueSizeDataPoint, CancellationToken.None);
-
-            queueSizeReportingTimer.Set();
         }
 
         async Task IInitializable.InitAsync(CancellationToken cancellationToken)
