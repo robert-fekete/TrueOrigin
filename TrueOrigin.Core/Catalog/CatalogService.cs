@@ -1,25 +1,36 @@
-﻿namespace TrueOrigin.Core.Catalog
+﻿using TrueOrigin.Core.Catalog.Database.Component;
+
+namespace TrueOrigin.Core.Catalog
 {
     internal class CatalogService
     {
-        public Task<IEnumerable<TopicEntry>> GetAllTopics(CancellationToken cancellationToken)
+        private readonly TopicDatabaseComponent topicDatabaseComponent;
+        private readonly MetricDefinitionDatabaseComponent metricDefinitionComponent;
+
+        public CatalogService(TopicDatabaseComponent topicDatabaseComponent, MetricDefinitionDatabaseComponent metricDefinitionComponent)
         {
-            throw new NotImplementedException();
+            this.topicDatabaseComponent = topicDatabaseComponent;
+            this.metricDefinitionComponent = metricDefinitionComponent;
         }
 
-        public Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
+        public async Task<IEnumerable<TopicEntry>> GetAllTopics(CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await topicDatabaseComponent.GetAllTopics(cancellationToken);
         }
 
-        public Task<TopicEntry> CreateTopic(string @namespace, string topic, CancellationToken cancellationToken)
+        public async Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await metricDefinitionComponent.GetAllMetricDefinitions(cancellationToken);
         }
 
-        public Task<MetricDefinitionEntry> CreateMetricDefinition(long topicId, string instance, string type, CancellationToken cancellationToken)
+        public async Task<TopicEntry> CreateTopic(string @namespace, string topic, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await topicDatabaseComponent.CreateTopic(@namespace, topic, cancellationToken);
+        }
+
+        public async Task<MetricDefinitionEntry> CreateMetricDefinition(long topicId, string instance, string type, CancellationToken cancellationToken)
+        {
+            return await metricDefinitionComponent.CreateMetricDefinition(topicId, instance, type, cancellationToken);
         }
     }
 }

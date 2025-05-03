@@ -25,26 +25,37 @@ namespace TrueOrigin.Console
             var client1 = serviceProvider.GetRequiredService<IMetricsClient>();
             var client2 = serviceProvider.GetRequiredService<IMetricsClient>();
 
-            var emitter1 = new Emitter(client1, "Test emitter 1");
-            var emitter2 = new Emitter(client2, "Test emitter 2");
+            //var emitter1 = new Emitter(client1, "Test emitter 1");
+            //var emitter2 = new Emitter(client2, "Test emitter 2");
 
-            emitter1.Start();
-            emitter2.Start();
-            
-            for(int i = 0; i < 5; i++)
-            {
-                Thread.Sleep(60 * 1000);
-            }
+            //emitter1.Start();
+            //emitter2.Start();
 
-            emitter1.Stop();
-            emitter2.Stop();
-
-            //var result = await service.Query("Test", "Data", now.AddMinutes(-10), now.AddHours(2), BucketSize.Size1m, cancellationToken);
-            //System.Console.WriteLine("Minute results");
-            //foreach (var item in result.OrderBy(i => i.Timestamp))
+            //for(int i = 0; i < 5; i++)
             //{
-            //    System.Console.WriteLine(item);
+            //    Thread.Sleep(60 * 1000);
             //}
+
+            //emitter1.Stop();
+            //emitter2.Stop();
+
+            var now = DateTime.UtcNow;
+            var data = new MetricDataBuffer();
+            data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+            await service.Insert(data, CancellationToken.None);
+            data.Reset("TestNS", "Test Topic", "Test Instance", "Test Type", now, 3);
+            await service.Insert(data, CancellationToken.None);
+            data.Reset("True Origin", "Processing speed", "A", "B", now, 6);
+            await service.Insert(data, CancellationToken.None);
+            data.Reset("StockGPT", "Agent Buy/Sell", "TSLA_TREND", "Buy", now, 8);
+            await service.Insert(data, CancellationToken.None);
+
+            var result = await service.Query("True Origin", "Processing speed", now.AddMinutes(-10), now.AddMinutes(10), BucketSize.Size1m, cancellationToken);
+            System.Console.WriteLine("Minute results");
+            foreach (var item in result.OrderBy(i => i.Timestamp))
+            {
+                System.Console.WriteLine(item);
+            }
             //var result2 = await service.Query("Test", "Data", now.AddMinutes(-20), now.AddHours(2), BucketSize.Size1h, cancellationToken);
             //System.Console.WriteLine("Hour results");
             //foreach (var item in result2.OrderBy(i => i.Timestamp))
@@ -91,7 +102,7 @@ namespace TrueOrigin.Console
         private static void RegisterServices(ServiceCollection services, IConfigurationRoot configuration)
         {
             services.RegisterLogger(configuration);
-            services.RegisterMetricsServices(configuration);
+            services.RegisterMetricsServices(configuration.GetSection("MetricsServerConfig"));
             services.RegisterMetricsClient(configuration.GetSection("MetricsConfig"));
             //services.RegisterConfig<OfflineDataStoreConfiguration>(configuration.GetSection("OfflineDataStoreConfiguration"));
             //services.RegisterConfig<ExecutionEngineConfiguration>(configuration.GetSection("ExecutionEngineConfiguration"));

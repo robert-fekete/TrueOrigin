@@ -4,7 +4,7 @@ using TrueOrigin.Core.Catalog;
 
 namespace TrueOrigin.Core.DataStore.Cache
 {
-    internal class TopicCache : IInitializable, ICache<(string, string)>
+    internal class TopicCache : IInitializable
     {
         private readonly CatalogService catalogService;
         private readonly ILogger logger;
@@ -18,12 +18,12 @@ namespace TrueOrigin.Core.DataStore.Cache
             cache = new("Topic", CreateTopicEntry, TransformEntryToValue, GetAllTopics, logger);
         }
 
-        public async Task<long> GetId((string, string) value, CancellationToken cancellationToken)
+        public async Task<long> GetId(string @namespace, string topic, CancellationToken cancellationToken)
         {
-            return await cache.GetId(value, cancellationToken);
+            return await cache.GetId((@namespace, topic), cancellationToken);
         }
 
-        public Task<(string, string)> GetValue(long id, CancellationToken cancellationToken)
+        public Task<(string Namespace, string Topic)> GetValue(long id, CancellationToken cancellationToken)
         {
             return cache.GetValue(id, cancellationToken);
         }
