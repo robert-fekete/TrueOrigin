@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using Nito.AsyncEx;
 using TrueOrigin.Core.Catalog;
 
 namespace TrueOrigin.Core.DataStore.Cache
@@ -7,7 +8,7 @@ namespace TrueOrigin.Core.DataStore.Cache
     {
         private readonly Dictionary<TValue, long> valueToIdMap = new();
         private readonly Dictionary<long, TValue> idToValue = new();
-        private readonly ReaderWriterLockSlim cacheLock = new(LockRecursionPolicy.NoRecursion);
+        private readonly AsyncLock asyncLock = new AsyncLock();
         private readonly ILogger logger;
 
         private readonly string name;
@@ -27,10 +28,18 @@ namespace TrueOrigin.Core.DataStore.Cache
             this.logger = logger;
         }
 
+        // TODO: Read-write lock that I used doesn't work with async-await. I replaced it with 
+        // AsyncLock, but that doesn't support read/write locks. This is a read heavy cache, so 
+        // we lose a lot of time taking the lock on every read even though writes are rare.
+        // I should probably separate this lock into two: value-to-id and id-to-value, so 
+        // these are separate concerns. 
+        // This thread describes a good approach using ConcurrentDictionary<TValue, Task<long>>
+        // https://github.com/StephenCleary/AsyncEx/issues/97
+        // Currently, this is not possible as we try to keep both maps updated. Idea is good, 
+        // but makes the implementation more difficult.
         public async Task<long> GetId(TValue value, CancellationToken cancellationToken)
         {
-            cacheLock.EnterUpgradeableReadLock();
-            try
+            using (await asyncLock.LockAsync(cancellationToken))
             {
                 if (!valueToIdMap.ContainsKey(value))
                 {
@@ -39,34 +48,21 @@ namespace TrueOrigin.Core.DataStore.Cache
 
                 return valueToIdMap[value];
             }
-            finally
-            {
-                cacheLock.ExitUpgradeableReadLock();
-            }
         }
 
         private async Task CreateEntry(TValue value, CancellationToken cancellationToken)
         {
-            cacheLock.EnterWriteLock();
-            try
+            if (!valueToIdMap.ContainsKey(value))
             {
-                if (!valueToIdMap.ContainsKey(value))
-                {
-                    await logger.LogDebugAsync($"Missing entry. Creating {value} in DB", cancellationToken);
-                    var entry = await createEntryCallback(value, cancellationToken);
-                    UpdateCache(entry);
-                }
-            }
-            finally
-            {
-                cacheLock.ExitWriteLock();
+                await logger.LogDebugAsync($"Missing entry. Creating {value} in DB", cancellationToken);
+                var entry = await createEntryCallback(value, cancellationToken);
+                UpdateCache(entry);
             }
         }
 
         public async Task<TValue> GetValue(long id, CancellationToken cancellationToken)
         {
-            cacheLock.EnterUpgradeableReadLock();
-            try
+            using (await asyncLock.LockAsync(cancellationToken))
             {
                 if (!idToValue.ContainsKey(id))
                 {
@@ -79,10 +75,6 @@ namespace TrueOrigin.Core.DataStore.Cache
 
                 return idToValue[id];
             }
-            finally
-            {
-                cacheLock.ExitUpgradeableReadLock();
-            }
         }
 
         public async Task InitAsync(CancellationToken cancellationToken)
@@ -93,18 +85,10 @@ namespace TrueOrigin.Core.DataStore.Cache
 
         private async Task ForceReloadCache(long id, CancellationToken cancellationToken)
         {
-            cacheLock.EnterWriteLock();
-            try
+            if (!idToValue.ContainsKey(id))
             {
-                if (!idToValue.ContainsKey(id))
-                {
-                    await logger.LogInfoAsync($"Cache hit in {name} cache. Forcing reload", cancellationToken);
-                    await ReloadCache(cancellationToken);
-                }
-            }
-            finally
-            {
-                cacheLock.ExitWriteLock();
+                await logger.LogInfoAsync($"Cache hit in {name} cache. Forcing reload", cancellationToken);
+                await ReloadCache(cancellationToken);
             }
         }
 
