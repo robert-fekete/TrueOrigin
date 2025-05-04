@@ -36,7 +36,7 @@ namespace TrueOrigin.Tooling
                 using (var file = service.GetSegmentFile(filePath))
                 {
                     Console.WriteLine(filePath);
-                    foreach(var agg in file.GetAllEntries())
+                    foreach(var agg in file.GetAllDataPoints())
                     {
                         Console.WriteLine($"  {agg}");
                     }

@@ -51,6 +51,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
             offset = WriteLong(offset, dataBuffer, count);
         }
 
+        public DataPoint ToDataPoint(string @namespace, string topic, string instance, string type)
+        {
+            return new DataPoint(@namespace, topic, instance, type, BucketStartTimestamp, min, max, sum, count);
+        }
+
         public void Reset(DateTime bucketStartTimestamp, long metricDefinitionId)
         {
             BucketStartTimestamp = bucketStartTimestamp;

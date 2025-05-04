@@ -7,21 +7,18 @@ namespace TrueOrigin.Core.DataStore.FileStore
     {
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
-        private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
 
-        public SegmentFileFactory(MetricsStoreConfiguration config, BucketStartTimeConverter timeConverter, ILogger logger)
+        public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
         {
             this.config = config;
-            this.timeConverter = timeConverter;
             this.logger = logger;
         }
 
-        public SegmentFile GetOrCreateSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime timestamp)
+        public SegmentFile GetOrCreateSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
         {
-            var bucketName = GetBucketName(bucketSize);
-            var fileName = string.Format(FILE_NAME_FORMAT, timeConverter.CalculateSegmentFileDate(timestamp));
-            var folderPath = Path.Combine(config.FileStorePath, bucketName, Normalize(@namespace), Normalize(topic));
+            var fileName = string.Format(FILE_NAME_FORMAT, segmentFileDate);
+            string folderPath = GetFolderPath(@namespace, topic, bucketSize);
             if (!Directory.Exists(folderPath))
             {
                 Directory.CreateDirectory(folderPath);
@@ -34,6 +31,20 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
 
             return new SegmentFile(filePath, logger);
+        }
+
+        internal (bool Exists, SegmentFile? segmentFile) TryGetSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        {
+            var fileName = string.Format(FILE_NAME_FORMAT, segmentFileDate);
+            var folderPath = GetFolderPath(@namespace, topic, bucketSize);
+            var filePath = Path.Combine(folderPath, fileName);
+
+            if (!File.Exists(filePath))
+            {
+                return (false, null);
+            }
+
+            return (true, new SegmentFile(filePath, logger));
         }
 
         ISegmentFileDebugView ISegmentFileDebugViewFactory.GetSegmentFile(string filePath)
@@ -54,6 +65,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 stream.SetLength(space);
             }
+        }
+
+        private string GetFolderPath(string @namespace, string topic, BucketSize bucketSize)
+        {
+            var bucketName = GetBucketName(bucketSize);
+            var folderPath = Path.Combine(config.FileStorePath, bucketName, Normalize(@namespace), Normalize(topic));
+            return folderPath;
         }
 
         // TODO: Use TopicID and MetricDefinitionID, this is too slow for the hot path

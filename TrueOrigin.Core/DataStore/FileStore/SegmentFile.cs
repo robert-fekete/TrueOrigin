@@ -1,6 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.Buffers.Binary;
 using System.IO.MemoryMappedFiles;
+using System.Threading;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
@@ -19,6 +20,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         public string FilePath { get; }
 
+        // TODO: Might make sense to create a readonly and a write segment file classes
+        // We don't necessarily need to load the whole file when writing records, but 
+        // we need the whole file when reading records. Someone needs to decide what parts
+        // of the file should be mapped. Either the factory needs to make that decision or 
+        // this class. In the latter, we might be better off with different classes
+        // TODO: This object should be re-used as well. Doesn't make sense to re-create
+        // it every time we write a record.
         public SegmentFile(string filePath, ILogger logger)
         {
             FilePath = filePath;
@@ -84,8 +92,55 @@ namespace TrueOrigin.Core.DataStore.FileStore
             throw new InvalidOperationException($"Couldn't find aggregator. Segment files seems corrupted");
         }
 
+        public async Task<IReadOnlyCollection<MetricAggregatorBuffer>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
+        {
+            var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
+            var result = new List<MetricAggregatorBuffer>();
+            var offset = 0L;
+
+            for (; offset + recordSize <= accessor.Capacity; offset += recordSize)
+            {
+                accessor.ReadArray(offset, metadataBuffer, 0, metadataBuffer.Length);
+                var ticks = BinaryPrimitives.ReadInt64BigEndian(metadataBuffer);
+                if (ticks == 0)
+                {
+                    // Reached the end of the written records, none of them were within the time range
+                    await logger.LogTraceAsync($"Reached the end of the written records, time range not found. File: {FilePath}", cancellationToken);
+                    return result;
+                }
+                var currentBucketStart = new DateTime(ticks, DateTimeKind.Utc);
+                if (currentBucketStart >= from)
+                {
+                    break;
+                }
+            }
+
+            for (; offset + recordSize <= accessor.Capacity; offset += recordSize)
+            {
+                var agg = new MetricAggregatorBuffer();
+                accessor.ReadArray(offset, dataBuffer, 0, dataBuffer.Length);
+                agg.Deserialize(dataBuffer);
+                if (agg.MetricDefinitionId == 0)
+                {
+                    // Reached the end of the written records
+                    await logger.LogTraceAsync($"Reached the end of the written records at position {offset}. File: {FilePath}", cancellationToken);
+                    break;
+                }
+                if (agg.BucketStartTimestamp > to)
+                {
+                    await logger.LogTraceAsync($"Reached the end of the time range at position {offset}. Agg[{agg}]. File: {FilePath}", cancellationToken);
+                    // Reached the end of the time range
+                    break;
+                }
+                result.Add(agg);
+            }
+
+            await logger.LogTraceAsync($"{result.Count} records found in file {FilePath} for {from}->{to}", cancellationToken);
+            return result;
+        }
+
         // WARNING: This should only be used in debug scenarios
-        IReadOnlyCollection<MetricAggregatorBuffer> ISegmentFileDebugView.GetAllEntries()
+        IReadOnlyCollection<MetricAggregatorBuffer> ISegmentFileDebugView.GetAllDataPoints()
         {
             var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
             var result = new List<MetricAggregatorBuffer>();
@@ -132,7 +187,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             isDisposed = true;
         }
 
-        void IDisposable.Dispose()
+        public void Dispose()
         {
             Close();
             GC.SuppressFinalize(this);
