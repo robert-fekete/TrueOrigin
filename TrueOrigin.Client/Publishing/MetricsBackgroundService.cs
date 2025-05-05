@@ -62,6 +62,7 @@ namespace TrueOrigin.Client.Publishing
                 // emit metrics. Otherwise True Origin metrics are not emitted when the client
                 // process hasn't emitted metrics for a while.
                 workPublished.WaitOne(config.LoopSleepTime);
+                queueSizeEmitter.EmitIfNeeded();
 
                 await logger.LogTraceAsync($"There are {queue.Count} items in the metrics queue to process", cts.Token);
                 while (queue.Count > 0)

@@ -20,6 +20,7 @@ namespace TrueOrigin.Client.Publishing
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
+        private readonly MetricDataBuffer orphanedFilesMetric = new ();
 
         private bool isDisposed = false;
         private FileStream? stream;
@@ -32,6 +33,8 @@ namespace TrueOrigin.Client.Publishing
         {
             this.config = config;
             this.logger = logger;
+
+            orphanedFilesMetric.Reset(config.DefaultNamespace, "True Origin", "Client File Publisher", "Orphaned files", DateTime.UtcNow, 0);
         }
 
         public async Task Publish(MetricDataBuffer metricsData, CancellationToken cancellationToken)
@@ -150,7 +153,7 @@ namespace TrueOrigin.Client.Publishing
             stream?.Dispose();
             stream = null;
 
-            if (File.Exists(inProgressFilePath))
+            if (!string.IsNullOrEmpty(inProgressFilePath) && File.Exists(inProgressFilePath))
             {
                 var readyFilePath = inProgressFilePath.Replace(IN_PROGRESS_EXTENSION, READY_EXTENSION);
                 File.Move(inProgressFilePath, readyFilePath);
@@ -161,7 +164,11 @@ namespace TrueOrigin.Client.Publishing
         {
             // This should collect all ingestion files that were not properly closed during the last execution 
             // of the process
-            foreach (var filePath in Directory.GetFiles(config.PublishFolderPath, $"*{IN_PROGRESS_EXTENSION}"))
+            var files = Directory.GetFiles(config.PublishFolderPath, $"*{IN_PROGRESS_EXTENSION}");
+            orphanedFilesMetric.Reset(DateTime.UtcNow, files.LongLength);
+            await Publish(orphanedFilesMetric, cancellationToken);
+            
+            foreach (var filePath in files)
             {
                 await logger.LogInfoAsync($"Closing orphaned file: {filePath}", cancellationToken);
                 var readyFilePath = filePath.Replace(IN_PROGRESS_EXTENSION, CRASH_EXTENSION);
