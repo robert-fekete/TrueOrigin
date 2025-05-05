@@ -8,6 +8,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
         private readonly ILogger logger;
+        private readonly Dictionary<(string, string, BucketSize), (DateTime, SegmentFile)> cache = new();
 
         public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
         {
@@ -17,6 +18,20 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         public SegmentFile GetOrCreateSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
         {
+            var key = (@namespace, topic, bucketSize);
+            if (cache.ContainsKey(key))
+            {
+                (var time, var segmentFile) = cache[key];
+                if (time == segmentFileDate)
+                {
+                    return segmentFile;
+                }
+                else
+                {
+                    segmentFile.Dispose();
+                }
+            }
+
             var fileName = string.Format(FILE_NAME_FORMAT, segmentFileDate);
             string folderPath = GetFolderPath(@namespace, topic, bucketSize);
             if (!Directory.Exists(folderPath))
@@ -30,10 +45,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 CreateSegmentFile(filePath, bucketSize);
             }
 
-            return new SegmentFile(filePath, logger);
+            var file = new SegmentFile(filePath, logger);
+            cache[key] = (segmentFileDate, file);
+
+            return file;
         }
 
-        internal (bool Exists, SegmentFile? segmentFile) TryGetSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        internal async Task<(bool Exists, SegmentFile? segmentFile)> TryGetSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, segmentFileDate);
             var folderPath = GetFolderPath(@namespace, topic, bucketSize);
@@ -44,7 +62,16 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 return (false, null);
             }
 
-            return (true, new SegmentFile(filePath, logger));
+            try
+            {
+                var file = new SegmentFile(filePath, logger);
+                return (true, file);
+            }
+            catch(IOException ex)
+            {
+                await logger.LogErrorAsync($"Error while trying to open segment files for query.", ex, cancellationToken);
+                return (false, null);
+            }
         }
 
         ISegmentFileDebugView ISegmentFileDebugViewFactory.GetSegmentFile(string filePath)

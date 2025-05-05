@@ -31,20 +31,17 @@ namespace TrueOrigin.Core.DataStore.FileStore
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
-            using (var segmentFile = segmentFileFactory.GetOrCreateSegmentFile(data.Namespace, data.Topic, bucketSize, segmentFileDate))
+            var segmentFile = segmentFileFactory.GetOrCreateSegmentFile(data.Namespace, data.Topic, bucketSize, segmentFileDate);
+            var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
+            var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
+            var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
+            try
             {
-                var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
-                var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
-                var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
-                try
-                {
-                    await segmentFile.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
-                }
-                catch (InvalidOperationException ex)
-                {
-                    await logger.LogErrorAsync($"Possible data corruption in segment file: {segmentFile.FilePath}", ex, cancellationToken);
-                }
-                segmentFile.Close();
+                await segmentFile.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await logger.LogErrorAsync($"Possible data corruption in segment file: {segmentFile.FilePath}", ex, cancellationToken);
             }
         }
 
@@ -71,7 +68,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             SegmentFile? segmentFile = null;
             try
             {
-                (var exists, segmentFile) = segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
+                 (var exists, segmentFile) = await segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
                 if (!exists || segmentFile is null)
                 {
                     return Enumerable.Empty<MetricAggregatorBuffer>();
