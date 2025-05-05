@@ -18,49 +18,69 @@ namespace TrueOrigin.Console
             var cancellationToken = CancellationToken.None;
             await logger.LogInfoAsync("Starting the application", cancellationToken);
 
-            await ValidateInitializables(serviceProvider.GetRequiredService<IEnumerable<IInitializable>>(), logger, cancellationToken);
+            await ExecuteInitializables(serviceProvider.GetRequiredService<IEnumerable<IInitializable>>(), logger, cancellationToken);
 
+            await Run(serviceProvider, cancellationToken);
+
+            await logger.LogInfoAsync("Cleaning up the application", cancellationToken);
+            await ExecuteDisposables(serviceProvider.GetRequiredService<IEnumerable<IDisposable>>(), logger, cancellationToken);
+        }
+
+        private static async Task Run(IServiceProvider serviceProvider, CancellationToken cancellationToken)
+        {
             //var service = serviceProvider.GetRequiredService<AgentCreator>();
             var service = serviceProvider.GetRequiredService<IMetricsService>();
             var client1 = serviceProvider.GetRequiredService<IMetricsClient>();
             var client2 = serviceProvider.GetRequiredService<IMetricsClient>();
 
-            //var emitter1 = new Emitter(client1, "Test emitter 1");
+            var emitter1 = new Emitter(client1, "Test emitter 1");
             //var emitter2 = new Emitter(client2, "Test emitter 2");
 
-            //emitter1.Start();
+            emitter1.Start();
             //emitter2.Start();
 
-            //for(int i = 0; i < 5; i++)
+            Thread.Sleep(500);
+
+            //for (int i = 0; i < 10; i++)
             //{
             //    Thread.Sleep(60 * 1000);
             //}
 
-            //emitter1.Stop();
+            emitter1.Stop();
+            Thread.Sleep(1000);
             //emitter2.Stop();
+            //Thread.Sleep(60 * 1000);
 
             var now = DateTime.UtcNow;
-            var data = new MetricDataBuffer();
-            data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-            await service.Insert(data, CancellationToken.None);
-            data.Reset("TestNS", "Test Topic", "Test Instance", "Test Type", now, 3);
-            await service.Insert(data, CancellationToken.None);
-            data.Reset("True Origin", "Processing speed", "A", "B", now, 6);
-            await service.Insert(data, CancellationToken.None);
-            data.Reset("StockGPT", "Agent Buy/Sell", "TSLA_TREND", "Buy", now, 8);
-            await service.Insert(data, CancellationToken.None);
+            //var data = new MetricDataBuffer();
+            //data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+            //await service.Insert(data, CancellationToken.None);
+            //data.Reset("TestNS", "Test Topic", "Test Instance", "Test Type", now, 3);
+            //await service.Insert(data, CancellationToken.None);
+            //data.Reset("True Origin", "Processing speed", "A", "B", now, 6);
+            //await service.Insert(data, CancellationToken.None);
+            //data.Reset("StockGPT", "Agent Buy/Sell", "TSLA_TREND", "Buy", now, 8);
+            //await service.Insert(data, CancellationToken.None);
 
-            var result = await service.Query("True Origin", "Processing speed", now.AddMinutes(-10), now.AddMinutes(10), BucketSize.Size1m, cancellationToken);
-            System.Console.WriteLine("Minute results");
-            foreach (var item in result.OrderBy(i => i.Timestamp))
-            {
-                System.Console.WriteLine(item);
-            }
-            //var result2 = await service.Query("Test", "Data", now.AddMinutes(-20), now.AddHours(2), BucketSize.Size1h, cancellationToken);
-            //System.Console.WriteLine("Hour results");
-            //foreach (var item in result2.OrderBy(i => i.Timestamp))
+            //var result = await service.Query("TestNS", "Test metrics", now.AddHours(-3), now.AddHours(1), BucketSize.Size1m, cancellationToken);
+            //System.Console.WriteLine("Minute results");
+            //foreach (var item in result)
             //{
-            //    System.Console.WriteLine(item);
+            //    System.Console.WriteLine($"  {item}");
+            //}
+            //var result2 = await service.Query("TestNS", "Test metrics", now.AddHours(-3), now.AddHours(2), BucketSize.Size1h, cancellationToken);
+            //System.Console.WriteLine("Hour results");
+            //foreach (var item in result2)
+            //{
+            //    System.Console.WriteLine($"  {item}");
+            //}
+
+            // 18:06
+            //var result3 = await service.Query("TestNS", "True Origin", now.AddMinutes(-15), now.AddHours(2), BucketSize.Size1m, cancellationToken);
+            //System.Console.WriteLine("True Origin metrics");
+            //foreach (var item in result3)
+            //{
+            //    System.Console.WriteLine($"  {item}");
             //}
         }
 
@@ -87,7 +107,7 @@ namespace TrueOrigin.Console
             return serviceProvider;
         }
 
-        private static async Task ValidateInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
+        private static async Task ExecuteInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
         {
             await logger.LogInfoAsync("Initializing objects", token);
             var count = 0;
@@ -97,6 +117,18 @@ namespace TrueOrigin.Console
                 count++;
             }
             await logger.LogInfoAsync($"Successfully initialized {count} initializables", token);
+        }
+
+        private static async Task ExecuteDisposables(IEnumerable<IDisposable> disposables, ILogger logger, CancellationToken token)
+        {
+            await logger.LogInfoAsync("Disposing objects", token);
+            var count = 0;
+            foreach (var disposable in disposables)
+            {
+                disposable.Dispose();
+                count++;
+            }
+            await logger.LogInfoAsync($"Successfully disposed of {count} objects", token);
         }
 
         private static void RegisterServices(ServiceCollection services, IConfigurationRoot configuration)
