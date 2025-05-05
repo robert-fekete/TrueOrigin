@@ -22,6 +22,7 @@ namespace TrueOrigin.Core.DataStore.Cache
                                  Func<CancellationToken, Task<IEnumerable<TEntry>>> getAllEntriesCallback,
                                  ILogger logger)
         {
+            this.name = name;
             this.createEntryCallback = createEntryCallback;
             this.transformEntryCallback = transformEntryCallback;
             this.getAllEntriesCallback = getAllEntriesCallback;
