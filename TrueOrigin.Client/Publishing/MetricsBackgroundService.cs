@@ -56,7 +56,7 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
-            while (!isDisposed)
+            while (!Volatile.Read(ref isDisposed))
             {
                 // We wake the thread up after the loop sleep time, so we can True Origin client
                 // emit metrics. Otherwise True Origin metrics are not emitted when the client
@@ -102,7 +102,7 @@ namespace TrueOrigin.Client.Publishing
             filePublisher?.Dispose();
             cts?.Cancel();
 
-            isDisposed = true;
+            Volatile.Write(ref isDisposed, true);
             GC.SuppressFinalize(this);
         }
     }
