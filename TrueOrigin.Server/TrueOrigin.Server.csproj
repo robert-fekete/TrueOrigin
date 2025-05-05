@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
-    <PackageReference Include="RF.Common.Core" Version="3.5.0" />
+    <PackageReference Include="RF.Common.Core" Version="3.7.1" />
     <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.0" />
   </ItemGroup>
 
