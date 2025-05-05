@@ -21,6 +21,8 @@ namespace TrueOrigin.Client.Publishing
         private readonly FilePublisher filePublisher;
         private readonly PeriodicMetricEmitter queueSizeEmitter;
 
+        private int writeSpeedMetric = 0;
+
         public MetricsBackgroundService(MetricsConfig config,
                                         FilePublisher filePublisher,
                                         MetricsBufferObjectPool objectPool,
@@ -37,10 +39,11 @@ namespace TrueOrigin.Client.Publishing
             this.logger = logger;
 
             queueSizeEmitter = new PeriodicMetricEmitter(CreateClient(), config.QueueSizeReportingInterval);
-            queueSizeEmitter.Register("True Origin", "Client Queue Size", "default", () => queue.Count);
+            queueSizeEmitter.Register("True Origin", "Client Queue", "Size", () => queue.Count);
             queueSizeEmitter.Register("True Origin", "Client Object Pool", "Rented", objectPool.ReportRented);
             queueSizeEmitter.Register("True Origin", "Client Object Pool", "Returned", objectPool.ReportReturned);
             queueSizeEmitter.Register("True Origin", "Client Object Pool", "Size", objectPool.ReportSize);
+            queueSizeEmitter.Register("True Origin", "Client Queue", "Write speed", () => Interlocked.Exchange(ref writeSpeedMetric, 0));
         }
 
         public IMetricsClient CreateClient()
@@ -63,6 +66,7 @@ namespace TrueOrigin.Client.Publishing
                     {
                         await filePublisher.Publish(dataPoint, CancellationToken.None);
                         objectPool.Return(dataPoint);
+                        Interlocked.Increment(ref writeSpeedMetric);
                     }
                 }
 
