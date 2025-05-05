@@ -10,16 +10,18 @@ using TrueOrigin.Core;
 
 namespace TrueOrigin.Client.Publishing
 {
-    internal class FilePublisher : IInitializable
+    internal class FilePublisher : IInitializable, IDisposable
     {
         private static readonly string IN_PROGRESS_EXTENSION = ".inprogress";
         private static readonly string READY_EXTENSION = ".ready";
+        private static readonly string CRASH_EXTENSION = "_crash.ready";
 
         private readonly MetricsConfig config;
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
 
+        private bool isDisposed = false;
         private FileStream? stream;
         private string inProgressFilePath = string.Empty;
         private int currentHour = 100;
@@ -34,6 +36,12 @@ namespace TrueOrigin.Client.Publishing
 
         public async Task Publish(MetricDataBuffer metricsData, CancellationToken cancellationToken)
         {
+            if (isDisposed)
+            {
+                await logger.LogWarningAsync($"Publish was called after the object was disposed", cancellationToken);
+                return;
+            }
+
             try
             {
                 await RotateFileIfNeeded(cancellationToken);
@@ -49,13 +57,30 @@ namespace TrueOrigin.Client.Publishing
                 await stream.WriteAsync(sizeBuffer, 0, 4, cancellationToken);
                 await stream.WriteAsync(dataBuffer, 0, size, cancellationToken);
 
-                await stream.FlushAsync(cancellationToken); // TODO We might have to remove this if it hinders performance?
+                // TODO We might have to remove this if it hinders performance?
+                // The fix should be some timer mechanism to flush it periodically,
+                // but that introduces concurrency issues. Without the flush we can 
+                // lose significant amount of data if the process crashes
+                await stream.FlushAsync(cancellationToken);
 
                 await logger.LogDebugAsync($"Wrote file with size {size}", cancellationToken);
             }
             catch (Exception ex)
             {
                 await logger.LogErrorAsync($"Error while publishing metrics data.", ex, cancellationToken);
+            }
+        }
+
+        public async Task InitAsync(CancellationToken cancellationToken)
+        {
+            if (!Directory.Exists(config.PublishFolderPath))
+            {
+                await logger.LogInfoAsync($"Metrics publish folder doesn't exist. Creating {config.PublishFolderPath}", cancellationToken);
+                Directory.CreateDirectory(config.PublishFolderPath);
+            }
+            else
+            {
+                await CloseOrphanedFiles(cancellationToken);
             }
         }
 
@@ -73,45 +98,6 @@ namespace TrueOrigin.Client.Publishing
 
             inProgressFilePath = CreateFilePath(utcNow);
             stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
-        }
-
-        private void CloseCurrentFile()
-        {
-            // TODO: We should call this function when the process stops/crashes, to close off the current file
-            // Note: We probably need to use some _crash suffix for the file, otherwise when the process restarts
-            // in the same minute it will try to use the same file name and there might be clashes
-            stream?.Dispose();
-            stream = null;
-
-            if (File.Exists(inProgressFilePath))
-            {
-                var readyFilePath = inProgressFilePath.Replace(IN_PROGRESS_EXTENSION, READY_EXTENSION);
-                File.Move(inProgressFilePath, readyFilePath);
-            }
-        }
-
-        private string CreateFilePath(DateTime utcNow)
-        {
-            currentHour = utcNow.Hour;
-            currentMinute = utcNow.Minute;
-            currentSecond = utcNow.Second;
-            if (config.IsDebugFileRotation)
-            {
-                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmmss}{IN_PROGRESS_EXTENSION}");
-            }
-            else
-            {
-                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
-            }
-        }
-
-        public async Task InitAsync(CancellationToken cancellationToken)
-        {
-            if (!Directory.Exists(config.PublishFolderPath))
-            {
-                await logger.LogInfoAsync($"Metrics publish folder doesn't exist. Creating {config.PublishFolderPath}", cancellationToken);
-                Directory.CreateDirectory(config.PublishFolderPath);
-            }
         }
 
         private bool IsRotationNeeded(DateTime utcNow)
@@ -142,6 +128,58 @@ namespace TrueOrigin.Client.Publishing
                 // Hour or minute is different, we need to rotate
                 return true;
             }
+        }
+
+        private string CreateFilePath(DateTime utcNow)
+        {
+            currentHour = utcNow.Hour;
+            currentMinute = utcNow.Minute;
+            currentSecond = utcNow.Second;
+            if (config.IsDebugFileRotation)
+            {
+                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmmss}{IN_PROGRESS_EXTENSION}");
+            }
+            else
+            {
+                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
+            }
+        }
+
+        private void CloseCurrentFile()
+        {
+            stream?.Dispose();
+            stream = null;
+
+            if (File.Exists(inProgressFilePath))
+            {
+                var readyFilePath = inProgressFilePath.Replace(IN_PROGRESS_EXTENSION, READY_EXTENSION);
+                File.Move(inProgressFilePath, readyFilePath);
+            }
+        }
+
+        private async Task CloseOrphanedFiles(CancellationToken cancellationToken)
+        {
+            // This should collect all ingestion files that were not properly closed during the last execution 
+            // of the process
+            foreach (var filePath in Directory.GetFiles(config.PublishFolderPath, $"*{IN_PROGRESS_EXTENSION}"))
+            {
+                await logger.LogInfoAsync($"Closing orphaned file: {filePath}", cancellationToken);
+                var readyFilePath = filePath.Replace(IN_PROGRESS_EXTENSION, CRASH_EXTENSION);
+                File.Move(filePath, readyFilePath);
+            }
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+            
+            CloseCurrentFile();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }

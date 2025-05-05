@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
@@ -10,17 +11,19 @@ using TrueOrigin.Core;
 
 namespace TrueOrigin.Client.Publishing
 {
-    internal class MetricsBackgroundService : IInitializable
+    internal class MetricsBackgroundService : IInitializable, IDisposable
     {
         private readonly MetricsBufferObjectPool objectPool;
         private readonly ILogger logger;
         private readonly ConcurrentQueue<MetricDataBuffer> queue = new();
-        private readonly ManualResetEventSlim workPublished = new();
+        private readonly AutoResetEvent workPublished = new(false);
         private readonly Thread worker;
         private readonly MetricsConfig config;
         private readonly FilePublisher filePublisher;
         private readonly PeriodicMetricEmitter queueSizeEmitter;
+        private readonly CancellationTokenSource cts = new CancellationTokenSource();
 
+        private bool isDisposed = false;
         private int writeSpeedMetric = 0;
 
         public MetricsBackgroundService(MetricsConfig config,
@@ -53,38 +56,53 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
-            while (true)
+            while (!isDisposed)
             {
-                workPublished.Wait(config.LoopSleepTime);
+                // We wake the thread up after the loop sleep time, so we can True Origin client
+                // emit metrics. Otherwise True Origin metrics are not emitted when the client
+                // process hasn't emitted metrics for a while.
+                workPublished.WaitOne(config.LoopSleepTime);
 
-                logger.LogTrace($"There are {queue.Count} items in the metrics queue to process");
+                await logger.LogTraceAsync($"There are {queue.Count} items in the metrics queue to process", cts.Token);
                 while (queue.Count > 0)
                 {
                     queueSizeEmitter.EmitIfNeeded();
 
                     if (queue.TryDequeue(out var dataPoint))
                     {
-                        await filePublisher.Publish(dataPoint, CancellationToken.None);
+                        await filePublisher.Publish(dataPoint, cts.Token);
                         objectPool.Return(dataPoint);
                         Interlocked.Increment(ref writeSpeedMetric);
                     }
                 }
 
-                logger.LogTrace($"Finished processing the metrics queue");
-                workPublished.Reset();
+                await logger.LogTraceAsync($"Finished processing the metrics queue", cts.Token);
             }
+
+            cts?.Dispose();
+            await logger.LogTraceAsync($"Object was disposed, stopping processing loop", cts.Token);
         }
 
         async Task IInitializable.InitAsync(CancellationToken cancellationToken)
         {
-            if (!Directory.Exists(config.PublishFolderPath))
-            {
-                await logger.LogInfoAsync($"Creating the metrics publish folder: {config.PublishFolderPath}", cancellationToken);
-                Directory.CreateDirectory(config.PublishFolderPath);
-            }
+            await filePublisher.InitAsync(cancellationToken);
 
             await logger.LogDebugAsync($"Starting the metrics processing background thread", cancellationToken);
             worker.Start();
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            filePublisher?.Dispose();
+            cts?.Cancel();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }

@@ -11,12 +11,12 @@ namespace TrueOrigin.Client
     {
         private readonly MetricsConfig config;
         private readonly ConcurrentQueue<MetricDataBuffer> queue;
-        private readonly ManualResetEventSlim workPublished;
+        private readonly AutoResetEvent workPublished;
         private readonly MetricsBufferObjectPool objectPool;
 
         public MetricsClient(MetricsConfig config,
                              ConcurrentQueue<MetricDataBuffer> queue,
-                             ManualResetEventSlim workPublished,
+                             AutoResetEvent workPublished,
                              MetricsBufferObjectPool objectPool)
         {
             this.config = config;

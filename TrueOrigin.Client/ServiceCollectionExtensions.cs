@@ -2,6 +2,7 @@
 using Common.Primitives.Initializable;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 using TrueOrigin.Client.Configuration;
 using TrueOrigin.Client.Publishing;
 
@@ -14,7 +15,7 @@ namespace TrueOrigin.Client
             services.RegisterConfig<MetricsConfig>(config);
             services.AddSingleton<FilePublisher>();
             services.AddSingleton<MetricsBufferObjectPool>();
-            services.AddSingleton<MetricsBackgroundService>(new[] {typeof(IInitializable)} );
+            services.AddSingleton<IInitializable, IDisposable, MetricsBackgroundService>();
             services.AddTransient<IMetricsClient>(sp => sp.GetRequiredService<MetricsBackgroundService>().CreateClient());
         }
     }
