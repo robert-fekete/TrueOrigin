@@ -26,7 +26,8 @@ namespace TrueOrigin.Core
 
         public async Task<IEnumerable<DataPoint>> Query(string @namespace, string topic, DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            return await metricStore.Query(@namespace, topic, from, to, bucketSize, cancellationToken);
+            var result = await metricStore.Query(@namespace, topic, from, to, bucketSize, cancellationToken);
+            return result.OrderBy(dp => dp.Instance).ThenBy(dp => dp.Type).ThenBy(dp => dp.Timestamp);
         }
     }
 }
