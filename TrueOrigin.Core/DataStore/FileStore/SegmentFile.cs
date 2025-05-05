@@ -18,15 +18,16 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private bool isDisposed = false;
 
-        public string FilePath { get; }
-
         // TODO: Might make sense to create a readonly and a write segment file classes
         // We don't necessarily need to load the whole file when writing records, but 
         // we need the whole file when reading records. Someone needs to decide what parts
         // of the file should be mapped. Either the factory needs to make that decision or 
         // this class. In the latter, we might be better off with different classes
+
         // TODO: This object should be re-used as well. Doesn't make sense to re-create
         // it every time we write a record.
+
+        // TODO: accessor should be flushed regularly to avoid data loss on restart/crash
         public SegmentFile(string filePath, ILogger logger)
         {
             FilePath = filePath;
@@ -39,6 +40,8 @@ namespace TrueOrigin.Core.DataStore.FileStore
             // I could actually write a header entry with this info
             accessor = segmentFile.CreateViewAccessor(0, 0);
         }
+
+        public string FilePath { get; }
 
         internal async Task Aggregate(DateTime bucketStart, long metricDefinitionId, long value, CancellationToken cancellationToken)
         {
