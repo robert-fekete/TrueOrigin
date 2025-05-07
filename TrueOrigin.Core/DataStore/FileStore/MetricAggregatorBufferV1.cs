@@ -2,7 +2,7 @@
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    public class MetricAggregatorBuffer
+    public class MetricAggregatorBufferV1
     {
         public const int TOTAL_SIZE = 6 * 8;
 
@@ -11,7 +11,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private long sum;
         private long count;
 
-        public MetricAggregatorBuffer()
+        public MetricAggregatorBufferV1()
         {
             ResetValues();
         }
