@@ -71,9 +71,15 @@ namespace TrueOrigin.Client.Publishing
 
                     if (queue.TryDequeue(out var dataPoint))
                     {
-                        await filePublisher.Publish(dataPoint, cts.Token);
-                        objectPool.Return(dataPoint);
-                        Interlocked.Increment(ref writeSpeedMetric);
+                        try
+                        {
+                            await filePublisher.Publish(dataPoint, cts.Token);
+                            Interlocked.Increment(ref writeSpeedMetric);
+                        }
+                        finally
+                        {
+                            objectPool.Return(dataPoint);
+                        }
                     }
                 }
 
