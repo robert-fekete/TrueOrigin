@@ -2,6 +2,6 @@
 {
     public interface ISegmentFileDebugView : IDisposable
     {
-        IReadOnlyCollection<MetricAggregatorBuffer> GetAllDataPoints();
+        IReadOnlyCollection<MetricAggregatorBufferV1> GetAllDataPoints();
     }
 }

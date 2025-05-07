@@ -1,29 +1,29 @@
 ﻿using Common.Primitives.Log;
-using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
     internal class FileMetricsStore : IMetricsStore
     {
-        private readonly MetricsStoreConfiguration config;
         private readonly TopicCache topicCache;
         private readonly MetricDefinitionCache metricDefinitionCache;
-        private readonly SegmentFileFactory segmentFileFactory;
+        private readonly SegmentFileAccessCache segmentFileAccessCache;
         private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
 
-        public FileMetricsStore(MetricsStoreConfiguration config,
-                                TopicCache topicCache,
+        /// TODO Consistency checks
+        /// Iterate through the records and check if header details are correct
+        /// Also check if the file is in ordered state
+        public FileMetricsStore(TopicCache topicCache,
                                 MetricDefinitionCache metricDefinitionCache,
-                                SegmentFileFactory segmentFileFactory,
+                                SegmentFileAccessCache segmentFileAccessCache,
                                 BucketStartTimeConverter timeConverter,
                                 ILogger logger)
         {
-            this.config = config;
             this.topicCache = topicCache;
             this.metricDefinitionCache = metricDefinitionCache;
-            this.segmentFileFactory = segmentFileFactory;
+            this.segmentFileAccessCache = segmentFileAccessCache;
             this.timeConverter = timeConverter;
             this.logger = logger;
         }
@@ -31,17 +31,19 @@ namespace TrueOrigin.Core.DataStore.FileStore
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
-            var segmentFile = segmentFileFactory.GetOrCreateSegmentFile(data.Namespace, data.Topic, bucketSize, segmentFileDate);
+            var writer = segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate);
+            await writer.InitAsync(cancellationToken);
+
             var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
             var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
             var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
             try
             {
-                await segmentFile.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
+                await writer.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
             }
             catch (InvalidOperationException ex)
             {
-                await logger.LogErrorAsync($"Possible data corruption in segment file: {segmentFile.FilePath}", ex, cancellationToken);
+                await logger.LogErrorAsync($"Possible data corruption in segment file: {writer.FilePath}", ex, cancellationToken);
             }
         }
 
@@ -50,38 +52,45 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var results = new List<DataPoint>();
             for(var iterDate = from.Date; iterDate <= to.Date; iterDate = iterDate.AddDays(1))
             {
-                var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, from, to, iterDate, cancellationToken);
-                foreach(var aggregator in aggregators)
+                try
                 {
-                    (var topicId, var instance, var type) = await metricDefinitionCache.GetValue(aggregator.MetricDefinitionId, cancellationToken);
-                    var dataPoint = aggregator.ToDataPoint(@namespace, topic, instance, type);
+                    var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, from, to, iterDate, cancellationToken);
+                    foreach (var aggregator in aggregators)
+                    {
+                        (var topicId, var instance, var type) = await metricDefinitionCache.GetValue(aggregator.MetricDefinitionId, cancellationToken);
+                        var dataPoint = aggregator.ToDataPoint(@namespace, topic, instance, type);
 
-                    results.Add(dataPoint);
+                        results.Add(dataPoint);
+                    }
+                }
+                catch (Exception ex)
+                {
+
                 }
             }
 
             return results;
         }
 
-        private async Task<IEnumerable<MetricAggregatorBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
+        private async Task<IEnumerable<MetricAggregatorBufferV1>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
-            SegmentFile? segmentFile = null;
+            SegmentFileReader? reader = null;
             try
             {
-                 (var exists, segmentFile) = await segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
-                if (!exists || segmentFile is null)
+                (var exists, reader) = segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate);
+                if (!exists || reader is null)
                 {
-                    return Enumerable.Empty<MetricAggregatorBuffer>();
+                    return Enumerable.Empty<MetricAggregatorBufferV1>();
                 }
 
-                var dataPoints = await segmentFile.GetDataPoints(from, to, cancellationToken);
-                segmentFile.Close();
+                var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
+                reader.Release();
 
                 return dataPoints;
             }
             finally
             {
-                segmentFile?.Dispose();
+                reader?.Dispose();
             }
         }
     }
