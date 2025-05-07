@@ -5,16 +5,16 @@ using System.Threading;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class SegmentFile : IDisposable, ISegmentFileDebugView
+    internal class SegmentFile2 : IDisposable, ISegmentFileDebugView
     {
         private const int METADATA_SIZE = 8;
 
         private readonly ILogger logger;
         private readonly MemoryMappedFile segmentFile;
         private readonly MemoryMappedViewAccessor accessor;
-        private readonly byte[] dataBuffer = new byte[MetricAggregatorBuffer.TOTAL_SIZE];
+        private readonly byte[] dataBuffer = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
         private readonly byte[] metadataBuffer = new byte[METADATA_SIZE];
-        private readonly MetricAggregatorBuffer aggregator = new();
+        private readonly MetricAggregatorBufferV1 aggregator = new();
 
         private bool isDisposed = false;
 
@@ -28,7 +28,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         // it every time we write a record.
 
         // TODO: accessor should be flushed regularly to avoid data loss on restart/crash
-        public SegmentFile(string filePath, ILogger logger)
+        public SegmentFile2(string filePath, ILogger logger)
         {
             FilePath = filePath;
             this.logger = logger;
@@ -64,7 +64,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private async Task<(bool, long)> FindEntry(DateTime dataBucketStart, long dataMetricDefinitionId, CancellationToken cancellationToken)
         {
-            var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
+            var recordSize = MetricAggregatorBufferV1.TOTAL_SIZE;
 
             for(long offset = 0; offset + recordSize <= accessor.Capacity; offset += recordSize)
             {
@@ -95,10 +95,10 @@ namespace TrueOrigin.Core.DataStore.FileStore
             throw new InvalidOperationException($"Couldn't find aggregator. Segment files seems corrupted");
         }
 
-        public async Task<IReadOnlyCollection<MetricAggregatorBuffer>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
+        public async Task<IReadOnlyCollection<MetricAggregatorBufferV1>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
         {
-            var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
-            var result = new List<MetricAggregatorBuffer>();
+            var recordSize = MetricAggregatorBufferV1.TOTAL_SIZE;
+            var result = new List<MetricAggregatorBufferV1>();
             var offset = 0L;
 
             for (; offset + recordSize <= accessor.Capacity; offset += recordSize)
@@ -120,7 +120,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
             for (; offset + recordSize <= accessor.Capacity; offset += recordSize)
             {
-                var agg = new MetricAggregatorBuffer();
+                var agg = new MetricAggregatorBufferV1();
                 accessor.ReadArray(offset, dataBuffer, 0, dataBuffer.Length);
                 agg.Deserialize(dataBuffer);
                 if (agg.MetricDefinitionId == 0)
@@ -143,14 +143,14 @@ namespace TrueOrigin.Core.DataStore.FileStore
         }
 
         // WARNING: This should only be used in debug scenarios
-        IReadOnlyCollection<MetricAggregatorBuffer> ISegmentFileDebugView.GetAllDataPoints()
+        IReadOnlyCollection<MetricAggregatorBufferV1> ISegmentFileDebugView.GetAllDataPoints()
         {
-            var recordSize = MetricAggregatorBuffer.TOTAL_SIZE;
-            var result = new List<MetricAggregatorBuffer>();
+            var recordSize = MetricAggregatorBufferV1.TOTAL_SIZE;
+            var result = new List<MetricAggregatorBufferV1>();
 
             for (long offset = 0; offset + recordSize <= accessor.Capacity; offset += recordSize)
             {
-                var agg = new MetricAggregatorBuffer();
+                var agg = new MetricAggregatorBufferV1();
                 accessor.ReadArray(offset, dataBuffer, 0, dataBuffer.Length);
                 agg.Deserialize(dataBuffer);
                 if (agg.MetricDefinitionId == 0)
