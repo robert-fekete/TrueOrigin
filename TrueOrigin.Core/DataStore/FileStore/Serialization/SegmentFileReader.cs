@@ -11,7 +11,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private const int BATCH_SIZE = 50;
 
         private readonly SegmentFileSynchronizationContext synchronizationContext;
-        private readonly MemoryMappedViewAccessor accessor;
+        private readonly SafeMemoryMappedFileReader reader;
         private readonly ISegmentFileHeader header;
         private readonly string filePath;
         private readonly byte[] buffer;
@@ -30,10 +30,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             this.filePath = filePath;
             this.logger = logger;
 
-            buffer = new byte[BATCH_SIZE * header.RecordSize];
-            var length = header.LastBucketOffset - header.HeaderSize;
-            logger.LogDebug($"Opening mmf from {header.HeaderSize} to {length + header.HeaderSize} [{filePath}]");
-            accessor = memoryMappedFile.CreateViewAccessor(header.HeaderSize, length, MemoryMappedFileAccess.ReadWrite); // Note: We only need Read, but Windows can't have mixed mode operations
+            var bufferSize = BATCH_SIZE * header.RecordSize;
+            logger.LogDebug($"Reader: Opening mmf from {filePath}");
+
+            /// Note: Creating the accessor is messed up. 
+            /// 1. Even though we only Read we need ReadWrite File access as the underlying stream is ReadWrite
+            /// 2. Even though we only want to read a subsequence, we need to map the whole file (offset=0, size=0),
+            /// otherwise you get UnauthorizedException. See more details in MemoryMappedFileDoc.md
+            var accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
+            reader = new SafeMemoryMappedFileReader(accessor, header.LastBucketOffset, bufferSize);
         }
 
         // TODO implement paging
@@ -42,7 +47,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             var offset = FindStartOffset(from);
             if (offset == NO_ITEM_FOUND_POSITION)
             {
-                await logger.LogTraceAsync($"Reached the end of the written records, time range not found. File: {filePath}", cancellationToken);
+                await logger.LogDebugAsync($"Reached the end of the written records, time range not found. File: {filePath}", cancellationToken);
                 return new MetricAggregatorBufferV1[0];
             }
 
@@ -50,55 +55,24 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return results;
         }
 
-        private int FindStartOffset(DateTime from)
+        private IReadOnlyCollection<MetricAggregatorBufferV1> GetResults(DateTime from, DateTime to)
         {
-            var recordSize = header.RecordSize;
-            var offset = 0;
+            var result = new List<MetricAggregatorBufferV1>();
 
-            for (; offset < accessor.Capacity; offset += buffer.Length)
+            var buffers = reader.BatchedRead(header.HeaderSize, header.RecordSize);
+            foreach(var buffer in buffers)
             {
-                var readCount = accessor.ReadArray(offset, buffer, 0, buffer.Length);
-                var recordCount = readCount / recordSize;
-                var lastRecordOffset = (recordCount - 1) * recordSize;
-                var lastTicks = BinaryPrimitives.ReadInt64BigEndian(buffer.AsSpan(lastRecordOffset));
-
-                var lastBucketStart = new DateTime(lastTicks, DateTimeKind.Utc);
-                if (lastBucketStart < from)
+                var ticks = BinaryPrimitives.ReadInt64BigEndian(buffer.Slice(0, 8).Span);
+                var bucketStart = new DateTime(ticks, DateTimeKind.Utc);
+                if (bucketStart < from)
                 {
                     continue;
                 }
 
-                for(int bufferOffset = 0; bufferOffset < readCount; bufferOffset += recordSize)
-                {
-                    var ticks = BinaryPrimitives.ReadInt64BigEndian(buffer.AsSpan(bufferOffset, 8));
-                    var bucketStart = new DateTime(ticks, DateTimeKind.Utc);
-                    if (bucketStart >= from)
-                    {
-                        return offset + bufferOffset;
-                    }
-                }
-            }
-
-            return NO_ITEM_FOUND_POSITION;
-        }
-
-        private IReadOnlyCollection<MetricAggregatorBufferV1> GetResults(int startOffset, DateTime to)
-        {
-            var recordSize = MetricAggregatorBufferV1.TOTAL_SIZE;
-            var result = new List<MetricAggregatorBufferV1>();
-
-            for (var offset = startOffset; offset < accessor.Capacity; offset += buffer.Length)
-            {
                 var agg = new MetricAggregatorBufferV1();
-                var readCount = accessor.ReadArray(offset, buffer, 0, buffer.Length);
-
-                for(int bufferOffset = 0; bufferOffset < readCount; bufferOffset += recordSize)
-                {
-                    agg.Deserialize(buffer.AsSpan(bufferOffset, recordSize));
-                }
+                agg.Deserialize(buffer.Span);
                 if (agg.BucketStartTimestamp > to)
                 {
-                    //await logger.LogTraceAsync($"Reached the end of the time range at position {offset}. Agg[{agg}]. File: {filePath}", cancellationToken);
                     // Reached the end of the time range
                     break;
                 }

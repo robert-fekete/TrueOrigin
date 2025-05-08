@@ -14,10 +14,14 @@ namespace CsvViewer
 {
     public partial class MainWindow : Window
     {
-        private readonly int SEGMENT_FILE_RECORD_SIZE = 48;
-        private readonly int SEGMENT_FILE_HEADER_SIZE = 22;
-        private readonly int SEGMENT_FILE_RECORDS_START = 22;
+        private const int SEGMENT_FILE_RECORD_SIZE = 48;
+        private const int SEGMENT_FILE_HEADER_SIZE = 22;
+        private const int SEGMENT_FILE_RECORDS_START = 22;
+        private const int PAGE_SIZE = 100;
         private string filePath = @"D:\TrueOrigin\Store\bucket_1m\TestNS\Metrics_Client\20250506.bin";
+
+        private bool isScrollSyncing = false;
+        private int currentPageStart = 0;
 
         public MainWindow()
         {
@@ -77,7 +81,6 @@ namespace CsvViewer
                     headerByteTable.Rows.Add(headerByteValues.ToArray());
                 }
 
-                int rowCount = 0;
                 var dataTable = new DataTable();
                 var dataByteTable = new DataTable();
                 dataTable.Columns.Add("UTC Timestamp");
@@ -95,28 +98,33 @@ namespace CsvViewer
                 dataByteTable.Columns.Add("Sum", typeof(string));
                 dataByteTable.Columns.Add("Count", typeof(string));
 
-                fileStream.Seek(SEGMENT_FILE_RECORDS_START, SeekOrigin.Begin);
-                var dataValues = new List<object>();
-                var dataByteValues = new List<string>();
-                var dataBuffer = new byte[SEGMENT_FILE_RECORD_SIZE];
-                while (fileStream.Position < fileStream.Length && rowCount < 100)
+                fileStream.Seek(SEGMENT_FILE_RECORDS_START + currentPageStart * SEGMENT_FILE_RECORD_SIZE, SeekOrigin.Begin);
+                if (fileStream.Position < fileStream.Length)
                 {
-                    dataValues.Clear();
-                    dataByteValues.Clear();
-                    dataByteValues.Add(fileStream.Position.ToString());
+                    var dataValues = new List<object>();
+                    var dataByteValues = new List<string>();
+                    var dataBuffer = new byte[SEGMENT_FILE_RECORD_SIZE];
+                    while (fileStream.Position < fileStream.Length && dataTable.Rows.Count < PAGE_SIZE)
+                    {
+                        dataValues.Clear();
+                        dataByteValues.Clear();
+                        dataByteValues.Add(fileStream.Position.ToString());
 
-                    var readCount = fileStream.Read(dataBuffer, 0, dataBuffer.Length);
-                    var offset = 0;
-                    offset = ReadDateTime(dataBuffer, offset, readCount, dataValues, dataByteValues); // Timestamp
-                    offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Metric Def ID
-                    offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Min
-                    offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Max
-                    offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Sum
-                    offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Count
+                        var readCount = fileStream.Read(dataBuffer, 0, dataBuffer.Length);
+                        var offset = 0;
+                        offset = ReadDateTime(dataBuffer, offset, readCount, dataValues, dataByteValues); // Timestamp
+                        offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Metric Def ID
+                        offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Min
+                        offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Max
+                        offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Sum
+                        offset = ReadLong(dataBuffer, offset, readCount, dataValues, dataByteValues); // Count
 
-                    dataTable.Rows.Add(dataValues.ToArray());
-                    dataByteTable.Rows.Add(dataByteValues.ToArray());
+                        dataTable.Rows.Add(dataValues.ToArray());
+                        dataByteTable.Rows.Add(dataByteValues.ToArray());
+                    }
                 }
+
+                PageNumberTextBlock.Text = $"{currentPageStart} - {currentPageStart + dataTable.Rows.Count}";
 
                 return (headerTable, headerByteTable, dataTable, dataByteTable);
             }
@@ -135,6 +143,8 @@ namespace CsvViewer
             HeaderByteGrid.ItemsSource = headerByteTable.DefaultView;
             DataGrid.ItemsSource = dataTable.DefaultView;
             DataByteGrid.ItemsSource = dataByteTable.DefaultView;
+
+            SynchronizeDataGridScroll();
         }
 
         private int ReadByte(byte[] buffer, int offset, int readCount, List<object> values, List<string> byteValues)
@@ -200,6 +210,68 @@ namespace CsvViewer
             }
 
             return offset + 8;
+        }
+
+        private void PreviousPaheButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentPageStart >= PAGE_SIZE)
+            {
+                currentPageStart -= PAGE_SIZE;
+                ReadSegmentFile();
+            }
+        }
+
+        private void NextPageButton_Click(object sender, RoutedEventArgs e)
+        {
+            currentPageStart += PAGE_SIZE;
+            ReadSegmentFile();
+        }
+
+        private void SynchronizeDataGridScroll()
+        {
+            ScrollViewer? scrollViewer1 = GetScrollViewer(DataGrid);
+            ScrollViewer? scrollViewer2 = GetScrollViewer(DataByteGrid);
+
+            if (scrollViewer1 != null && scrollViewer2 != null)
+            {
+                scrollViewer1.ScrollChanged += (s, e) =>
+                {
+                    if (isScrollSyncing) return;
+                    isScrollSyncing = true;
+                    if (e.VerticalChange != 0)
+                        scrollViewer2.ScrollToVerticalOffset(scrollViewer1.VerticalOffset);
+                    if (e.HorizontalChange != 0)
+                        scrollViewer2.ScrollToHorizontalOffset(scrollViewer1.HorizontalOffset);
+
+                    isScrollSyncing = false;
+                };
+
+                scrollViewer2.ScrollChanged += (s, e) =>
+                {
+                    if (isScrollSyncing) return;
+                    isScrollSyncing = true;
+                    if (e.VerticalChange != 0)
+                        scrollViewer1.ScrollToVerticalOffset(scrollViewer2.VerticalOffset);
+                    if (e.HorizontalChange != 0)
+                        scrollViewer1.ScrollToHorizontalOffset(scrollViewer2.HorizontalOffset);
+                    isScrollSyncing = false;
+                };
+            }
+
+        }
+
+        private static ScrollViewer? GetScrollViewer(DependencyObject dep)
+        {
+            if (dep is ScrollViewer) return (ScrollViewer)dep;
+
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(dep); i++)
+            {
+                var child = VisualTreeHelper.GetChild(dep, i);
+                var result = GetScrollViewer(child);
+                if (result != null) return result;
+            }
+
+            return null;
         }
     }
 }
