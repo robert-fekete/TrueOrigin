@@ -84,7 +84,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 return (true, entry.Item);
             }
 
-            logger.LogWarning($"Segment file for {key} was disposed");
+            logger.LogWarning($"Segment file for {key} was disposed. Removing from cache and re-creating.");
             if (!cache.TryRemove(key, out var oldEntry))
             {
                 logger.LogWarning($"Couldn't evict segment file cache entry for {key}");
