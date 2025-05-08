@@ -37,7 +37,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             /// otherwise you get UnauthorizedException. See more details in MemoryMappedFileDoc.md
             accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
             var bufferSize = BATCH_SIZE * header.RecordSize;
-            reader = new SafeMemoryMappedFileReader(accessor, header.LastBucketOffset, bufferSize);
+            var length = header.LastBucketOffset - header.HeaderSize;
+            reader = new SafeMemoryMappedFileReader(accessor, header.HeaderSize, length, bufferSize);
         }
 
         // TODO implement paging
@@ -57,10 +58,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private int FindStartOffset(DateTime from)
         {
             var result = new List<MetricAggregatorBufferV1>();
-            var recordSize = header.RecordSize;
-            var offset = header.HeaderSize;
 
-            var lastOffset = reader.BatchedRead(header.HeaderSize, header.RecordSize, b => IsBucketStartAfterTimestamp(b, from));
+            var lastOffset = reader.BatchedRead(0, header.RecordSize, b => IsBucketStartAfterTimestamp(b, from));
             return lastOffset;
         }
 
