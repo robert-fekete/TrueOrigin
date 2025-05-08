@@ -99,10 +99,10 @@ namespace TrueOrigin.Core.DataStore.Cache
             idToValue.Clear();
 
             await logger.LogDebugAsync($"Loading {name} cache from DB", cancellationToken);
-            var topics = await getAllEntriesCallback(cancellationToken);
-            foreach (var topic in topics)
+            var values = await getAllEntriesCallback(cancellationToken);
+            foreach (var value in values)
             {
-                UpdateCache(topic);
+                UpdateCache(value);
             }
         }
 
