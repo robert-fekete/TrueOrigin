@@ -88,7 +88,7 @@ namespace TrueOrigin.Core.DataStore.Cache
         {
             if (!idToValue.ContainsKey(id))
             {
-                await logger.LogInfoAsync($"Cache hit in {name} cache. Forcing reload", cancellationToken);
+                await logger.LogInfoAsync($"Cache miss in {name} cache for ID {id}. For cing reload", cancellationToken);
                 await ReloadCache(cancellationToken);
             }
         }
