@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.Buffers.Binary;
 using System.IO.MemoryMappedFiles;
-using System.Threading;
+using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -13,6 +13,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private readonly MemoryMappedViewAccessor accessor;
         private readonly MemoryMappedFile memoryMappedFile;
+        private readonly string filePath;
         private readonly ILogger logger;
         private readonly byte[] buffer;
 
@@ -22,6 +23,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public SegmentFileHeaderSerializerV1(MemoryMappedFile memoryMappedFile, string filePath, ILogger logger)
         {
             this.memoryMappedFile = memoryMappedFile;
+            this.filePath = filePath;
             this.logger = logger;
             buffer = new byte[GetHeaderSize()];
 
@@ -100,7 +102,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return 1 /* Version */ + 1 /* IsCommitted*/ + SegmentFileHeaderV1.HEADER_SIZE;
         }
 
-        public async void LoadHeader()
+        public void LoadHeader()
         {
             accessor.ReadArray(0, buffer, 0, buffer.Length);
             var version = buffer[0];
@@ -112,9 +114,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 if (Volatile.Read(ref header) is null)
                 {
                     logger.LogError($"Previous header is null. The segment file must be corrupted");
-                    // TODO Load the segment file and re-calculate the header. Since the header is zero
-                    // No other threads are using the file yet, should be easy to fix it, although probably costly 
-                    throw new InvalidOperationException("Header is corrupted");
+                    // TODO Load the segment file and re-calculate the header. Since the previous header is null
+                    // no other threads are using the file yet, should be easy to fix it, although probably costly 
+                    throw new DataCorruptionException("Segment file", "Header", filePath, "Header is not committed when opening the file.");
                 }
             }
             var newHeader = new SegmentFileHeaderV1();

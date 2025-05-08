@@ -41,7 +41,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
             var bufferSize = BATCH_SIZE * header.RecordSize;
             var length = header.LastBucketOffset - header.HeaderSize;
-            reader = new SafeMemoryMappedFileReader(accessor, header.HeaderSize, length, bufferSize);
+            reader = new SafeMemoryMappedFileReader(accessor, header.HeaderSize, length, bufferSize, filePath);
         }
 
         // TODO implement paging

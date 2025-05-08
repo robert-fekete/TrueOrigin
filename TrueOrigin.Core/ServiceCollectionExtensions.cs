@@ -32,11 +32,11 @@ namespace TrueOrigin.Core
             services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
 
             services.AddSingleton<TopicCache>(new[] {typeof(IInitializable)});
-            services.AddSingleton<IInitializable, ISegmentFileAccessCache, MetricDefinitionCache>();
+            services.AddSingleton<MetricDefinitionCache>(new[] {typeof(IInitializable)});
 
             services.AddSingleton<BucketStartTimeConverter>();
             services.AddSingleton<SegmentFileFactory>();
-            services.AddSingleton<SegmentFileAccessCache>();
+            services.AddSingleton<ISegmentFileAccessCache,SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
         }

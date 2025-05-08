@@ -34,10 +34,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
+            SegmentFileWriter? writer = null;
             try
             {
                 var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
-                var writer = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
+                writer = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
                 await writer.InitAsync(cancellationToken);
 
                 var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
@@ -51,9 +52,10 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 await logger.LogErrorAsync($"[Aggregate] {ex.ObjectName} was used after being disposed. Retry should help", ex, cancellationToken);
             }
-            catch (InvalidOperationException ex)
+            catch (DataCorruptionException ex)
             {
-                //await logger.LogErrorAsync($"Possible data corruption in segment file: {writer.FilePath}", ex, cancellationToken);
+                await logger.LogErrorAsync($"Possible data corruption in segment file. Reason: {ex.Reason}", ex, cancellationToken);
+                writer?.Dispose();
             }
             catch (Exception ex)
             {
@@ -87,9 +89,9 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 await logger.LogErrorAsync($"[Query] {ex.ObjectName} was used after being disposed. Retry should help", ex, cancellationToken);
             }
-            catch (InvalidOperationException ex)
+            catch (DataCorruptionException ex)
             {
-                //await logger.LogErrorAsync($"Possible data corruption in segment file: {writer.FilePath}", ex, cancellationToken);
+                await logger.LogErrorAsync($"Possible data corruption in segment file. Reason: {ex.Reason}", ex, cancellationToken);
             }
             catch (Exception ex)
             {

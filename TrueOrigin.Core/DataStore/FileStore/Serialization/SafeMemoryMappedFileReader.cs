@@ -1,4 +1,5 @@
 ﻿using System.IO.MemoryMappedFiles;
+using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -7,14 +8,16 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly MemoryMappedViewAccessor accessor;
         private readonly int fileBeginning;
         private readonly int bufferSize;
+        private readonly string filePath;
         private readonly int length = 0;
         private readonly byte[] buffer;
 
-        public SafeMemoryMappedFileReader(MemoryMappedViewAccessor accessor, int start, long expectedLength, int bufferSize)
+        public SafeMemoryMappedFileReader(MemoryMappedViewAccessor accessor, int start, long expectedLength, int bufferSize, string filePath)
         {
             this.accessor = accessor;
             this.fileBeginning = start;
             this.bufferSize = bufferSize;
+            this.filePath = filePath;
             length = (int) Math.Min(expectedLength, accessor.Capacity);
 
             buffer = new byte[this.bufferSize];
@@ -28,6 +31,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             {
                 var readAsk = Math.Min(length - offset, buffer.Length);
                 var readCount = accessor.ReadArray(offset + fileBeginning, buffer, 0, readAsk);
+
+                if (readCount % recordSize != 0)
+                {
+                    throw new DataCorruptionException("Segment file", "Last bucket", filePath, "Read count is not a multiple of Record Size");
+                }
 
                 for (int bufferOffset = 0; bufferOffset < readCount; bufferOffset += recordSize)
                 {
