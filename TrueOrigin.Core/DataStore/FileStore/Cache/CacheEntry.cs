@@ -2,11 +2,12 @@
 {
     internal class CacheEntry<T>
     {
+        private readonly T item;
         private readonly TimeSpan timeToLive;
 
         public CacheEntry(T item, DateTime bucketStart, TimeSpan timeToLive)
         {
-            Item = item;
+            this.item = item;
             BucketStart = bucketStart;
             this.timeToLive = timeToLive;
             Touch();
@@ -14,8 +15,15 @@
 
         public DateTime LastAccessed { get; set; }
 
-        internal T Item { get; }
         public DateTime BucketStart { get; }
+        internal T Item
+        {
+            get
+            {
+                Touch();
+                return item;
+            }
+        }
 
         public void Touch()
         {
