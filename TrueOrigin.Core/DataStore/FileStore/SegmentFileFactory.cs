@@ -71,10 +71,10 @@ namespace TrueOrigin.Core.DataStore.FileStore
         {
             var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
             logger.LogDebug($"Opening filestream, length {fileStream.Length} [{filePath}]");
-            var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, false);
-            var headerSerializer = new SegmentFileHeaderSerializerV1(memoryMappedFile, filePath, logger);
+            var headerMmf = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, false);
+            var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
             headerSerializer.LoadHeader();
-            var segmentFile = new SegmentFile(memoryMappedFile, fileStream, filePath, headerSerializer, logger);
+            var segmentFile = new SegmentFile(fileStream, filePath, headerSerializer, logger);
 
             return new CacheEntry<SegmentFile>(segmentFile, segmentFileDate, TIME_TO_LIVE);
         }

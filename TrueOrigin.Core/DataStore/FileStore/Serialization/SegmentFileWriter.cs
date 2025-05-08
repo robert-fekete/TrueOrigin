@@ -189,7 +189,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 return;
             }
 
-            fileStream?.Dispose();
             context.ReleaseWriter();
 
             isDisposed = true;

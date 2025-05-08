@@ -12,7 +12,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     internal class SegmentFile
     {
         private readonly ManualResetEventSlim disposingInProgress = new(true);
-        private readonly MemoryMappedFile memoryMappedFile;
         private readonly FileStream fileStream;
         private readonly SegmentFileSynchronizationContext synchronizationContext;
         private readonly SegmentFileHeaderSerializerV1 headerSerializer;
@@ -20,13 +19,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private volatile bool isDisposed = false;
 
-        public SegmentFile(MemoryMappedFile segmentFile,
-                           FileStream fileStream,
+        public SegmentFile(FileStream fileStream,
                            string filePath,
                            SegmentFileHeaderSerializerV1 headerSerializer,
                            ILogger logger)
         {
-            memoryMappedFile = segmentFile;
             this.fileStream = fileStream;
             FilePath = filePath;
             this.headerSerializer = headerSerializer;
@@ -48,6 +45,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             var header = headerSerializer.GetHeader();
             logger.LogDebug($"File Stream size when opening reader: {fileStream.Length}");
+            var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
             return new SegmentFileReader(synchronizationContext, memoryMappedFile, header, FilePath, logger);
         }
 
@@ -100,10 +98,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 return;
             }
 
-            memoryMappedFile?.Dispose();
             disposingInProgress?.Dispose();
             synchronizationContext?.Dispose();
             headerSerializer?.Dispose();
+            fileStream?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

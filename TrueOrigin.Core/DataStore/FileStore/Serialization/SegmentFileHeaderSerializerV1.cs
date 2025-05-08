@@ -12,6 +12,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private const int NUMBER_OF_RECORDS_POSITION = 18;
 
         private readonly MemoryMappedViewAccessor accessor;
+        private readonly MemoryMappedFile memoryMappedFile;
         private readonly ILogger logger;
         private readonly byte[] buffer;
 
@@ -20,6 +21,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         public SegmentFileHeaderSerializerV1(MemoryMappedFile memoryMappedFile, string filePath, ILogger logger)
         {
+            this.memoryMappedFile = memoryMappedFile;
             this.logger = logger;
             buffer = new byte[GetHeaderSize()];
 
@@ -128,6 +130,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             accessor?.Dispose();
+            memoryMappedFile?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

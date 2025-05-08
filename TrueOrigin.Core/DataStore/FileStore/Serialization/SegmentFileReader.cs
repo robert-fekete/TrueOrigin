@@ -1,7 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.Buffers.Binary;
 using System.IO.MemoryMappedFiles;
-using System.Threading;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -11,10 +10,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private const int BATCH_SIZE = 50;
 
         private readonly SegmentFileSynchronizationContext synchronizationContext;
+        private readonly MemoryMappedViewAccessor accessor;
         private readonly SafeMemoryMappedFileReader reader;
         private readonly ISegmentFileHeader header;
         private readonly string filePath;
-        private readonly byte[] buffer;
         private readonly ILogger logger;
 
         private bool isDisposed = false;
@@ -30,14 +29,14 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             this.filePath = filePath;
             this.logger = logger;
 
-            var bufferSize = BATCH_SIZE * header.RecordSize;
             logger.LogDebug($"Reader: Opening mmf from {filePath}");
 
             /// Note: Creating the accessor is messed up. 
             /// 1. Even though we only Read we need ReadWrite File access as the underlying stream is ReadWrite
             /// 2. Even though we only want to read a subsequence, we need to map the whole file (offset=0, size=0),
             /// otherwise you get UnauthorizedException. See more details in MemoryMappedFileDoc.md
-            var accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
+            accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
+            var bufferSize = BATCH_SIZE * header.RecordSize;
             reader = new SafeMemoryMappedFileReader(accessor, header.LastBucketOffset, bufferSize);
         }
 
@@ -55,31 +54,47 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return results;
         }
 
-        private IReadOnlyCollection<MetricAggregatorBufferV1> GetResults(DateTime from, DateTime to)
+        private int FindStartOffset(DateTime from)
+        {
+            var result = new List<MetricAggregatorBufferV1>();
+            var recordSize = header.RecordSize;
+            var offset = header.HeaderSize;
+
+            var lastOffset = reader.BatchedRead(header.HeaderSize, header.RecordSize, b => IsBucketStartAfterTimestamp(b, from));
+            return lastOffset;
+        }
+
+        private IReadOnlyCollection<MetricAggregatorBufferV1> GetResults(int startOffset, DateTime to)
         {
             var result = new List<MetricAggregatorBufferV1>();
 
-            var buffers = reader.BatchedRead(header.HeaderSize, header.RecordSize);
-            foreach(var buffer in buffers)
+            var callbackCallNumber = 0;
+            var lastOffset = reader.BatchedRead(startOffset, header.RecordSize, b =>
             {
-                var ticks = BinaryPrimitives.ReadInt64BigEndian(buffer.Slice(0, 8).Span);
-                var bucketStart = new DateTime(ticks, DateTimeKind.Utc);
-                if (bucketStart < from)
-                {
-                    continue;
-                }
-
+                callbackCallNumber++;
                 var agg = new MetricAggregatorBufferV1();
-                agg.Deserialize(buffer.Span);
+                agg.Deserialize(b.Span);
+
                 if (agg.BucketStartTimestamp > to)
                 {
-                    // Reached the end of the time range
-                    break;
+                    return true;
                 }
-                result.Add(agg);
-            }
 
+                result.Add(agg);
+                return false;
+            });
+
+            logger.LogDebug($"Reader read the file til {lastOffset} offset");
+            logger.LogDebug($"Reader callback was called {callbackCallNumber} times.");
             return result;
+        }
+
+        private bool IsBucketStartAfterTimestamp(ReadOnlyMemory<byte> buffer, DateTime referenceTimestamp)
+        {
+            var ticks = BinaryPrimitives.ReadInt64BigEndian(buffer.Slice(0, 8).Span);
+            var bucketStart = new DateTime(ticks, DateTimeKind.Utc);
+
+            return bucketStart >= referenceTimestamp;
         }
 
         public void Release()
