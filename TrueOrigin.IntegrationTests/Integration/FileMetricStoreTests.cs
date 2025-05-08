@@ -7,6 +7,7 @@ using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
+using TrueOrigin.Core.Exceptions;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.Integration
@@ -37,7 +38,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -76,7 +77,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -118,7 +119,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -160,7 +161,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -205,7 +206,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -254,7 +255,56 @@ namespace TrueOrigin.IntegrationTests.Integration
             finally
             {
                 sut?.Dispose();
-                if (!string.IsNullOrEmpty(tempFolder))
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Aggregate_ShouldThrowOperationFailedException_WhenExceptionWasThrown()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, var catalogService, sut) = CreateFileMetricStoreWithError();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                await Assert.ThrowsExceptionAsync<OperationFailedException>(async () => await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None));
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Query_ShouldThrowOperationFailedException_WhenExceptionWasThrown()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, var catalogService, sut) = CreateFileMetricStoreWithError();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                await Assert.ThrowsExceptionAsync<OperationFailedException>(async () => await sut.Query("TestNS", "Metrics Client", now, now, BucketSize.Size1m, CancellationToken.None));
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
                 }
@@ -278,6 +328,28 @@ namespace TrueOrigin.IntegrationTests.Integration
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, new BucketStartTimeConverter(), logger.Object);
 
             return (storeFolderPath, store);
+        }
+
+        private static (string, Mock<ISegmentFileAccessCache>, FileMetricsStore) CreateFileMetricStoreWithError()
+        {
+            var storeName = Guid.NewGuid().ToString();
+            var storeFolderPath = Path.Combine(Path.GetTempPath(), storeName);
+            var config = new MetricsStoreConfiguration
+            {
+                FileStorePath = storeFolderPath
+            };
+            var logger = new Mock<ILogger>();
+            var accessCache = new Mock<ISegmentFileAccessCache>();
+            var catalogService = new InMemoryCatalogService(); ;
+            accessCache.Setup(c => c.GetOrCreateWriter(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+                .Throws(() => new ObjectDisposedException("asd"));
+            accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>()))
+                .Throws(() => new ObjectDisposedException("asd"));
+            var topicCache = new TopicCache(catalogService, logger.Object);
+            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache.Object, new BucketStartTimeConverter(), logger.Object);
+
+            return (storeFolderPath, accessCache, store);
         }
     }
 }
