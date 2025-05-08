@@ -5,7 +5,7 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class SegmentFileAccessCache : IDisposable
+    internal class SegmentFileAccessCache : IDisposable, ISegmentFileAccessCache
     {
         private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private readonly SegmentFileFactory segmentFileFactory;
@@ -21,8 +21,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
             this.logger = logger;
         }
 
-        internal async Task<SegmentFileWriter> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<SegmentFileWriter> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
 
             await SealOldWriters(key, cancellationToken);
@@ -64,7 +69,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private void CleanupOldWriters(DateTime cutOffDate)
         {
             var oldWriters = cache.Where(k => k.Value.IsExpired() || k.Key.SegmentFileDate < cutOffDate).ToList();
-            foreach(var oldWriter in oldWriters)
+            foreach (var oldWriter in oldWriters)
             {
                 if (cache.TryRemove(oldWriter))
                 {
@@ -87,8 +92,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
         }
 
         // TODO cache this for 15 mins
-        internal (bool Exists, SegmentFileReader? Reader) TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
+        public (bool Exists, SegmentFileReader? Reader) TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             (var exists, var file) = segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate);
             if (!exists || file is null)
             {
@@ -101,7 +111,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 var reader = file.ClaimReader();
                 return (true, reader);
             }
-            catch(UnauthorizedAccessException ex)
+            catch (UnauthorizedAccessException ex)
             {
                 logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {file.FilePath}", ex);
             }
@@ -116,7 +126,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 return;
             }
 
-            foreach(var writer in cache.Values)
+            foreach (var writer in cache.Values)
             {
                 writer.Item.Dispose();
             }

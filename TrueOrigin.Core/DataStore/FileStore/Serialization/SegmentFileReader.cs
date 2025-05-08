@@ -47,6 +47,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         // TODO implement paging
         public async Task<IReadOnlyCollection<MetricAggregatorBufferV1>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             var offset = FindStartOffset(from);
             if (offset == NO_ITEM_FOUND_POSITION)
             {

@@ -50,8 +50,13 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             isInitialized = true;
         }
 
-        internal async Task Aggregate(DateTime bucketStart, long metricDefinitionId, long value, CancellationToken cancellationToken)
+        public  async Task Aggregate(DateTime bucketStart, long metricDefinitionId, long value, CancellationToken cancellationToken)
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             if (!aggregators.Any())
             {
                 await CreateNewBucket(bucketStart, cancellationToken);
@@ -79,6 +84,17 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             aggregator.Aggregate(value);
 
             await WriteAggregator(aggregator, position, cancellationToken);
+        }
+
+        public async Task Seal(CancellationToken cancellationToken)
+        {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
+            await logger.LogInfoAsync($"Sealing segment file: {FilePath}", cancellationToken);
+            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
         }
 
         private async Task CreateNewBucket(DateTime bucketStart, CancellationToken cancellationToken)
@@ -162,12 +178,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             {
                 await logger.LogErrorAsync($"{FilePath} header is corrupted. Last bucket has {differentTimestampsInBucket} different timestamps.", cancellationToken);
             }
-        }
-
-        public async Task Seal(CancellationToken cancellationToken)
-        {
-            await logger.LogInfoAsync($"Sealing segment file: {FilePath}", cancellationToken);
-            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
         }
 
         public void Release()

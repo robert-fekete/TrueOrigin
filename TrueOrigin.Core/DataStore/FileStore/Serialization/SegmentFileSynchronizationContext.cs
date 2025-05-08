@@ -15,23 +15,43 @@
 
         public void ClaimWriter()
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             Interlocked.Increment(ref users);
             writerFreeEvent.WaitOne();
         }
 
         public void ClaimReader()
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             Interlocked.Increment(ref users);
         }
 
         public void ReleaseReader()
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             Interlocked.Decrement(ref users);
             DisposeSegmentFileIfNotUsed();
         }
 
         public void ReleaseWriter()
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             Interlocked.Decrement(ref users);
             writerFreeEvent.Set();
             DisposeSegmentFileIfNotUsed();

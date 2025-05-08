@@ -37,7 +37,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             disposingInProgress.Wait();
             if (isDisposed)
             {
-                throw new InvalidOperationException($"Segment file is already disposed, can't use it anymore");
+                throw new ObjectDisposedException(GetType().Name);
             }
 
             logger.LogDebug($"Claiming reader for segment file: {FilePath}");
@@ -54,7 +54,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             disposingInProgress.Wait();
             if (isDisposed)
             {
-                throw new InvalidOperationException($"Segment file is already disposed, can't use it anymore");
+                throw new ObjectDisposedException(GetType().Name);
             }
 
             logger.LogDebug($"Claiming writer for segment file: {FilePath}");
