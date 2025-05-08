@@ -17,6 +17,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         /// TODO Consistency checks
         /// Iterate through the records and check if header details are correct
         /// Also check if the file is in ordered state
+        /// Check if the segment file is "sealed" (last bucket is 00:00 next day and offset is end of file)
         public FileMetricsStore(TopicCache topicCache,
                                 MetricDefinitionCache metricDefinitionCache,
                                 SegmentFileAccessCache segmentFileAccessCache,
@@ -33,7 +34,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
-            var writer = segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate);
+            var writer = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
             await writer.InitAsync(cancellationToken);
 
             var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);

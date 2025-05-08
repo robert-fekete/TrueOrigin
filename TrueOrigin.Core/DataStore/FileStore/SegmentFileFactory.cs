@@ -112,18 +112,18 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 CreateSegmentFileOnDisk(filePath);
             }
 
-            var segmentFile = GetSegmentFileObject(filePath);
+            var segmentFile = GetSegmentFileObject(filePath, key.SegmentFileDate);
             return new CacheEntry<SegmentFile>(segmentFile, TIME_TO_LIVE);
         }
 
-        private SegmentFile GetSegmentFileObject(string filePath)
+        private SegmentFile GetSegmentFileObject(string filePath, DateTime fileDate)
         {
             var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
             logger.LogDebug($"Opening filestream, length {fileStream.Length} [{filePath}]");
             var headerMmf = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, false);
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
             headerSerializer.LoadHeader();
-            var segmentFile = new SegmentFile(fileStream, filePath, headerSerializer, logger);
+            var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
 
             return segmentFile;
         }

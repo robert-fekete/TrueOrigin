@@ -9,6 +9,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private readonly List<(MetricAggregatorBufferV1 Agg, long Position)> aggregators = new ();
         private readonly SegmentFileHeaderSerializerV1 headerSerializer;
+        private readonly DateTime fileDate;
         private readonly ILogger logger;
         private readonly SegmentFileSynchronizationContext context;
         private readonly FileStream fileStream;
@@ -23,12 +24,14 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public SegmentFileWriter(SegmentFileSynchronizationContext context,
                                  FileStream fileStream,
                                  SegmentFileHeaderSerializerV1 headerSerializer,
+                                 DateTime fileDate,
                                  string filePath,
                                  ILogger logger)
         {
             this.context = context;
             this.fileStream = fileStream;
             this.headerSerializer = headerSerializer;
+            this.fileDate = fileDate;
             FilePath = filePath;
             this.logger = logger;
             header = headerSerializer.GetHeader();
@@ -76,23 +79,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             aggregator.Aggregate(value);
 
             await WriteAggregator(aggregator, position, cancellationToken);
-            /// Use streams
-            /// 1. If bucketStart is SMALLER than header.LastBucketStart -> ERROR, data corruption
-            /// 2. Read NumberOfRecordsInLastBucket records from LastBucketOffset
-            ///    - Keep them in memory, remember position in file
-            /// 3. If bucketStart is LARGER than header.LastBucketStart
-            ///    a. We need to update last bucket offset, timestamp and number of records in last bucket ON DISK
-            ///    b. Reload Header
-            ///    c. Notify readers to reload header
-            ///    d. Drop items from memory
-            ///    e. Create new aggregator for new entry and write it at the end of the file.
-            /// 4. If bucketStart is the same as header.LastBucketStart then we are in the right section
-            /// 5. Compare MetricDefinitionId as iterating through the records in memory
-            ///    a. If found, aggregate, write, flush
-            ///    b. If we reached the end of the files in memory and not found then we need to create it
-            ///       - Update number of records in last bucket ON DISK
-            ///       - Reload Header
-            ///       - Write the record at the end, flush
         }
 
         private async Task CreateNewBucket(DateTime bucketStart, CancellationToken cancellationToken)
@@ -176,6 +162,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             {
                 await logger.LogErrorAsync($"{FilePath} header is corrupted. Last bucket has {differentTimestampsInBucket} different timestamps.", cancellationToken);
             }
+        }
+
+        public async Task Seal(CancellationToken cancellationToken)
+        {
+            await logger.LogInfoAsync($"Sealing segment file: {FilePath}", cancellationToken);
+            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
         }
 
         public void Release()

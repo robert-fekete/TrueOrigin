@@ -8,18 +8,21 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     {
         private readonly ManualResetEventSlim disposingInProgress = new(true);
         private readonly FileStream fileStream;
+        private readonly DateTime fileDate;
         private readonly SegmentFileSynchronizationContext synchronizationContext;
         private readonly SegmentFileHeaderSerializerV1 headerSerializer;
         private readonly ILogger logger;
 
         private volatile bool isDisposed = false;
 
-        public SegmentFile(FileStream fileStream,
+        public SegmentFile(SegmentFileHeaderSerializerV1 headerSerializer,
+                           FileStream fileStream,
+                           DateTime fileDate,
                            string filePath,
-                           SegmentFileHeaderSerializerV1 headerSerializer,
                            ILogger logger)
         {
             this.fileStream = fileStream;
+            this.fileDate = fileDate;
             FilePath = filePath;
             this.headerSerializer = headerSerializer;
             this.logger = logger;
@@ -57,7 +60,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             logger.LogDebug($"Claiming writer for segment file: {FilePath}");
             synchronizationContext.ClaimWriter();
 
-            return new SegmentFileWriter(synchronizationContext, fileStream, headerSerializer, FilePath, logger);
+            return new SegmentFileWriter(synchronizationContext, fileStream, headerSerializer, fileDate, FilePath, logger);
         }
 
         public bool StartDisposing()
