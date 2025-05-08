@@ -33,8 +33,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             /// Note: Creating the accessor is messed up. 
             /// 1. Even though we only Read we need ReadWrite File access as the underlying stream is ReadWrite
-            /// 2. Even though we only want to read a subsequence, we need to map the whole file (offset=0, size=0),
-            /// otherwise you get UnauthorizedException. See more details in MemoryMappedFileDoc.md
+            /// 2. Even though we only want to read a subsequence, we need to map the whole file (offset=0, size=0).
+            /// It's safer to load the whole file (rounded to file pages) to avoid UnauthorizedException. 
+            /// See more details in MemoryMappedFileDoc.md
             accessor = memoryMappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.ReadWrite); 
             var bufferSize = BATCH_SIZE * header.RecordSize;
             var length = header.LastBucketOffset - header.HeaderSize;
