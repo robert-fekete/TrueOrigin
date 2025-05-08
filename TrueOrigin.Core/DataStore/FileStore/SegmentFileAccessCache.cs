@@ -21,18 +21,42 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         internal SegmentFileWriter GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
         {
-            var key = new SegmentFileKey(@namespace, topic, bucketSize);
-            var entry = cache.GetOrAdd(key, k => 
-            {
-                var file = segmentFileFactory.GetOrCreateSegmentFile(key.Namespace, key.Topic, key.BucketSize, segmentFileDate);
-                var writer = file.ClaimWriter();
-                return new CacheEntry<SegmentFileWriter>(writer, segmentFileDate, TIME_TO_LIVE);
-            });
+            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
+
+            CleanupOldWriters(segmentFileDate);
+
+            var entry = cache.GetOrAdd(key, CreateEntry);
 
             entry.Touch();
             return entry.Item;
         }
 
+        private void CleanupOldWriters(DateTime cutOffDate)
+        {
+            var oldWriters = cache.Where(k => k.Value.IsExpired() || k.Key.SegmentFileDate < cutOffDate).ToList();
+            foreach(var oldWriter in oldWriters)
+            {
+                if (cache.TryRemove(oldWriter))
+                {
+                    logger.LogDebug($"Releasing writer for {oldWriter.Key}");
+                    oldWriter.Value.Item.Release();
+                }
+            }
+        }
+
+        private CacheEntry<SegmentFileWriter> CreateEntry(SegmentFileKey key)
+        {
+            logger.LogDebug($"Creating writer for {key}");
+
+            var file = segmentFileFactory.GetOrCreateSegmentFile(key.Namespace, key.Topic, key.BucketSize, key.SegmentFileDate);
+            var writer = file.ClaimWriter();
+
+            var nextDate = key.SegmentFileDate.AddDays(1);
+            var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
+            return new CacheEntry<SegmentFileWriter>(writer, timeToLive);
+        }
+
+        // TODO cache this for 15 mins
         internal (bool Exists, SegmentFileReader? Reader) TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
         {
             (var exists, var file) = segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate);
@@ -43,12 +67,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
             try
             {
+                logger.LogDebug($"Creating reader for {(@namespace, topic, bucketSize, segmentFileDate)}");
                 var reader = file.ClaimReader();
                 return (true, reader);
             }
-            catch(Exception ex)
+            catch(UnauthorizedAccessException ex)
             {
-                logger.LogError($"Error while trying to claim a reader for {file.FilePath}", ex);
+                logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {file.FilePath}", ex);
             }
 
             return (false, null);
