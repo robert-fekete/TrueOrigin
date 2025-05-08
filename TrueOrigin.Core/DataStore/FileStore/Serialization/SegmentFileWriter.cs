@@ -61,6 +61,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                     // An older data point appeared, should not happen...
                     // TODO Fix this? Reorder file? 
                     await logger.LogErrorAsync($"{bucketStart} is before our last bucket: {currentBucketStart}. Skipping for now", cancellationToken);
+                    return;
                 }
 
                 if (currentBucketStart < bucketStart)
