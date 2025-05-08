@@ -10,6 +10,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private const int BATCH_SIZE = 50;
 
         private readonly SegmentFileSynchronizationContext synchronizationContext;
+        private readonly MemoryMappedFile memoryMappedFile;
         private readonly MemoryMappedViewAccessor accessor;
         private readonly SafeMemoryMappedFileReader reader;
         private readonly ISegmentFileHeader header;
@@ -25,6 +26,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                                  ILogger logger)
         {
             this.synchronizationContext = synchronizationContext;
+            this.memoryMappedFile = memoryMappedFile;
             this.header = header;
             this.filePath = filePath;
             this.logger = logger;
@@ -110,6 +112,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             accessor?.Dispose();
+            memoryMappedFile?.Dispose();
             synchronizationContext?.ReleaseReader();
 
             isDisposed = true;

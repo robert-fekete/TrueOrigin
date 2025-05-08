@@ -5,12 +5,14 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class SegmentFileAccessCache
+    internal class SegmentFileAccessCache : IDisposable
     {
         private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private readonly SegmentFileFactory segmentFileFactory;
         private readonly ILogger logger;
         private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<SegmentFileWriter>> cache = new();
+
+        private bool isDisposed = false;
 
         // TODO: Add a timer that evicts writers that are for a previous day
         public SegmentFileAccessCache(SegmentFileFactory segmentFileFactory, ILogger logger)
@@ -77,6 +79,22 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
 
             return (false, null);
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            foreach(var writer in cache.Values)
+            {
+                writer.Item.Dispose();
+            }
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }

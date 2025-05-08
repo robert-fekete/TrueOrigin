@@ -4,13 +4,15 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class FileMetricsStore : IMetricsStore
+    internal class FileMetricsStore : IMetricsStore, IDisposable
     {
         private readonly TopicCache topicCache;
         private readonly MetricDefinitionCache metricDefinitionCache;
         private readonly SegmentFileAccessCache segmentFileAccessCache;
         private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
+
+        private bool isDisposed = false;
 
         /// TODO Consistency checks
         /// Iterate through the records and check if header details are correct
@@ -92,6 +94,19 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 reader?.Dispose();
             }
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            segmentFileAccessCache?.Dispose();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }
