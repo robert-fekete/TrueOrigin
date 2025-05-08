@@ -1,10 +1,5 @@
 ﻿using Common.Primitives.Log;
-using System;
-using System.Collections.Generic;
 using System.IO.MemoryMappedFiles;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -29,9 +24,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             this.headerSerializer = headerSerializer;
             this.logger = logger;
 
-            synchronizationContext = new();
+            synchronizationContext = new(StartDisposing);
         }
         public string FilePath { get; }
+        public bool IsDisposed => isDisposed;
 
         public SegmentFileReader ClaimReader()
         {
@@ -41,6 +37,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 throw new InvalidOperationException($"Segment file is already disposed, can't use it anymore");
             }
 
+            logger.LogDebug($"Claiming reader for segment file: {FilePath}");
             synchronizationContext.ClaimReader();
 
             var header = headerSerializer.GetHeader();
@@ -57,6 +54,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 throw new InvalidOperationException($"Segment file is already disposed, can't use it anymore");
             }
 
+            logger.LogDebug($"Claiming writer for segment file: {FilePath}");
             synchronizationContext.ClaimWriter();
 
             return new SegmentFileWriter(synchronizationContext, fileStream, headerSerializer, FilePath, logger);
@@ -69,20 +67,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 return true;
             }
 
-            if (synchronizationContext.IsInUse())
-            {
-                return false;
-            }
-
+            logger.LogDebug($"Starting disposing segment file: {FilePath}");
             disposingInProgress.Reset();
             try
             {
                 if (synchronizationContext.IsInUse())
                 {
+                    logger.LogDebug($"Segment file still in use: {FilePath}");
                     return false;
                 }
 
                 Dispose();
+                logger.LogDebug($"Disposed segment file: {FilePath}");
                 return true;
             }
             finally

@@ -6,6 +6,12 @@
 
         private int users = 0;
         private volatile bool isDisposed = false;
+        private Func<bool> disposeCallback;
+
+        public SegmentFileSynchronizationContext(Func<bool> disposeCallback)
+        {
+            this.disposeCallback = disposeCallback;
+        }
 
         public void ClaimWriter()
         {
@@ -21,12 +27,22 @@
         public void ReleaseReader()
         {
             Interlocked.Decrement(ref users);
+            DisposeSegmentFileIfNotUsed();
         }
 
         public void ReleaseWriter()
         {
             Interlocked.Decrement(ref users);
             writerFreeEvent.Set();
+            DisposeSegmentFileIfNotUsed();
+        }
+
+        private void DisposeSegmentFileIfNotUsed()
+        {
+            if (!IsInUse())
+            {
+                disposeCallback();
+            }
         }
 
         internal bool IsInUse()
