@@ -21,11 +21,15 @@ namespace CsvViewer
         private string filePath = @"D:\TrueOrigin\Store\bucket_1m\TestNS\Metrics_Client\20250506.bin";
 
         private bool isScrollSyncing = false;
+        private bool scrollSynced = false;
         private int currentPageStart = 0;
 
         public MainWindow()
         {
             InitializeComponent();
+
+            DataGrid.Loaded += OnDataGridLoaded;
+            DataByteGrid.Loaded += OnDataGridLoaded;
         }
 
         private void OpenCsvButton_Click(object sender, RoutedEventArgs e)
@@ -42,6 +46,12 @@ namespace CsvViewer
                 FilePathTextBlock.Text = filePath;
                 ReadSegmentFile();
             }
+        }
+
+        public void LoadFile(string filePath)
+        {
+            this.filePath = filePath;
+            ReadSegmentFile();
         }
 
         private (DataTable, DataTable, DataTable, DataTable) LoadSegmentFile(string path)
@@ -61,7 +71,7 @@ namespace CsvViewer
             headerByteTable.Columns.Add("Last Bucket Offset", typeof(string));
             headerByteTable.Columns.Add("Records in last bucket", typeof(string));
 
-            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read)) 
+            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 {
 
@@ -143,13 +153,11 @@ namespace CsvViewer
             HeaderByteGrid.ItemsSource = headerByteTable.DefaultView;
             DataGrid.ItemsSource = dataTable.DefaultView;
             DataByteGrid.ItemsSource = dataByteTable.DefaultView;
-
-            SynchronizeDataGridScroll();
         }
 
         private int ReadByte(byte[] buffer, int offset, int readCount, List<object> values, List<string> byteValues)
         {
-            if (offset + 1> readCount)
+            if (offset + 1 > readCount)
             {
                 values.Add("N/A");
                 byteValues.Add("N/A");
@@ -272,6 +280,14 @@ namespace CsvViewer
             }
 
             return null;
+        }
+        private void OnDataGridLoaded(object sender, RoutedEventArgs e)
+        {
+            if (!scrollSynced)
+            {
+                SynchronizeDataGridScroll();
+                scrollSynced = true;
+            }
         }
     }
 }
