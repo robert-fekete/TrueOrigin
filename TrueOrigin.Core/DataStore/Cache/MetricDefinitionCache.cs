@@ -6,11 +6,11 @@ namespace TrueOrigin.Core.DataStore.Cache
 {
     internal class MetricDefinitionCache : IInitializable
     {
-        private readonly CatalogService catalogService;
+        private readonly ICatalogService catalogService;
         private readonly ILogger logger;
         private readonly WriteThroughCache<MetricDefinitionEntry, (long, string, string)> cache;
 
-        public MetricDefinitionCache(CatalogService catalogService, ILogger logger)
+        public MetricDefinitionCache(ICatalogService catalogService, ILogger logger)
         {
             this.catalogService = catalogService;
             this.logger = logger;

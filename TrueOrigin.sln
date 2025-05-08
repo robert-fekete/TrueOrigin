@@ -20,6 +20,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Tooling", "TrueO
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.SegmentFileViewer", "TrueOrigin.SegmentFileViewer\TrueOrigin.SegmentFileViewer.csproj", "{6557A49B-2370-4362-856B-2A7745A03D86}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.IntegrationTests", "TrueOrigin.IntegrationTests\TrueOrigin.IntegrationTests.csproj", "{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -62,6 +64,10 @@ Global
 		{6557A49B-2370-4362-856B-2A7745A03D86}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6557A49B-2370-4362-856B-2A7745A03D86}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6557A49B-2370-4362-856B-2A7745A03D86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

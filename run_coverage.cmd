@@ -1,1 +1,0 @@
-powershell -File generate_coverage.ps1

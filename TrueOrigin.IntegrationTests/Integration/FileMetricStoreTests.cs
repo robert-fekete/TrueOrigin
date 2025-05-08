@@ -1,0 +1,283 @@
+using Common.Primitives.Log;
+using Moq;
+using System.Diagnostics.Metrics;
+using TrueOrigin.Core;
+using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Configuration;
+using TrueOrigin.Core.DataStore;
+using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore;
+using TrueOrigin.IntegrationTests.Helpers;
+
+namespace TrueOrigin.IntegrationTests.Integration
+{
+    [TestClass]
+    public class FileMetricStoreTests
+    {
+        [TestMethod]
+        public async Task Query_ShouldReturnNothing_IfAllMetricsAreInLastBucket()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // Last metric is always in the Last Bucket, so it's not queryable
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(0, dataPoints.Count());
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Query_ShouldReturnAllDataPoints_FromBeforeLastBucket()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // Last metric is always in the Last Bucket, so it's not queryable
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(1, dataPoints.Count());
+                var dataPoint = dataPoints.First();
+                Assert.AreEqual("Queue Size", dataPoint.Instance);
+                Assert.AreEqual("default", dataPoint.Type);
+                Assert.AreEqual(1, dataPoint.Sum);
+                Assert.AreEqual(1, dataPoint.Count);
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Query_ShouldReturnAllDataPoints_FromBeforeLastBucket_LargerThanPageFileAmount()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // We need some math magic as the last entry of the file always stays in the Last Bucket and can't be read at the moment
+                var oneMinuteBeforeMidnight = now.Date.AddDays(1).AddMinutes(-1);
+                var expectedAmount = (int)((oneMinuteBeforeMidnight - now).TotalMinutes / 10);
+                for (int i = 0; i < expectedAmount; i++)
+                {
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                }
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneMinuteBeforeMidnight, 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var to = now.AddMinutes(expectedAmount * 10);
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(expectedAmount, dataPoints.Count());
+                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Aggregate_ShouldSealFile_WhenDataPointIsEmittedForNewDay()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // We need to make sure entries from next day are entered
+                var oneHourMidnight = now.Date.AddDays(1).AddHours(1);
+                var expectedAmount = (int)((oneHourMidnight - now).TotalMinutes / 10) - 1;
+                for (int i = 0; i < expectedAmount; i++)
+                {
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                }
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourMidnight, 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var to = now.AddMinutes(expectedAmount * 10);
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(expectedAmount, dataPoints.Count());
+                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Query_ShouldReturnResultsBetweenFromAndTo()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                var totalAmount = 50;
+                for (int i = 0; i < totalAmount; i++)
+                {
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                }
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                var from = minuteBucket.AddMinutes(2 * 10);
+                var to = minuteBucket.AddMinutes((totalAmount - 3) * 10);
+                var expectedAmount = totalAmount - 2 - 2;
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(expectedAmount, dataPoints.Count());
+                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                Assert.AreEqual(from, dataPoints.First().Timestamp);
+                Assert.AreEqual(to, dataPoints.Last().Timestamp);
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Aggregate_ShouldCorrectlyAggregateDataPoints()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // Last metric is always in the Last Bucket, so it's not queryable
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 2);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 3);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 4);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 5);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(1, dataPoints.Count());
+                Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                Assert.AreEqual(1, dataPoints.First().Min);
+                Assert.AreEqual(5, dataPoints.First().Max);
+                Assert.AreEqual(15, dataPoints.First().Sum);
+                Assert.AreEqual(5, dataPoints.First().Count);
+                Assert.AreEqual(3.0M, dataPoints.First().Average, 0.01M);
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        private static (string, FileMetricsStore) CreateFileMetricStore()
+        {
+            var storeName = Guid.NewGuid().ToString();
+            var storeFolderPath = Path.Combine(Path.GetTempPath(), storeName);
+            var config = new MetricsStoreConfiguration
+            {
+                FileStorePath = storeFolderPath
+            };
+            var logger = new Mock<ILogger>();
+            var fileFactory = new SegmentFileFactory(config, logger.Object);
+            var accessCache = new SegmentFileAccessCache(fileFactory, logger.Object);
+            var catalogService = new InMemoryCatalogService();
+            var topicCache = new TopicCache(catalogService, logger.Object);
+            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, new BucketStartTimeConverter(), logger.Object);
+
+            return (storeFolderPath, store);
+        }
+    }
+}

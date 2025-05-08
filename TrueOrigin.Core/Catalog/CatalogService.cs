@@ -2,7 +2,7 @@
 
 namespace TrueOrigin.Core.Catalog
 {
-    internal class CatalogService
+    internal class CatalogService : ICatalogService
     {
         private readonly TopicDatabaseComponent topicDatabaseComponent;
         private readonly MetricDefinitionDatabaseComponent metricDefinitionComponent;

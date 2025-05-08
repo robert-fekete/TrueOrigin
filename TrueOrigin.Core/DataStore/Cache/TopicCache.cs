@@ -6,11 +6,11 @@ namespace TrueOrigin.Core.DataStore.Cache
 {
     internal class TopicCache : IInitializable
     {
-        private readonly CatalogService catalogService;
+        private readonly ICatalogService catalogService;
         private readonly ILogger logger;
         private readonly WriteThroughCache<TopicEntry, (string Namespace, string Topic)> cache;
 
-        public TopicCache(CatalogService catalogService, ILogger logger)
+        public TopicCache(ICatalogService catalogService, ILogger logger)
         {
             this.catalogService = catalogService;
             this.logger = logger;

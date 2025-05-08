@@ -1,0 +1,1 @@
+powershell -File generate_unit_coverage.ps1

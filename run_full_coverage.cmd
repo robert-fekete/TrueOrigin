@@ -1,0 +1,1 @@
+powershell -File generate_full_coverage.ps1

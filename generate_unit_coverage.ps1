@@ -1,4 +1,4 @@
-cd "TrueOrigin.Core.Tests"
+cd "TrueOrigin.IntegrationTests"
 $output = $(dotnet test --collect:"xplat code coverage")
 $file = $output.Split(" ")[-1]
 $guid = $file.Split("\")[-2]
