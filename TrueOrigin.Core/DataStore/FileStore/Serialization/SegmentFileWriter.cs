@@ -125,14 +125,14 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private async Task<long> AppendAggregator(MetricAggregatorBufferV1 newAggregator, CancellationToken cancellationToken)
         {
-            await logger.LogTraceAsync($"Updating header's number of records with {header.NumberOfRecordsInLastBucket + 1}", cancellationToken);
+            await logger.LogDebugAsync($"Updating header's number of records with {header.NumberOfRecordsInLastBucket + 1}", cancellationToken);
             var position = header.EndOfData;
             headerSerializer.IncrementNumberOfRecordsInLastBucket(1);
             header = headerSerializer.GetHeader();
 
             newAggregator.Serialize(buffer);
 
-            await logger.LogTraceAsync($"Appending new aggregator to the file at {header.EndOfData}", cancellationToken);
+            await logger.LogDebugAsync($"Appending new aggregator to the file at {position}", cancellationToken);
             fileStream.Seek(position, SeekOrigin.Begin);
             await fileStream.WriteAsync(buffer, 0, header.RecordSize, cancellationToken);
             await fileStream.FlushAsync(cancellationToken);
@@ -142,7 +142,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private async Task WriteAggregator(MetricAggregatorBufferV1 aggregator, long position, CancellationToken cancellationToken)
         {
-            await logger.LogTraceAsync($"Updating aggregator in file at {position}", cancellationToken);
+            await logger.LogDebugAsync($"Updating aggregator in file at {position}", cancellationToken);
             
             aggregator.Serialize(buffer);
             fileStream.Seek(position, SeekOrigin.Begin);
