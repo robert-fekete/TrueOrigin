@@ -7,7 +7,7 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class SegmentFileFactory : ISegmentFileDebugViewFactory
+    internal class SegmentFileFactory
     {
         private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
 
@@ -126,16 +126,6 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var segmentFile = new SegmentFile(fileStream, filePath, headerSerializer, logger);
 
             return segmentFile;
-        }
-
-        ISegmentFileDebugView ISegmentFileDebugViewFactory.GetSegmentFile(string filePath)
-        {
-            if (!File.Exists(filePath))
-            {
-                throw new InvalidOperationException($"Segment file doesn't exist: {filePath}");
-            }
-
-            return new SegmentFile2(filePath, logger);
         }
 
         private void CreateSegmentFileOnDisk(string filePath)

@@ -22,7 +22,7 @@ namespace TrueOrigin.Core
             services.RegisterConfig<MetricsStoreConfiguration>(config);
             services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
 
-            services.AddSingleton<CatalogService>();
+            services.AddSingleton<ICatalogService, CatalogService>();
             services.AddSingleton<QueryFactory>();
             services.AddSingleton<TopicDatabaseComponent>();
             services.AddSingleton<MetricDefinitionDatabaseComponent>();
@@ -39,14 +39,6 @@ namespace TrueOrigin.Core
             services.AddSingleton<SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
-        }
-
-        public static void RegisterSegmentFileInspectionTools(this IServiceCollection services, IConfigurationSection config)
-        {
-            services.RegisterConfig<MetricsStoreConfiguration>(config);
-
-            services.AddSingleton<BucketStartTimeConverter>();
-            services.AddSingleton<ISegmentFileDebugViewFactory, SegmentFileFactory>();
         }
     }
 }

@@ -18,30 +18,17 @@ namespace TrueOrigin.Tooling
             var cancellationToken = CancellationToken.None;
             await logger.LogInfoAsync("Starting the application", cancellationToken);
 
-            await ValidateInitializables(serviceProvider.GetRequiredService<IEnumerable<IInitializable>>(), logger, cancellationToken);
+            await ExecuteInitializables(serviceProvider.GetRequiredService<IEnumerable<IInitializable>>(), logger, cancellationToken);
 
-            //var service = serviceProvider.GetRequiredService<AgentCreator>();
-            var service = serviceProvider.GetRequiredService<ISegmentFileDebugViewFactory>();
+            await Run(serviceProvider, cancellationToken);
 
-            var paths = new[] 
-            {
-                @"D:\TrueOrigin\Store\bucket_1m\TestNS\Metrics_Client\20250503.bin",
-                @"D:\TrueOrigin\Store\bucket_5m\TestNS\Metrics_Client\20250503.bin",
-                @"D:\TrueOrigin\Store\bucket_1h\TestNS\Metrics_Client\20250503.bin",
-                @"D:\TrueOrigin\Store\bucket_12h\TestNS\Metrics_Client\20250503.bin",
-                @"D:\TrueOrigin\Store\bucket_1d\TestNS\Metrics_Client\20250503.bin",
-            };
-            foreach (var filePath in paths)
-            {
-                using (var file = service.GetSegmentFile(filePath))
-                {
-                    Console.WriteLine(filePath);
-                    foreach(var agg in file.GetAllDataPoints())
-                    {
-                        Console.WriteLine($"  {agg}");
-                    }
-                }
-            }
+            await logger.LogInfoAsync("Cleaning up the application", cancellationToken);
+            await ExecuteDisposables(serviceProvider.GetRequiredService<IEnumerable<IDisposable>>(), logger, cancellationToken);
+        }
+
+        private static Task Run(IServiceProvider serviceProvider, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
         }
 
 
@@ -67,7 +54,7 @@ namespace TrueOrigin.Tooling
             return serviceProvider;
         }
 
-        private static async Task ValidateInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
+        private static async Task ExecuteInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
         {
             await logger.LogInfoAsync("Initializing objects", token);
             var count = 0;
@@ -79,10 +66,21 @@ namespace TrueOrigin.Tooling
             await logger.LogInfoAsync($"Successfully initialized {count} initializables", token);
         }
 
+        private static async Task ExecuteDisposables(IEnumerable<IDisposable> disposables, ILogger logger, CancellationToken token)
+        {
+            await logger.LogInfoAsync("Disposing objects", token);
+            var count = 0;
+            foreach (var disposable in disposables)
+            {
+                disposable.Dispose();
+                count++;
+            }
+            await logger.LogInfoAsync($"Successfully disposed of {count} objects", token);
+        }
+
         private static void RegisterServices(ServiceCollection services, IConfigurationRoot configuration)
         {
             services.RegisterLogger(configuration);
-            services.RegisterSegmentFileInspectionTools(configuration.GetSection("MetricsServerConfig"));
         }
     }
 }
