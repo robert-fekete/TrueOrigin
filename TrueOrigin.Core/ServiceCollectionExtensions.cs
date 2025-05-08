@@ -12,6 +12,7 @@ using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
+using TrueOrigin.Core.DataStore.FileStore.Validation;
 
 namespace TrueOrigin.Core
 {
@@ -35,6 +36,7 @@ namespace TrueOrigin.Core
             services.AddSingleton<MetricDefinitionCache>(new[] {typeof(IInitializable)});
 
             services.AddSingleton<BucketStartTimeConverter>();
+            services.AddSingleton<SegmentFileValidator>();
             services.AddSingleton<SegmentFileFactory>();
             services.AddSingleton<ISegmentFileAccessCache,SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();

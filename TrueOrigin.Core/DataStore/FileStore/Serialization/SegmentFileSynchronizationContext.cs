@@ -34,7 +34,7 @@
             Interlocked.Increment(ref users);
         }
 
-        public void ReleaseReader()
+        public void ReleaseReader(bool disposeSegmentFile)
         {
             if (isDisposed)
             {
@@ -42,7 +42,10 @@
             }
 
             Interlocked.Decrement(ref users);
-            DisposeSegmentFileIfNotUsed();
+            if (disposeSegmentFile)
+            {
+                DisposeSegmentFileIfNotUsed();
+            }
         }
 
         public void ReleaseWriter()

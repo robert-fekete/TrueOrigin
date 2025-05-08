@@ -15,10 +15,6 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private bool isDisposed = false;
 
-        /// TODO Consistency checks
-        /// Iterate through the records and check if header details are correct
-        /// Also check if the file is in ordered state
-        /// Check if the segment file is "sealed" (last bucket is 00:00 next day and offset is end of file)
         public FileMetricsStore(TopicCache topicCache,
                                 MetricDefinitionCache metricDefinitionCache,
                                 ISegmentFileAccessCache segmentFileAccessCache,
@@ -114,7 +110,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 }
 
                 var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
-                reader.Release();
+                reader.Release(true);
 
                 return dataPoints;
             }

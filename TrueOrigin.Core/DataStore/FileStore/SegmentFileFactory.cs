@@ -4,6 +4,8 @@ using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.DataStore.FileStore.Validation;
+using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
@@ -13,13 +15,15 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
+        private readonly SegmentFileValidator validator;
         private readonly ILogger logger;
         private readonly byte[] emptyHeader;
         private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<SegmentFile>> cache = new();
 
-        public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
+        public SegmentFileFactory(MetricsStoreConfiguration config, SegmentFileValidator validator, ILogger logger)
         {
             this.config = config;
+            this.validator = validator;
             this.logger = logger;
 
             emptyHeader = SegmentFileHeaderSerializerV1.GenerateEmptyHeader();
@@ -124,6 +128,12 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
             headerSerializer.LoadHeader();
             var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
+
+            var result = validator.Validate(segmentFile);
+            if (!result.IsValid && result.Reason is not null)
+            {
+                throw new DataCorruptionException("Segment file", result.Name, filePath, result.Reason);
+            }
 
             return segmentFile;
         }
