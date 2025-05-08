@@ -5,17 +5,15 @@
         private readonly T item;
         private readonly TimeSpan timeToLive;
 
-        public CacheEntry(T item, DateTime bucketStart, TimeSpan timeToLive)
+        public CacheEntry(T item, TimeSpan timeToLive)
         {
             this.item = item;
-            BucketStart = bucketStart;
             this.timeToLive = timeToLive;
             Touch();
         }
 
         public DateTime LastAccessed { get; set; }
 
-        public DateTime BucketStart { get; }
         internal T Item
         {
             get
