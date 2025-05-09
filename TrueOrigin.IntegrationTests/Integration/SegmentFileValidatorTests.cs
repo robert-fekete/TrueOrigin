@@ -162,6 +162,22 @@ namespace TrueOrigin.IntegrationTests.Integration
         }
 
         [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenHeader_LastBucketOffsetDoesntAlignWithRecords()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_last_bucket_offset_doesnt_align_with_records.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Last Bucket Offset is incorrect: Last bucket starts at 406 instead of 404";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
         public void CorruptedFile_ShouldThrow_WhenHeader_NumberOfItemsIsNegative()
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_no_records_in_last_bucket.bin");
@@ -173,6 +189,22 @@ namespace TrueOrigin.IntegrationTests.Integration
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
                 var expectedPrefix = "Number of Items in last bucket is";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenHeader_NumberOfItemsIsSmallerThanTheAmountOfRecordsInLastBucket()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_no_records_too_small.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Data found after end of file at 454.";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
