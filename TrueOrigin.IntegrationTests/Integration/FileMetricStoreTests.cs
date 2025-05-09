@@ -459,8 +459,7 @@ namespace TrueOrigin.IntegrationTests.Integration
                 FileStorePath = storeFolderPath
             };
             var logger = new Mock<ILogger>();
-            var validator = new SegmentFileValidator();
-            var fileFactory = new SegmentFileFactory(config, validator, logger.Object);
+            var fileFactory = new SegmentFileFactory(config, logger.Object);
             var accessCache = new SegmentFileAccessCache(fileFactory, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
