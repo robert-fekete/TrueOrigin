@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.IO.MemoryMappedFiles;
+using TrueOrigin.Core.DataStore.FileStore.Validation;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -61,6 +62,21 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             synchronizationContext.ClaimWriter();
 
             return new SegmentFileWriter(synchronizationContext, fileStream, headerSerializer, fileDate, FilePath, logger);
+        }
+
+        internal SegmentFileValidator ClaimValidator()
+        {
+            disposingInProgress.Wait();
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
+            logger.LogDebug($"Claiming validator for segment file: {FilePath}");
+            synchronizationContext.ClaimReader();
+
+            var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
+            return new SegmentFileValidator(synchronizationContext, memoryMappedFile, fileStream.Length, FilePath, fileDate);
         }
 
         public bool StartDisposing()

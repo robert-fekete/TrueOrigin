@@ -2,17 +2,17 @@
 {
     internal class DataCorruptionException : Exception
     {
-        public DataCorruptionException(string? fileType, string name, string filePath, string reason)
-            : base($"Data is corrupted in the {name} part of a {fileType} file: {filePath}")
+        public DataCorruptionException(string? fileType, string filePart, string filePath, string reason)
+            : base($"{reason}. Data is corrupted in the {filePart} part of a {fileType} file: {filePath}")
         {
             FileType = fileType;
-            Name = name;
+            FilePart = filePart;
             FilePath = filePath;
             Reason = reason;
         }
 
         public string? FileType { get; }
-        public string Name { get; }
+        public string FilePart { get; }
         public string FilePath { get; }
         public string Reason { get; }
     }

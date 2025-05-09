@@ -157,11 +157,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         {
             aggregators.Clear();
 
-            if (header.LastBucketOffset > fileStream.Length)
-            {
-                throw new DataCorruptionException("Segment file", "Header", FilePath, "Header last bucket offset is pointing outside of the file");
-            }
-
             fileStream.Seek(header.LastBucketOffset, SeekOrigin.Begin);
             var offset = 0L;
             while (fileStream.Position < fileStream.Length)
@@ -170,7 +165,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 var readCount = await fileStream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
                 if (readCount % header.RecordSize != 0)
                 {
-                    throw new DataCorruptionException("Segment file", "Last bucket", FilePath, "Read count is not a multiple of Record Size");
+                    throw new DataCorruptionException("Segment file", "Last bucket data", FilePath, "Read count is not a multiple of Record Size");
                 }
 
                 for(int bufferOffset = 0; bufferOffset < readCount; bufferOffset+= header.RecordSize)
@@ -180,15 +175,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
                     aggregators.Add((aggregator, offset + bufferOffset));
                 }
-            }
-
-            // TODO Move somewhere else
-            // Sanity check
-            var differentTimestampsInBucket = aggregators.Select(agg => agg.Agg.BucketStartTimestamp).Distinct().Count();
-            if (differentTimestampsInBucket > 1)
-            {
-                await logger.LogErrorAsync($"{FilePath} header is corrupted. Last bucket has {differentTimestampsInBucket} different timestamps.", cancellationToken);
-                throw new DataCorruptionException("Segment file", "Last bucket", FilePath, "Last bucket has multiple different timestamps");
             }
         }
 

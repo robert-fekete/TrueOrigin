@@ -52,5 +52,19 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             return lastOffset >= length ? -1 : lastOffset;
         }
+
+        public (int Offset, ReadOnlyMemory<byte> Data) ReadRaw(int offset, int length)
+        {
+            if (offset >= accessor.Capacity)
+            {
+                throw new IndexOutOfRangeException($"Offset {offset} is outside of the file. Capacity[{accessor.Capacity}]");
+            }
+
+            var safeLength = Math.Min(buffer.Length, length);
+            var readCount = accessor.ReadArray(offset, buffer, 0, safeLength);
+
+            var resultLength = Math.Min(readCount, safeLength);
+            return (offset + resultLength, buffer.AsMemory(0, resultLength));
+        }
     }
 }

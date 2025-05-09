@@ -104,17 +104,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return bucketStart >= referenceTimestamp;
         }
 
-        public void Release(bool disposeSegmentFile)
+        public void Release()
         {
-            Dispose(disposeSegmentFile);
+            Dispose();
         }
 
         public void Dispose()
-        {
-            Dispose(true);
-        }
-
-        public void Dispose(bool disposeSegmentFile)
         {
             if (isDisposed)
             {
@@ -123,7 +118,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             accessor?.Dispose();
             memoryMappedFile?.Dispose();
-            synchronizationContext?.ReleaseReader(disposeSegmentFile);
+            synchronizationContext?.ReleaseReader(true);
 
             isDisposed = true;
             GC.SuppressFinalize(this);

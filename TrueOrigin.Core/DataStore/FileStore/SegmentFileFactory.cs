@@ -4,8 +4,6 @@ using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
-using TrueOrigin.Core.DataStore.FileStore.Validation;
-using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
@@ -15,15 +13,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
-        private readonly SegmentFileValidator validator;
         private readonly ILogger logger;
         private readonly byte[] emptyHeader;
         private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<SegmentFile>> cache = new();
 
-        public SegmentFileFactory(MetricsStoreConfiguration config, SegmentFileValidator validator, ILogger logger)
+        public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
         {
             this.config = config;
-            this.validator = validator;
             this.logger = logger;
 
             emptyHeader = SegmentFileHeaderSerializerV1.GenerateEmptyHeader();
@@ -120,20 +116,20 @@ namespace TrueOrigin.Core.DataStore.FileStore
             return new CacheEntry<SegmentFile>(segmentFile, TIME_TO_LIVE);
         }
 
-        private SegmentFile GetSegmentFileObject(string filePath, DateTime fileDate)
+        public SegmentFile GetSegmentFileObject(string filePath, DateTime fileDate)
         {
             var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
             logger.LogDebug($"Opening filestream, length {fileStream.Length} [{filePath}]");
             var headerMmf = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, false);
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
-            headerSerializer.LoadHeader();
             var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
 
-            var result = validator.Validate(segmentFile);
-            if (!result.IsValid && result.Reason is not null)
+            using (var validator = segmentFile.ClaimValidator())
             {
-                throw new DataCorruptionException("Segment file", result.Name, filePath, result.Reason);
+                validator.Validate();
             }
+
+            headerSerializer.LoadHeader();
 
             return segmentFile;
         }

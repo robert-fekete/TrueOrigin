@@ -66,6 +66,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             await writer.Item.Seal(cancellationToken);
         }
 
+        // TODO SealOldWriters and CleanupOldWriters should be merged - if I release the writer before I seal it the logic will have an issue
         private void CleanupOldWriters(DateTime cutOffDate)
         {
             var oldWriters = cache.Where(k => k.Value.IsExpired() || k.Key.SegmentFileDate < cutOffDate).ToList();

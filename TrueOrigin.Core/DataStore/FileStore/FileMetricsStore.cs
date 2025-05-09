@@ -50,7 +50,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
             catch (DataCorruptionException ex)
             {
-                await logger.LogErrorAsync($"Possible data corruption in segment file. Reason: {ex.Reason}", ex, cancellationToken);
+                await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
                 writer?.Dispose();
             }
             catch (Exception ex)
@@ -87,7 +87,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
             catch (DataCorruptionException ex)
             {
-                await logger.LogErrorAsync($"Possible data corruption in segment file. Reason: {ex.Reason}", ex, cancellationToken);
+                await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -110,7 +110,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 }
 
                 var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
-                reader.Release(true);
+                reader.Release();
 
                 return dataPoints;
             }
