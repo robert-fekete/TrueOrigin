@@ -19,7 +19,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Correct_with_multiple_buckets_and_metrics.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             var file = factory.GetSegmentFileObject(filePath, segmentFileDate);
         }
@@ -29,7 +29,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Correct_with_multiple_buckets_and_metrics_sealed.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             var file = factory.GetSegmentFileObject(filePath, segmentFileDate);
         }
@@ -39,7 +39,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_version.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -54,7 +54,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_iscommited_zero.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -70,7 +70,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_iscommited_invalid.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -102,7 +102,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_record_size.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -118,7 +118,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_start.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -134,7 +134,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_offset_smaller_than_header.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -150,7 +150,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_offset_bigger_than_file_size.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -166,7 +166,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_no_records_in_last_bucket.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -182,7 +182,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_records_out_of_order.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -194,11 +194,45 @@ namespace TrueOrigin.IntegrationTests.Integration
         }
 
         [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasPartialRecord()
+        {
+            // Technically this file is double corrupted as I had to change the Last Bucket Offset to allow for the incomplete file size
+            // We shouldn't have two types of errors in one file align this well, but I wanted to test the check
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_partial_recod.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Sealed data", ex.FilePart);
+                var expectedPrefix = "Record at 454 has incorrect size:";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasRecordWithBucketStartThatDoesntMatchFileDate()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_records_bucket_start_doesnt_match_file_date.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Sealed data", ex.FilePart);
+                var expectedPrefix = "Record at 22 has incorrect bucket start";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
         public void CorruptedFile_ShouldThrow_WhenSealedData_HasBucketStartLargerThanLastBucketStart1()
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_last_bucket_offset_is_incorrectly_pointing_inside_last_bucket.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -214,7 +248,7 @@ namespace TrueOrigin.IntegrationTests.Integration
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_record_bucket_start_larger_than_last_bucket.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
@@ -226,24 +260,86 @@ namespace TrueOrigin.IntegrationTests.Integration
         }
 
         [TestMethod]
-        public void CorruptedFile_ShouldThrow_WhenSealedData_HasPartialRecord()
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInvalidMetricDefinitionId()
         {
-            // Technically this file is double corrupted as I had to change the Last Bucket Offset to allow for the incomplete file size
-            // We shouldn't have two types of errors in one file align this well, but I wanted to test the check
-            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_partial_recod.bin");
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_negative_metric_definition_id.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-            var factory = CreateValidator();
+            var factory = CreateFactory();
 
             AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Record at 454 has incorrect size:";
+                var expectedPrefix = "Metric definition id in record at 118";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
 
-        private SegmentFileFactory CreateValidator()
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInconsistentMinMaxValues()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_inconsistent_min_max.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Sealed data", ex.FilePart);
+                var expectedPrefix = "Min/Max in record at 166 is incorrect";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInvalidCountValue()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_negative_count_value.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Sealed data", ex.FilePart);
+                var expectedPrefix = "Count in record at 70 is incorrect:";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInconsistentMinMaxCountValues()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_inconsistent_min_max_count.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Sealed data", ex.FilePart);
+                var expectedPrefix = "Inconsistent record at 118: count is zero,";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenLastBucket_HasMultipleDates()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_last_bucket_multiple_dates_in_last_bucket.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Last bucket data", ex.FilePart);
+                var expectedPrefix = "Found a bucket start that doesn't match the last bucket start at 454";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        private SegmentFileFactory CreateFactory()
         {
             var config = new MetricsStoreConfiguration
             {
