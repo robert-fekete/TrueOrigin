@@ -4,10 +4,8 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media;
 
 namespace CsvViewer
@@ -51,6 +49,7 @@ namespace CsvViewer
         public void LoadFile(string filePath)
         {
             this.filePath = filePath;
+            FilePathTextBlock.Text = filePath;
             ReadSegmentFile();
         }
 
