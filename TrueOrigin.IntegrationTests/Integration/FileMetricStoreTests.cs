@@ -539,7 +539,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             };
             var logger = new Mock<ILogger>();
             var accessCache = new Mock<ISegmentFileAccessCache>();
-            var catalogService = new InMemoryCatalogService(); ;
+            var catalogService = new InMemoryCatalogService();
             accessCache.Setup(c => c.GetOrCreateWriter(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("asd"));
             accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>()))

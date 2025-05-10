@@ -1,0 +1,278 @@
+﻿using Common.Primitives.Initializable;
+using Common.Primitives.Log;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using TrueOrigin.Core;
+using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Catalog.Database.Component;
+using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.IntegrationTests.Helpers;
+
+namespace TrueOrigin.IntegrationTests.Integration
+{
+    [TestClass]
+    public class CacheTests
+    {
+
+        [TestMethod]
+        public async Task TopicCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
+        {
+            var tempFolder = string.Empty;
+            TopicCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateTopicCache();
+                await Initialize(initializables);
+
+                var id = await sut.GetId("Test NS 1", "Test topic 1", CancellationToken.None);
+                var id2 = await sut.GetId("Test NS 1", "Test topic 1", CancellationToken.None);
+
+                Assert.AreEqual(id, id2, "Fetching ID with same parameters returned different results");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task TopicCache_GetValue_ShouldReturnSameValues_WhenCalledAfterGetId()
+        {
+            var tempFolder = string.Empty;
+            TopicCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateTopicCache();
+                await Initialize(initializables);
+
+                var testNamespace = "Test NS 1";
+                var testTopic = "Test topic 1";
+                var id = await sut.GetId(testNamespace, testTopic, CancellationToken.None);
+                (var actualNamespace, var actualTopic) = await sut.GetValue(id, CancellationToken.None);
+
+                Assert.AreEqual(testNamespace, actualNamespace);
+                Assert.AreEqual(testTopic, actualTopic);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task TopicCache_GetValue_ShouldReturnSameValues_WhenCalledTwiceWithSameId()
+        {
+            var tempFolder = string.Empty;
+            TopicCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateTopicCache();
+                await Initialize(initializables);
+
+                var testNamespace = "Test NS 1";
+                var testTopic = "Test topic 1";
+                var id = await sut.GetId(testNamespace, testTopic, CancellationToken.None);
+                (var namespace1, var topic1) = await sut.GetValue(id, CancellationToken.None);
+                (var namespace2, var topic2) = await sut.GetValue(id, CancellationToken.None);
+
+                Assert.AreEqual(namespace1, namespace2);
+                Assert.AreEqual(topic1, topic2);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task TopicCache_GetValue_ShouldThrowException_WhenIdNotFound()
+        {
+            var tempFolder = string.Empty;
+            TopicCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateTopicCache();
+                await Initialize(initializables);
+
+                await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+                {
+                    Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
+                });
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task MetricDefinitionCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
+        {
+            var tempFolder = string.Empty;
+            MetricDefinitionCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                await Initialize(initializables);
+
+                var id = await sut.GetId(1, "Test Instance 1", "Test type 1", CancellationToken.None);
+                var id2 = await sut.GetId(1, "Test Instance 1", "Test type 1", CancellationToken.None);
+
+                Assert.AreEqual(id, id2, "Fetching ID with same parameters returned different results");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task MetricDefinitionCache_GetValue_ShouldReturnSameValues_WhenCalledAfterGetId()
+        {
+            var tempFolder = string.Empty;
+            MetricDefinitionCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                await Initialize(initializables);
+
+                var testTopicId = 1;
+                var testInstance = "Test NS 1";
+                var testType = "Test topic 1";
+                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
+                (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(id, CancellationToken.None);
+
+                Assert.AreEqual(actualTopicId, testTopicId);
+                Assert.AreEqual(testInstance, actualInstance);
+                Assert.AreEqual(testType, actualType);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task MetricDefinitionCache_GetValue_ShouldReturnSameValues_WhenCalledTwiceWithSameId()
+        {
+            var tempFolder = string.Empty;
+            MetricDefinitionCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                await Initialize(initializables);
+
+                var testTopicId = 1;
+                var testInstance = "Test NS 1";
+                var testType = "Test topic 1";
+                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
+                (var topicId1, var instance1, var type1) = await sut.GetValue(id, CancellationToken.None);
+                (var topicId2, var instance2, var type2) = await sut.GetValue(id, CancellationToken.None);
+
+                Assert.AreEqual(topicId1, topicId2);
+                Assert.AreEqual(instance1, instance2);
+                Assert.AreEqual(type1, type2);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task MetricDefinitionCache_GetValue_ShouldThrowException_WhenIdNotFound()
+        {
+            var tempFolder = string.Empty;
+            MetricDefinitionCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                await Initialize(initializables);
+
+                await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+                {
+                    Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
+                });
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        private static async Task Initialize(IEnumerable<IInitializable> initializables)
+        {
+            foreach (var initializable in initializables)
+            {
+                await initializable.InitAsync(CancellationToken.None);
+            }
+        }
+
+        private static (string, CatalogService, ILogger, IEnumerable<IInitializable>) CreateCatalogService()
+        {
+            var folderName = Guid.NewGuid().ToString();
+            var folderPath = Path.Combine(Path.GetTempPath(), folderName);
+            var dbPath = Path.Combine(folderPath, "catalog.db");
+            var config = new ConfigurationBuilder()
+                            .AddInMemoryCollection(new Dictionary<string, string>
+                            {
+                                {"Test:Database:Path", dbPath},
+                                {"Test:Database:AutoCreateTables", "true"},
+                            })
+                            .Build();
+
+            var services = new ServiceCollection();
+            services.RegisterCatalogDatabase(config.GetSection("Test"));
+            var logger = new Mock<ILogger>();
+            services.AddSingleton(logger.Object);
+
+            var serviceProvider = services.BuildServiceProvider();
+            var topicDbComponent = serviceProvider.GetRequiredService<TopicDatabaseComponent>();
+            var metricDefDbComponent = serviceProvider.GetRequiredService<MetricDefinitionDatabaseComponent>();
+            var initializables = serviceProvider.GetRequiredService<IEnumerable<IInitializable>>();
+
+            return (folderPath, new CatalogService(topicDbComponent, metricDefDbComponent), logger.Object, initializables);
+        }
+
+        private static (string, TopicCache, IEnumerable<IInitializable>) CreateTopicCache()
+        {
+            (var folderPath, var catalogService, var logger, var initializables) = CreateCatalogService();
+            var topicCache = new TopicCache(catalogService, logger);
+
+            return (folderPath, topicCache, initializables);
+        }
+
+        private static (string, MetricDefinitionCache, IEnumerable<IInitializable>) CreateMetricDefinitionCache()
+        {
+            (var folderPath, var catalogService, var logger, var initializables) = CreateCatalogService();
+            var metricDefinitionCache = new MetricDefinitionCache(catalogService, logger);
+
+            return (folderPath, metricDefinitionCache, initializables);
+        }
+    }
+}

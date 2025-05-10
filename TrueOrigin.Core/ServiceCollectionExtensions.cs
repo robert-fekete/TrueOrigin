@@ -21,16 +21,9 @@ namespace TrueOrigin.Core
         public static void RegisterMetricsServices(this IServiceCollection services, IConfigurationSection config)
         {
             services.RegisterConfig<MetricsStoreConfiguration>(config);
-            services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
+            services.RegisterCatalogDatabase(config);
 
             services.AddSingleton<ICatalogService, CatalogService>();
-            services.AddSingleton<QueryFactory>();
-            services.AddSingleton<TopicDatabaseComponent>();
-            services.AddSingleton<MetricDefinitionDatabaseComponent>();
-            services.AddSingleton<TopicSerializer>();
-            services.AddSingleton<MetricDefinitionSerializer>();
-            services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
-            services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
 
             services.AddSingleton<TopicCache>(new[] {typeof(IInitializable)});
             services.AddSingleton<MetricDefinitionCache>(new[] {typeof(IInitializable)});
@@ -41,6 +34,18 @@ namespace TrueOrigin.Core
             services.AddSingleton<ISegmentFileAccessCache,SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
+        }
+        public static void RegisterCatalogDatabase(this IServiceCollection services, IConfigurationSection config)
+        {
+            services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
+
+            services.AddSingleton<QueryFactory>();
+            services.AddSingleton<TopicDatabaseComponent>();
+            services.AddSingleton<MetricDefinitionDatabaseComponent>();
+            services.AddSingleton<TopicSerializer>();
+            services.AddSingleton<MetricDefinitionSerializer>();
+            services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
+            services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
         }
     }
 }
