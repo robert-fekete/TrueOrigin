@@ -39,5 +39,15 @@ namespace TrueOrigin.IntegrationTests.Helpers
         {
             return Task.FromResult<IEnumerable<TopicEntry>>(topics.Values);
         }
+
+        public Task<MetricDefinitionEntry?> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(metridDefinitions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
+        }
+
+        public Task<TopicEntry?> GetTopic(long id, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(topics.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
+        }
     }
 }
