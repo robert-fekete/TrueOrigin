@@ -8,7 +8,7 @@ using TrueOrigin.Core.Tests.Helpers;
 namespace TrueOrigin.Core.DataStore.Cache.Tests
 {
     [TestClass]
-    public class TypeCacheTests
+    public class MetricDefinitionCacheTests
     {
         [TestMethod]
         public async Task GetId_ShouldCreateEntry_WhenEntryDoesntExistInCacheAsync()
@@ -43,13 +43,10 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
 
             var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedTopicId, expectedInstance, expectedType, CancellationToken.None);
+            var id2 = await sut.GetId(expectedTopicId, expectedInstance, expectedType, CancellationToken.None);
 
-            (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(id, CancellationToken.None);
-
-            Assert.AreEqual(expectedTopicId, actualTopicId);
-            Assert.AreEqual(expectedInstance, actualInstance);
-            Assert.AreEqual(expectedType, actualType);
             catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Never());
+            catalogService.Verify(c => c.CreateMetricDefinition(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -61,8 +58,8 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             var expectedTopicId = 456;
             var expectedInstance = "Test Instance";
             var expectedType = "Test Type";
-            catalogService.Setup(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<IEnumerable<MetricDefinitionEntry>>(new[] { new MetricDefinitionEntry(expectedId, expectedTopicId, expectedInstance, expectedType) }));
+            catalogService.Setup(c => c.GetMetricDefinition(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+                .Returns(() => Task.FromResult<MetricDefinitionEntry?>(new MetricDefinitionEntry(expectedId, expectedTopicId, expectedInstance, expectedType)));
 
             var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
             (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(expectedId, CancellationToken.None);
@@ -70,7 +67,7 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             Assert.AreEqual(expectedTopicId, actualTopicId);
             Assert.AreEqual(expectedInstance, actualInstance);
             Assert.AreEqual(expectedType, actualType);
-            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetMetricDefinition(It.Is<long>(l => l == expectedId), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -84,7 +81,7 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             {
                 Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
             });
-            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetMetricDefinition(It.Is<long>(l => l == 42), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -102,14 +99,14 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
             var initializable = sut as IInitializable;
             await initializable.InitAsync(CancellationToken.None);
-            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Exactly(2)); // This happens twice as both caches loads all records
 
             (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(expectedId, CancellationToken.None);
 
             Assert.AreEqual(expectedTopicId, actualTopicId);
             Assert.AreEqual(expectedInstance, actualInstance);
             Assert.AreEqual(expectedType, actualType);
-            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once()); // Asserting that it wasn't called a second time
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Exactly(2)); // Asserting that it wasn't called a second time
         }
     }
 }

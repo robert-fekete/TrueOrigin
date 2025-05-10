@@ -8,24 +8,36 @@ namespace TrueOrigin.Core.DataStore.Cache
     {
         private readonly ICatalogService catalogService;
         private readonly ILogger logger;
-        private readonly WriteThroughCache<MetricDefinitionEntry, (long, string, string)> cache;
+        private readonly ReadThroughCache<long, MetricDefinitionEntry, (long, string, string)> idToValueCache;
+        private readonly WriteThroughCache<(long, string, string), MetricDefinitionEntry, long> valueToIdCache;
 
         public MetricDefinitionCache(ICatalogService catalogService, ILogger logger)
         {
             this.catalogService = catalogService;
             this.logger = logger;
 
-            cache = new("Metric definition", CreateMetricDefinitionEntry, TransformEntryToValue, GetAllMetricDefinitions, logger);
+            valueToIdCache = new WriteThroughCache<(long, string, string), MetricDefinitionEntry, long>("Metric definition",
+                                                                                                        GetAllMetricDefinitions,
+                                                                                                        CreateMetricDefinitionEntry,
+                                                                                                        GetValue,
+                                                                                                        GetId,
+                                                                                                        logger);
+            idToValueCache = new ReadThroughCache<long, MetricDefinitionEntry, (long, string, string)>("Metric definition",
+                                                                                                       GetAllMetricDefinitions,
+                                                                                                       GetSingleMetricDefinition,
+                                                                                                       GetId,
+                                                                                                       GetValue,
+                                                                                                       logger);
         }
 
         public async Task<long> GetId(long topicId, string instance, string type, CancellationToken cancellationToken)
         {
-            return await cache.GetId((topicId, instance, type), cancellationToken);
+            return await valueToIdCache.GetValue((topicId, instance, type), cancellationToken);
         }
 
         public Task<(long TopicId, string Instance, string Type)> GetValue(long id, CancellationToken cancellationToken)
         {
-            return cache.GetValue(id, cancellationToken);
+            return idToValueCache.GetValue(id, cancellationToken);
         }
 
         private async Task<MetricDefinitionEntry> CreateMetricDefinitionEntry((long, string, string) key, CancellationToken cancellationToken)
@@ -37,7 +49,12 @@ namespace TrueOrigin.Core.DataStore.Cache
             return metricDefinitionEntry;
         }
 
-        private (long, string, string) TransformEntryToValue(MetricDefinitionEntry metriDefinition)
+        private long GetId(MetricDefinitionEntry entry)
+        {
+            return entry.Id;
+        }
+
+        private (long, string, string) GetValue(MetricDefinitionEntry metriDefinition)
         {
             return (metriDefinition.TopicId, metriDefinition.Instance, metriDefinition.Type);
         }
@@ -47,9 +64,15 @@ namespace TrueOrigin.Core.DataStore.Cache
             return await catalogService.GetAllMetricDefinitions(cancellationToken);
         }
 
+        private async Task<MetricDefinitionEntry?> GetSingleMetricDefinition(long id, CancellationToken cancellationToken)
+        {
+            return await catalogService.GetMetricDefinition(id, cancellationToken);
+        }
+
         async Task IInitializable.InitAsync(CancellationToken cancellationToken)
         {
-            await cache.InitAsync(cancellationToken);
+            await valueToIdCache.InitAsync(cancellationToken);
+            await idToValueCache.InitAsync(cancellationToken);
         }
     }
 }

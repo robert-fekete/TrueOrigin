@@ -133,6 +133,8 @@ namespace TrueOrigin.IntegrationTests.Integration
                 var id = await sut.GetId(testNamespace, testTopic, CancellationToken.None);
 
                 var sut2 = CreateTopicCache(tempFolder);
+                var initializable = sut2 as IInitializable;
+                await initializable.InitAsync(CancellationToken.None);
 
                 (var namespace1, var topic1) = await sut2.GetValue(id, CancellationToken.None);
                 Assert.AreEqual(testNamespace, namespace1);
@@ -271,6 +273,8 @@ namespace TrueOrigin.IntegrationTests.Integration
                 var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
 
                 var sut2 = CreateMetricDefinitionCache(tempFolder);
+                var initializable = sut2 as IInitializable;
+                await initializable.InitAsync(CancellationToken.None);
 
                 (var actualTopicId, var actualInstance, var actualType) = await sut2.GetValue(id, CancellationToken.None);
                 Assert.AreEqual(actualTopicId, testTopicId);

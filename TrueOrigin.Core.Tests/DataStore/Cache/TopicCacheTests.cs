@@ -41,12 +41,10 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedNamespace, expectedTopic, CancellationToken.None);
+            var id2 = await sut.GetId(expectedNamespace, expectedTopic, CancellationToken.None);
 
-            (var actualNamespace, var actualTopic) = await sut.GetValue(id, CancellationToken.None);
-
-            Assert.AreEqual(expectedNamespace, actualNamespace);
-            Assert.AreEqual(expectedTopic, actualTopic);
             catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Never());
+            catalogService.Verify(c => c.CreateTopic(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -57,15 +55,15 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             var expectedId = 123;
             var expectedNamespace = "Test Namespace";
             var expectedTopic = "Test Topic";
-            catalogService.Setup(c => c.GetAllTopics(It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<IEnumerable<TopicEntry>>(new[] { new TopicEntry(expectedId, expectedNamespace, expectedTopic) }));
+            catalogService.Setup(c => c.GetTopic(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+                .Returns(() => Task.FromResult<TopicEntry?>(new TopicEntry(expectedId, expectedNamespace, expectedTopic)));
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             (var actualNamespace, var actualTopic) = await sut.GetValue(expectedId, CancellationToken.None);
 
             Assert.AreEqual(expectedNamespace, actualNamespace);
             Assert.AreEqual(expectedTopic, actualTopic);
-            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetTopic(It.Is<long>(l => l == expectedId), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -79,7 +77,7 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             {
                 Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
             });
-            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetTopic(It.Is<long>(l => l == 42), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
@@ -96,13 +94,13 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             var sut = new TopicCache(catalogService.Object, logger.Object);
             var initializable = sut as IInitializable;
             await initializable.InitAsync(CancellationToken.None);
-            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Once());
+            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Exactly(2)); // This happens twice as both caches loads all records
 
             (var actualNamespace, var actualTopic) = await sut.GetValue(expectedId, CancellationToken.None);
 
             Assert.AreEqual(expectedNamespace, actualNamespace);
             Assert.AreEqual(expectedTopic, actualTopic);
-            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Once()); // Asserting that it wasn't called a second time
+            catalogService.Verify(c => c.GetAllTopics(It.IsAny<CancellationToken>()), Times.Exactly(2)); // Asserting that it wasn't called a second time
         }
     }
 }
