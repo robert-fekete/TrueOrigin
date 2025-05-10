@@ -3,6 +3,7 @@ using Common.Primitives.Log;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using System.Xml.Linq;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Catalog.Database.Component;
@@ -14,7 +15,7 @@ namespace TrueOrigin.IntegrationTests.Integration
     [TestClass]
     public class CacheTests
     {
-
+        // TODO add test where I create a new cache instance after GetId and call GetId/GetValue on the new instance
         [TestMethod]
         public async Task TopicCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
         {
@@ -119,6 +120,34 @@ namespace TrueOrigin.IntegrationTests.Integration
         }
 
         [TestMethod]
+        public async Task TopicCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheInstanceIsUsed()
+        {
+            var tempFolder = string.Empty;
+            TopicCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateTopicCache();
+                await Initialize(initializables);
+                var testNamespace = "Test NS 1";
+                var testTopic = "Test topic 1";
+                var id = await sut.GetId(testNamespace, testTopic, CancellationToken.None);
+
+                var sut2 = CreateTopicCache(tempFolder);
+
+                (var namespace1, var topic1) = await sut2.GetValue(id, CancellationToken.None);
+                Assert.AreEqual(testNamespace, namespace1);
+                Assert.AreEqual(testTopic, topic1);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
         public async Task MetricDefinitionCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
         {
             var tempFolder = string.Empty;
@@ -153,8 +182,8 @@ namespace TrueOrigin.IntegrationTests.Integration
                 await Initialize(initializables);
 
                 var testTopicId = 1;
-                var testInstance = "Test NS 1";
-                var testType = "Test topic 1";
+                var testInstance = "Test instance 1";
+                var testType = "Test type 1";
                 var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
                 (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(id, CancellationToken.None);
 
@@ -182,8 +211,8 @@ namespace TrueOrigin.IntegrationTests.Integration
                 await Initialize(initializables);
 
                 var testTopicId = 1;
-                var testInstance = "Test NS 1";
-                var testType = "Test topic 1";
+                var testInstance = "Test instance 1";
+                var testType = "Test type 1";
                 var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
                 (var topicId1, var instance1, var type1) = await sut.GetValue(id, CancellationToken.None);
                 (var topicId2, var instance2, var type2) = await sut.GetValue(id, CancellationToken.None);
@@ -225,6 +254,38 @@ namespace TrueOrigin.IntegrationTests.Integration
             }
         }
 
+        [TestMethod]
+        public async Task MetricDefinitionCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheInstanceIsUsed()
+        {
+            var tempFolder = string.Empty;
+            MetricDefinitionCache? sut = null;
+            try
+            {
+                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                await Initialize(initializables);
+
+                var testTopicId = 1;
+                var testInstance = "Test instance 1";
+                var testType = "Test type 1";
+
+                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
+
+                var sut2 = CreateMetricDefinitionCache(tempFolder);
+
+                (var actualTopicId, var actualInstance, var actualType) = await sut2.GetValue(id, CancellationToken.None);
+                Assert.AreEqual(actualTopicId, testTopicId);
+                Assert.AreEqual(testInstance, actualInstance);
+                Assert.AreEqual(testType, actualType);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
         private static async Task Initialize(IEnumerable<IInitializable> initializables)
         {
             foreach (var initializable in initializables)
@@ -233,11 +294,17 @@ namespace TrueOrigin.IntegrationTests.Integration
             }
         }
 
-        private static (string, CatalogService, ILogger, IEnumerable<IInitializable>) CreateCatalogService()
+        private static string CreateDatabasePath()
         {
             var folderName = Guid.NewGuid().ToString();
             var folderPath = Path.Combine(Path.GetTempPath(), folderName);
             var dbPath = Path.Combine(folderPath, "catalog.db");
+
+            return dbPath;
+        }
+
+        private static (CatalogService, ILogger, IEnumerable<IInitializable>) CreateCatalogService(string dbPath)
+        {
             var config = new ConfigurationBuilder()
                             .AddInMemoryCollection(new Dictionary<string, string>
                             {
@@ -256,23 +323,45 @@ namespace TrueOrigin.IntegrationTests.Integration
             var metricDefDbComponent = serviceProvider.GetRequiredService<MetricDefinitionDatabaseComponent>();
             var initializables = serviceProvider.GetRequiredService<IEnumerable<IInitializable>>();
 
-            return (folderPath, new CatalogService(topicDbComponent, metricDefDbComponent), logger.Object, initializables);
+            return (new CatalogService(topicDbComponent, metricDefDbComponent), logger.Object, initializables);
         }
 
         private static (string, TopicCache, IEnumerable<IInitializable>) CreateTopicCache()
         {
-            (var folderPath, var catalogService, var logger, var initializables) = CreateCatalogService();
+            var dbPath = CreateDatabasePath();
+            var folderPath = Path.GetDirectoryName(dbPath)!;
+            (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
             var topicCache = new TopicCache(catalogService, logger);
 
             return (folderPath, topicCache, initializables);
         }
 
+        private static TopicCache CreateTopicCache(string folderPath)
+        {
+            var dbPath = Path.Combine(folderPath, "catalog.db");
+            (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
+            var topicCache = new TopicCache(catalogService, logger);
+
+            return topicCache;
+        }
+
         private static (string, MetricDefinitionCache, IEnumerable<IInitializable>) CreateMetricDefinitionCache()
         {
-            (var folderPath, var catalogService, var logger, var initializables) = CreateCatalogService();
+            var dbPath = CreateDatabasePath();
+            var folderPath = Path.GetDirectoryName(dbPath)!;
+            (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
             var metricDefinitionCache = new MetricDefinitionCache(catalogService, logger);
 
             return (folderPath, metricDefinitionCache, initializables);
+        }
+
+        private static MetricDefinitionCache CreateMetricDefinitionCache(string folderPath)
+        {
+            var dbPath = Path.Combine(folderPath, "catalog.db");
+            (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
+            var metricDefinitionCache = new MetricDefinitionCache(catalogService, logger);
+
+            return metricDefinitionCache;
         }
     }
 }

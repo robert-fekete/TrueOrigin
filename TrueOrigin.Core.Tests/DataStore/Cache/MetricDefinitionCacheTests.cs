@@ -1,0 +1,115 @@
+﻿using Common.Primitives.Initializable;
+using Common.Primitives.Log;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Tests.Helpers;
+
+namespace TrueOrigin.Core.DataStore.Cache.Tests
+{
+    [TestClass]
+    public class TypeCacheTests
+    {
+        [TestMethod]
+        public async Task GetId_ShouldCreateEntry_WhenEntryDoesntExistInCacheAsync()
+        {
+            var logger = new Mock<ILogger>();
+            var catalogService = new Mock<ICatalogService>();
+            var expectedId = 123;
+            var expectedTopicId = 456;
+            var expectedInstance = "Test Instance";
+            var expectedType = "Test Type";
+            catalogService.Setup(c => c.CreateMetricDefinition(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns<long, string, string, CancellationToken>((topicId, instance, type, ct) => Task.FromResult(new MetricDefinitionEntry(expectedId, topicId, instance, type)));
+
+            var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
+            var id = await sut.GetId(expectedTopicId, expectedInstance, expectedType, CancellationToken.None);
+
+            Assert.AreEqual(expectedId, id);
+            catalogService.Verify(c => c.CreateMetricDefinition(It.Is<long>(l => l == expectedTopicId), It.Is<string>(s => s == expectedInstance), It.Is<string>(s => s == expectedType), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [TestMethod]
+        public async Task GetId_ShouldPopulateCache_WhenEntryDidntExist()
+        {
+            var logger = new Mock<ILogger>();
+            var catalogService = new Mock<ICatalogService>();
+            var expectedId = 123;
+            var expectedTopicId = 456;
+            var expectedInstance = "Test Instance";
+            var expectedType = "Test Type";
+            catalogService.Setup(c => c.CreateMetricDefinition(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns<long, string, string, CancellationToken>((topicId, instance, type, ct) => Task.FromResult(new MetricDefinitionEntry(expectedId, topicId, instance, type)));
+
+            var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
+            var id = await sut.GetId(expectedTopicId, expectedInstance, expectedType, CancellationToken.None);
+
+            (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(id, CancellationToken.None);
+
+            Assert.AreEqual(expectedTopicId, actualTopicId);
+            Assert.AreEqual(expectedInstance, actualInstance);
+            Assert.AreEqual(expectedType, actualType);
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Never());
+        }
+
+        [TestMethod]
+        public async Task GetValue_ShouldPrefetchValues_WhenCacheMiss()
+        {
+            var logger = new Mock<ILogger>();
+            var catalogService = new Mock<ICatalogService>();
+            var expectedId = 123;
+            var expectedTopicId = 456;
+            var expectedInstance = "Test Instance";
+            var expectedType = "Test Type";
+            catalogService.Setup(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()))
+                .Returns(() => Task.FromResult<IEnumerable<MetricDefinitionEntry>>(new[] { new MetricDefinitionEntry(expectedId, expectedTopicId, expectedInstance, expectedType) }));
+
+            var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
+            (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(expectedId, CancellationToken.None);
+
+            Assert.AreEqual(expectedTopicId, actualTopicId);
+            Assert.AreEqual(expectedInstance, actualInstance);
+            Assert.AreEqual(expectedType, actualType);
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [TestMethod]
+        public async Task GetValue_ShouldThrowException_WhenCacheMissAfterCacheReload()
+        {
+            var logger = new Mock<ILogger>();
+            var catalogService = new Mock<ICatalogService>();
+
+            var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
+            await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+            {
+                Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
+            });
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [TestMethod]
+        public async Task InitAsync_ShouldPopulateCacheWithExistingRecords()
+        {
+            var logger = new Mock<ILogger>();
+            var catalogService = new Mock<ICatalogService>();
+            var expectedId = 123;
+            var expectedTopicId = 456;
+            var expectedInstance = "Test Instance";
+            var expectedType = "Test Type";
+            catalogService.Setup(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()))
+                .Returns(() => Task.FromResult<IEnumerable<MetricDefinitionEntry>>(new[] { new MetricDefinitionEntry(expectedId, expectedTopicId, expectedInstance, expectedType) }));
+
+            var sut = new MetricDefinitionCache(catalogService.Object, logger.Object);
+            var initializable = sut as IInitializable;
+            await initializable.InitAsync(CancellationToken.None);
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once());
+
+            (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(expectedId, CancellationToken.None);
+
+            Assert.AreEqual(expectedTopicId, actualTopicId);
+            Assert.AreEqual(expectedInstance, actualInstance);
+            Assert.AreEqual(expectedType, actualType);
+            catalogService.Verify(c => c.GetAllMetricDefinitions(It.IsAny<CancellationToken>()), Times.Once()); // Asserting that it wasn't called a second time
+        }
+    }
+}
