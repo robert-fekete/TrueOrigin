@@ -396,6 +396,66 @@ namespace TrueOrigin.IntegrationTests.Integration
         }
 
         [TestMethod]
+        public async Task Test_MixingUpWritesAndReads()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+                var data = new MetricDataBuffer();
+
+                // Last metric is always in the Last Bucket, so it's not queryable
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(1, dataPoints.Count());
+                Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                Assert.AreEqual(1, dataPoints.First().Min);
+                Assert.AreEqual(1, dataPoints.First().Max);
+                Assert.AreEqual(1, dataPoints.First().Sum);
+                Assert.AreEqual(1, dataPoints.First().Count);
+                Assert.AreEqual(1.0M, dataPoints.First().Average, 0.01M);
+
+
+                // Last metric is always in the Last Bucket, so it's not queryable
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
+                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                var dataPoints2 = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(2, dataPoints2.Count());
+                Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints2.Last().Timestamp);
+                Assert.AreEqual(1, dataPoints2.Last().Min);
+                Assert.AreEqual(5, dataPoints2.Last().Max);
+                Assert.AreEqual(6, dataPoints2.Last().Sum);
+                Assert.AreEqual(2, dataPoints2.Last().Count);
+                Assert.AreEqual(3.0M, dataPoints2.Last().Average, 0.01M);
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
         public async Task Aggregate_ShouldThrowOperationFailedException_WhenExceptionWasThrown()
         {
             var tempFolder = string.Empty;
