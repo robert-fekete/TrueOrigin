@@ -8,16 +8,17 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
     [TestClass()]
     public class WriteThroughCacheTests
     {
-        private WriteThroughCache<TestCacheEntry, string> CreateCache(Func<string, CancellationToken, Task<TestCacheEntry>> createEntry = null,
+        private WriteThroughCache<char, TestCacheEntry, long> CreateCache(Func<char, CancellationToken, Task<TestCacheEntry>> createEntry = null,
                                                                       Func<CancellationToken, Task<IEnumerable<TestCacheEntry>>> getAll = null)
         {
             var logger = new Mock<ILogger>();
 
-            return new WriteThroughCache<TestCacheEntry, string>(
+            return new WriteThroughCache<char, TestCacheEntry, long>(
                 "test",
+                getAll ?? (_ => Task.FromResult<IEnumerable<TestCacheEntry>>(Array.Empty<TestCacheEntry>())),
                 createEntry ?? ((value, ct) => Task.FromResult(new TestCacheEntry(value.GetHashCode(), value))),
                 entry => entry.Value,
-                getAll ?? (_ => Task.FromResult<IEnumerable<TestCacheEntry>>(Array.Empty<TestCacheEntry>())),
+                entry => entry.Id,
                 logger.Object);
         }
 
@@ -26,9 +27,9 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
         {
             var entries = new[]
             {
-                new TestCacheEntry(1, "a"),
-                new TestCacheEntry(2, "b"),
-                new TestCacheEntry(3, "c")
+                new TestCacheEntry(1, 'a'),
+                new TestCacheEntry(2, 'b'),
+                new TestCacheEntry(3, 'c')
             };
 
             var cache = CreateCache(getAll: _ => Task.FromResult<IEnumerable<TestCacheEntry>>(entries));
@@ -37,11 +38,8 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
 
             foreach (var e in entries)
             {
-                var id = await cache.GetId(e.Value, CancellationToken.None);
+                var id = await cache.GetValue(e.Value, CancellationToken.None);
                 Assert.AreEqual(e.Id, id);
-
-                var value = await cache.GetValue(e.Id, CancellationToken.None);
-                Assert.AreEqual(e.Value, value);
             }
         }
 
@@ -56,84 +54,84 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
                                 return Task.FromResult(new TestCacheEntry(expectedId++, val));
                             });
 
-            var id = await cache.GetId("missing", CancellationToken.None);
+            var id = await cache.GetValue('m', CancellationToken.None);
             Assert.AreEqual(42, id);
             Assert.AreEqual(1, callNumber);
 
-            var id2 = await cache.GetId("missing", CancellationToken.None);
+            var id2 = await cache.GetValue('m', CancellationToken.None);
             Assert.AreEqual(42, id2);
             Assert.AreEqual(1, callNumber); // Second query should be served from the cache
         }
 
-        [TestMethod()]
-        public async Task GetValue_MissingId_TriggersReload()
-        {
-            var getAllCalledNumber = 0;
-            var expectedId = 42;
-            var cache = CreateCache(getAll: ct =>
-                            {
-                                getAllCalledNumber++;
-                                return Task.FromResult<IEnumerable<TestCacheEntry>>(new[]
-                                {
-                                    new TestCacheEntry(expectedId++, "found")
-                                });
-                            });
+        //[TestMethod()]
+        //public async Task GetValue_MissingId_TriggersReload()
+        //{
+        //    var getAllCalledNumber = 0;
+        //    var expectedId = 42;
+        //    var cache = CreateCache(getAll: ct =>
+        //                    {
+        //                        getAllCalledNumber++;
+        //                        return Task.FromResult<IEnumerable<TestCacheEntry>>(new[]
+        //                        {
+        //                            new TestCacheEntry(expectedId++, "found")
+        //                        });
+        //                    });
 
-            var value = await cache.GetValue(42, CancellationToken.None);
-            Assert.AreEqual("found", value);
-            Assert.AreEqual(1, getAllCalledNumber);
+        //    var value = await cache.GetValue(42, CancellationToken.None);
+        //    Assert.AreEqual("found", value);
+        //    Assert.AreEqual(1, getAllCalledNumber);
 
-            var value2 = await cache.GetValue(42, CancellationToken.None);
-            Assert.AreEqual("found", value2);
-            Assert.AreEqual(1, getAllCalledNumber);
-        }
+        //    var value2 = await cache.GetValue(42, CancellationToken.None);
+        //    Assert.AreEqual("found", value2);
+        //    Assert.AreEqual(1, getAllCalledNumber);
+        //}
 
-        [TestMethod()]
-        public async Task GetValue_MissingId_StillMissing_Throws()
-        {
-            var cache = CreateCache(getAll: _ => Task.FromResult<IEnumerable<TestCacheEntry>>(Array.Empty<TestCacheEntry>()));
+        //[TestMethod()]
+        //public async Task GetValue_MissingId_StillMissing_Throws()
+        //{
+        //    var cache = CreateCache(getAll: _ => Task.FromResult<IEnumerable<TestCacheEntry>>(Array.Empty<TestCacheEntry>()));
 
-            await Assert.ThrowsExceptionAsync<EntryNotFoundException>(async () =>
-            {
-                await cache.GetValue(999, CancellationToken.None);
-            });
-        }
+        //    await Assert.ThrowsExceptionAsync<EntryNotFoundException>(async () =>
+        //    {
+        //        await cache.GetValue(999, CancellationToken.None);
+        //    });
+        //}
 
-        [TestMethod()]
-        public async Task GetValue_ForcedReload_PreservesExistingCache()
-        {
-            var entriesBefore = new[]
-            {
-                new TestCacheEntry(1, "a")
-            };
+        //[TestMethod()]
+        //public async Task GetValue_ForcedReload_PreservesExistingCache()
+        //{
+        //    var entriesBefore = new[]
+        //    {
+        //        new TestCacheEntry(1, "a")
+        //    };
 
-            var entriesAfter = new[]
-            {
-                new TestCacheEntry(1, "a"),
-                new TestCacheEntry(2, "b")
-            };
+        //    var entriesAfter = new[]
+        //    {
+        //        new TestCacheEntry(1, "a"),
+        //        new TestCacheEntry(2, "b")
+        //    };
 
-            var counter = 0;
+        //    var counter = 0;
 
-            var cache = CreateCache(getAll: _ =>
-            {
-                if (Interlocked.Increment(ref counter) == 1)
-                    return Task.FromResult<IEnumerable<TestCacheEntry>>(entriesBefore);
-                else
-                    return Task.FromResult<IEnumerable<TestCacheEntry>>(entriesAfter);
-            });
+        //    var cache = CreateCache(getAll: _ =>
+        //    {
+        //        if (Interlocked.Increment(ref counter) == 1)
+        //            return Task.FromResult<IEnumerable<TestCacheEntry>>(entriesBefore);
+        //        else
+        //            return Task.FromResult<IEnumerable<TestCacheEntry>>(entriesAfter);
+        //    });
 
-            await cache.InitAsync(CancellationToken.None);
+        //    await cache.InitAsync(CancellationToken.None);
 
-            // triggers a reload
-            var val = await cache.GetValue(2, CancellationToken.None);
+        //    // triggers a reload
+        //    var val = await cache.GetValue(2, CancellationToken.None);
 
-            Assert.AreEqual("b", val);
+        //    Assert.AreEqual("b", val);
 
-            // should still find old entry
-            var id = await cache.GetId("a", CancellationToken.None);
-            Assert.AreEqual(1, id);
-        }
+        //    // should still find old entry
+        //    var id = await cache.GetId("a", CancellationToken.None);
+        //    Assert.AreEqual(1, id);
+        //}
 
         [TestMethod()]
         public async Task GetId_Synchronized_CreatesEntryOnce()
@@ -151,7 +149,7 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             var tasks = Enumerable.Range(0, 2).Select(_ => Task.Run(async () =>
             {
                 start.Wait();
-                return await cache.GetId("sync", CancellationToken.None);
+                return await cache.GetValue('s', CancellationToken.None);
             })).ToList();
 
             start.Set();
@@ -161,41 +159,41 @@ namespace TrueOrigin.Core.DataStore.Cache.Tests
             Assert.AreEqual(1, callCount);
         }
 
-        [TestMethod()]
-        public async Task GetValue_Synchronized_ReloadsOnce()
+        //[TestMethod()]
+        //public async Task GetValue_Synchronized_ReloadsOnce()
+        //{
+        //    var callCount = 0;
+        //    var start = new ManualResetEventSlim();
+
+        //    var cache = CreateCache(getAll: async _ =>
+        //                    {
+        //                        Interlocked.Increment(ref callCount);
+        //                        await Task.Delay(50);
+        //                        return new[] { new TestCacheEntry(123, "synced") };
+        //                    });
+
+        //    var tasks = Enumerable.Range(0, 2).Select(_ => Task.Run(async () =>
+        //    {
+        //        start.Wait();
+        //        return await cache.GetValue(123, CancellationToken.None);
+        //    })).ToList();
+
+        //    start.Set();
+        //    var results = await Task.WhenAll(tasks);
+
+        //    Assert.IsTrue(results.All(val => val.Equals("synced")));
+        //    Assert.AreEqual(1, callCount);
+        //}
+
+        private class TestCacheEntry
         {
-            var callCount = 0;
-            var start = new ManualResetEventSlim();
-
-            var cache = CreateCache(getAll: async _ =>
-                            {
-                                Interlocked.Increment(ref callCount);
-                                await Task.Delay(50);
-                                return new[] { new TestCacheEntry(123, "synced") };
-                            });
-
-            var tasks = Enumerable.Range(0, 2).Select(_ => Task.Run(async () =>
-            {
-                start.Wait();
-                return await cache.GetValue(123, CancellationToken.None);
-            })).ToList();
-
-            start.Set();
-            var results = await Task.WhenAll(tasks);
-
-            Assert.IsTrue(results.All(val => val.Equals("synced")));
-            Assert.AreEqual(1, callCount);
-        }
-
-        private class TestCacheEntry : IEntry
-        {
-            public TestCacheEntry(long id, string value)
+            public TestCacheEntry(long id, char value)
             {
                 Id = id;
                 Value = value;
             }
             public long Id { get; }
-            public string Value { get; }
+            public char Value { get; }
         }
     }
 }
