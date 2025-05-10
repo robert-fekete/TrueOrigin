@@ -20,10 +20,21 @@ namespace TrueOrigin.Core.Catalog.Database
             return CreateGenericQueryAllItemsQuery(tableDefinition);
         }
 
+        internal string CreateQuerySingleMetricDefinitionQuery(ITableDefinition<CatalogDb> tableDefinition)
+        {
+            return CreateGenericQuerySingleItemQuery(tableDefinition);
+        }
+
         internal string CreateQueryAllTopicsQuery(ITableDefinition<CatalogDb> tableDefinition)
         {
             return CreateGenericQueryAllItemsQuery(tableDefinition);
         }
+
+        internal string CreateQuerySingleTopicQuery(ITableDefinition<CatalogDb> tableDefinition)
+        {
+            return CreateGenericQuerySingleItemQuery(tableDefinition);
+        }
+
         private string CreateGenericInsertItemQuery(ITableDefinition<CatalogDb> tableDefinition)
         {
             var builder = new StringBuilder();
@@ -56,6 +67,16 @@ namespace TrueOrigin.Core.Catalog.Database
             builder.Append($"ID, ");
             builder.Append(string.Join(", ", tableDefinition.Columns.Select(c => c.Name)));
             builder.Append($" FROM {tableDefinition.TableName} ");
+        }
+
+        private string CreateGenericQuerySingleItemQuery(ITableDefinition<CatalogDb> tableDefinition)
+        {
+            var builder = new StringBuilder();
+
+            AppendGenericQueryAllItemsQuery(builder, tableDefinition);
+            builder.Append("WHERE ID = @ID");
+
+            return builder.ToString();
         }
     }
 }

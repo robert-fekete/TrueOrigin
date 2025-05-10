@@ -1,6 +1,7 @@
 ﻿using Common.Database.Executors;
 using Common.Primitives.Exceptions;
 using Common.Primitives.Log;
+using System.Data.SQLite;
 using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
 
@@ -54,6 +55,21 @@ namespace TrueOrigin.Core.Catalog.Database.Component
             {
                 var query = queryFactory.CreateQueryAllMetricDefinitionsQuery(tableDefinition);
                 var entries = await op.ExecuteReaderAsync(query, serializer.GetTopic, cancellationToken);
+
+                return entries;
+            }, cancellationToken);
+        }
+
+        internal async Task<IEnumerable<MetricDefinitionEntry>> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        {
+            return await databaseExecutor.RunWithTransaction(async op =>
+            {
+                var query = queryFactory.CreateQuerySingleMetricDefinitionQuery(tableDefinition);
+                var parameters = new[]
+                {
+                    new SQLiteParameter("@ID", id),
+                };
+                var entries = await op.ExecuteReaderAsync(query, parameters, serializer.GetTopic, cancellationToken);
 
                 return entries;
             }, cancellationToken);

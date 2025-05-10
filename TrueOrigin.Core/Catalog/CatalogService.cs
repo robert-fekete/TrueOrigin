@@ -18,9 +18,21 @@ namespace TrueOrigin.Core.Catalog
             return await topicDatabaseComponent.GetAllTopics(cancellationToken);
         }
 
+        public async Task<TopicEntry?> GetTopic(long id, CancellationToken cancellationToken)
+        {
+            var items = await topicDatabaseComponent.GetTopic(id, cancellationToken);
+            return items.FirstOrDefault();
+        }
+
         public async Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
         {
             return await metricDefinitionComponent.GetAllMetricDefinitions(cancellationToken);
+        }
+
+        public async Task<MetricDefinitionEntry?> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        {
+            var items = await metricDefinitionComponent.GetMetricDefinition(id, cancellationToken);
+            return items.FirstOrDefault();
         }
 
         public async Task<TopicEntry> CreateTopic(string @namespace, string topic, CancellationToken cancellationToken)
