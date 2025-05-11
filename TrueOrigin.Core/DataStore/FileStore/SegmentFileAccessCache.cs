@@ -1,4 +1,5 @@
-﻿using Common.Primitives.Log;
+﻿using Common.Core.Utils;
+using Common.Primitives.Log;
 using System.Collections.Concurrent;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
@@ -8,20 +9,20 @@ namespace TrueOrigin.Core.DataStore.FileStore
     internal class SegmentFileAccessCache : IDisposable, ISegmentFileAccessCache
     {
         private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
-        private readonly SegmentFileFactory segmentFileFactory;
+        private readonly SegmentFileCache segmentFileCache;
         private readonly ILogger logger;
-        private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<SegmentFileWriter>> cache = new();
+        private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<MetricAggregator>> cache = new();
 
         private bool isDisposed = false;
 
         // TODO: Add a timer that evicts writers that are for a previous day
-        public SegmentFileAccessCache(SegmentFileFactory segmentFileFactory, ILogger logger)
+        public SegmentFileAccessCache(SegmentFileCache segmentFileCache, ILogger logger)
         {
-            this.segmentFileFactory = segmentFileFactory;
+            this.segmentFileCache = segmentFileCache;
             this.logger = logger;
         }
 
-        public async Task<SegmentFileWriter> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<MetricAggregator> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -33,9 +34,8 @@ namespace TrueOrigin.Core.DataStore.FileStore
             await SealOldWriters(key, cancellationToken);
             CleanupOldWriters(segmentFileDate);
 
-            var entry = cache.GetOrAdd(key, CreateEntry);
+            var entry = cache.GetOrAdd(key, k => CreateEntryAsync(k, cancellationToken).Result);
 
-            entry.Touch();
             return entry.Item;
         }
 
@@ -75,49 +75,51 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 if (cache.TryRemove(oldWriter))
                 {
                     logger.LogDebug($"Releasing writer for {oldWriter.Key}");
-                    oldWriter.Value.Item.Release();
+                    oldWriter.Value.Item.Dispose();
                 }
             }
         }
 
-        private CacheEntry<SegmentFileWriter> CreateEntry(SegmentFileKey key)
+        private async Task<CacheEntry<MetricAggregator>> CreateEntryAsync(SegmentFileKey key, CancellationToken cancellationToken)
         {
             logger.LogDebug($"Creating writer for {key}");
 
-            var file = segmentFileFactory.GetOrCreateSegmentFile(key.Namespace, key.Topic, key.BucketSize, key.SegmentFileDate);
-            var writer = file.ClaimWriter();
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(key.Namespace, key.Topic, key.BucketSize, key.SegmentFileDate, cancellationToken);
+            if (optionalFile.IsEmpty)
+            {
+                throw new InvalidOperationException($"Segment file doesn't exist - something must be wrong with the segment file cache");
+            }
+
+            var writer = optionalFile.Value.Value.ClaimWriter();
+            var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
 
             var nextDate = key.SegmentFileDate.AddDays(1);
             var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
-            return new CacheEntry<SegmentFileWriter>(writer, timeToLive);
+            return new CacheEntry<MetricAggregator>(aggregator, timeToLive);
         }
 
         // TODO cache this for 15 mins
-        public (bool Exists, SegmentFileReader? Reader) TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
+        public async Task<Optional<SegmentFileReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            (var exists, var file) = segmentFileFactory.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate);
-            if (!exists || file is null)
-            {
-                return (false, null);
-            }
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
 
             try
             {
                 logger.LogDebug($"Creating reader for {(@namespace, topic, bucketSize, segmentFileDate)}");
-                var reader = file.ClaimReader();
-                return (true, reader);
+                return optionalFile.Map(f => f.Value.ClaimReader());
             }
             catch (UnauthorizedAccessException ex)
             {
-                logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {file.FilePath}", ex);
+                var filePath = optionalFile.Map(f => f.Value.FilePath).OrElse("N/A");
+                logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {filePath}", ex);
             }
 
-            return (false, null);
+            return Optional.Empty<SegmentFileReader>();
         }
 
         public void Dispose()
@@ -131,6 +133,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 writer.Item.Dispose();
             }
+            segmentFileCache.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);
