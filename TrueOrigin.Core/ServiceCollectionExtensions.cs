@@ -30,6 +30,7 @@ namespace TrueOrigin.Core
 
             services.AddSingleton<BucketStartTimeConverter>();
             services.AddSingleton<SegmentFileValidator>();
+            services.AddSingleton<SegmentFileCache>();
             services.AddSingleton<SegmentFileFactory>();
             services.AddSingleton<ISegmentFileAccessCache,SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
