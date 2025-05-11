@@ -5,8 +5,10 @@ using TrueOrigin.Core.DataStore.FileStore.Validation;
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
 
-    internal class SegmentFile
+    internal class SegmentFile : IDisposable
     {
+        private const int BATCH_SIZE = 50;
+
         private readonly ManualResetEventSlim disposingInProgress = new(true);
         private readonly FileStream fileStream;
         private readonly DateTime fileDate;
@@ -50,7 +52,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return new SegmentFileReader(synchronizationContext, memoryMappedFile, header, FilePath, logger);
         }
 
-        public SegmentFileWriter ClaimWriter()
+        public SegmentFileStreamWriter ClaimWriter()
         {
             disposingInProgress.Wait();
             if (isDisposed)
@@ -59,9 +61,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             logger.LogDebug($"Claiming writer for segment file: {FilePath}");
-            synchronizationContext.ClaimWriter();
 
-            return new SegmentFileWriter(synchronizationContext, fileStream, headerSerializer, fileDate, FilePath, logger);
+            return new SegmentFileStreamWriter(fileStream, headerSerializer, FilePath, fileDate, BATCH_SIZE, logger);
         }
 
         internal SegmentFileValidator ClaimValidator()
@@ -106,7 +107,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
         }
 
-        private void Dispose()
+        public void Dispose()
         {
             if (isDisposed)
             {
