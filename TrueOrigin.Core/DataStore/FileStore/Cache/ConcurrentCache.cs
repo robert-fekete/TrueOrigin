@@ -1,5 +1,5 @@
-﻿using Common.Primitives.Log;
-using Common.Core.Utils;
+﻿using Common.Core.Utils;
+using Common.Primitives.Log;
 using System.Collections.Concurrent;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Cache
@@ -13,6 +13,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
         private readonly ILogger logger;
         private readonly ConcurrentDictionary<TKey, CacheEntry<Lazy<Task<ReferenceCounted<TValue>>>>> cache = new();
 
+        // TODO Add a Timer to evict entries periodically
         public ConcurrentCache(TimeSpan timeToLive, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
         {
             this.timeToLive = timeToLive;
@@ -60,6 +61,17 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
             }
 
             return Optional.Empty<ReferenceCounted<TValue>.Lease>();
+        }
+
+        internal void MaskAllForDisposal()
+        {
+            foreach(var entry in cache.Values)
+            {
+                if (entry.Item.Value.IsCompletedSuccessfully)
+                {
+                    entry.Item.Value.Result.MarkForDisposal();
+                }
+            }
         }
 
         private async Task<ReferenceCounted<TValue>> CreateReferenceCountedValue(TKey key, CancellationToken cancellationToken)
