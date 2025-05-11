@@ -1,5 +1,4 @@
 ﻿using Common.Primitives.Log;
-using System.Collections.Concurrent;
 using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
@@ -9,13 +8,10 @@ namespace TrueOrigin.Core.DataStore.FileStore
 {
     internal class SegmentFileFactory
     {
-        private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
-
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
         private readonly ILogger logger;
         private readonly byte[] emptyHeader;
-        private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<SegmentFile>> cache = new();
 
         public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
         {
@@ -25,79 +21,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             emptyHeader = SegmentFileHeaderSerializerV1.GenerateEmptyHeader();
         }
 
-        public SegmentFile GetOrCreateSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
-        {
-            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-
-            (var isValid, var segmentFile) = GetCacheEntry(key);
-
-            if (isValid && segmentFile is not null)
-            {
-                return segmentFile;
-            }
-
-            logger.LogDebug($"Retrying GetOrCreateSegmentFile call for {key}");
-
-            return GetOrCreateSegmentFile(@namespace, topic, bucketSize, segmentFileDate);
-        }
-
-        public (bool Exists, SegmentFile? segmentFile) TryGetSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate)
-        {
-            var fileName = string.Format(FILE_NAME_FORMAT, segmentFileDate);
-            var folderPath = GetFolderPath(@namespace, topic, bucketSize);
-            var filePath = Path.Combine(folderPath, fileName);
-
-            if (!File.Exists(filePath))
-            {
-                return (false, null);
-            }
-
-            try
-            {
-                var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-
-                (var isValid, var segmentFile) = GetCacheEntry(key);
-
-                if (isValid && segmentFile is not null)
-                {
-                    return (true, segmentFile);
-                }
-
-                logger.LogDebug($"Retrying TryGetSegmentFile call for {key}");
-
-                return TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate);
-            }
-            catch (IOException ex)
-            {
-                logger.LogError($"Error while trying to open segment file {filePath} for query.", ex);
-                return (false, null);
-            }
-        }
-
-        private (bool IsValid, SegmentFile? segmentFile) GetCacheEntry(SegmentFileKey key)
-        {
-            var entry = cache.GetOrAdd(key, CreateCacheEntry);
-            if (!entry.Item.IsDisposed)
-            {
-                logger.LogDebug($"Returning segment file from cache for {key}");
-                entry.Touch();
-                return (true, entry.Item);
-            }
-
-            logger.LogWarning($"Segment file for {key} was disposed. Removing from cache and re-creating.");
-            if (!cache.TryRemove(key, out var oldEntry))
-            {
-                logger.LogWarning($"Couldn't evict segment file cache entry for {key}");
-            }
-            else
-            {
-                logger.LogDebug($"Evicted segment file cache entry for {key}");
-            }
-
-            return (false, null);
-        }
-
-        private CacheEntry<SegmentFile> CreateCacheEntry(SegmentFileKey key)
+        public async Task<SegmentFile> Create(SegmentFileKey key, CancellationToken cancellationToken)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
             string folderPath = GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
@@ -113,7 +37,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
 
             var segmentFile = GetSegmentFileObject(filePath, key.SegmentFileDate);
-            return new CacheEntry<SegmentFile>(segmentFile, TIME_TO_LIVE);
+            return segmentFile;
         }
 
         public SegmentFile GetSegmentFileObject(string filePath, DateTime fileDate)
@@ -124,14 +48,28 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
             var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
 
-            using (var validator = segmentFile.ClaimValidator())
-            {
-                validator.Validate();
-            }
+            ValidateSegmentFile(segmentFile);
 
+            // This needs to happen after validation as the header might be corrupted and impossible to load
             headerSerializer.LoadHeader();
 
             return segmentFile;
+        }
+
+        private static void ValidateSegmentFile(SegmentFile segmentFile)
+        {
+            try
+            {
+                using (var validator = segmentFile.ClaimValidator())
+                {
+                    validator.Validate();
+                }
+            }
+            catch
+            {
+                segmentFile?.Dispose();
+                throw;
+            }
         }
 
         private void CreateSegmentFileOnDisk(string filePath)
