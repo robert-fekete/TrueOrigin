@@ -2,6 +2,7 @@
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
+    // TODO Rename this to MetricBucketBufferV1
     public class MetricAggregatorBufferV1
     {
         public const int TOTAL_SIZE = 6 * 8;
