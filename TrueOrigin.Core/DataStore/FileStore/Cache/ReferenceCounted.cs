@@ -21,7 +21,7 @@
             if (isDisposed)
             {
                 Interlocked.Decrement(ref referenceCount);
-                lease = default;
+                lease = null!;
                 return false;
             }
 
@@ -46,7 +46,7 @@
             }
         }
 
-        public struct Lease : IDisposable
+        public class Lease : IDisposable
         {
             private ReferenceCounted<T>? owner;
             public Lease(ReferenceCounted<T> owner)
