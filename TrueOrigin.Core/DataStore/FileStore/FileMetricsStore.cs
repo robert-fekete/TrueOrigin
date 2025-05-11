@@ -30,7 +30,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            SegmentFileWriter? writer = null;
+            MetricAggregator? writer = null;
             try
             {
                 var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
@@ -103,11 +103,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
             SegmentFileReader? reader = null;
             try
             {
-                (var exists, reader) = segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate);
-                if (!exists || reader is null)
+                var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
+                if (optionalReader.IsEmpty)
                 {
                     return Enumerable.Empty<MetricAggregatorBufferV1>();
                 }
+
+                reader = optionalReader.Value;
 
                 var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
                 reader.Release();

@@ -600,7 +600,8 @@ namespace TrueOrigin.IntegrationTests.Integration
             };
             var logger = new Mock<ILogger>();
             var fileFactory = new SegmentFileFactory(config, logger.Object);
-            var accessCache = new SegmentFileAccessCache(fileFactory, logger.Object);
+            var fileCache = new SegmentFileCache(fileFactory, logger.Object);
+            var accessCache = new SegmentFileAccessCache(fileCache, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
@@ -622,7 +623,7 @@ namespace TrueOrigin.IntegrationTests.Integration
             var catalogService = new InMemoryCatalogService();
             accessCache.Setup(c => c.GetOrCreateWriter(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("asd"));
-            accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>()))
+            accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("asd"));
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
