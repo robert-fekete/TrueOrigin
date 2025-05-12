@@ -5,7 +5,7 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
-    internal class SegmentFileCache : IDisposable
+    internal class SegmentFileCache : IDisposable, ISegmentFileCache
     {
         private static readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private const int MAX_RETRY = 3;
@@ -22,10 +22,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             cache = new(TIME_TO_LIVE, factory.Create, logger);
         }
 
-        public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, CancellationToken cancellationToken)
         {
-            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-
             for (int currentRetry = 1; currentRetry <= MAX_RETRY; currentRetry++)
             {
                 var optionalLease = await cache.TryGetItem(key, cancellationToken);

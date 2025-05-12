@@ -83,7 +83,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         {
             logger.LogDebug($"Creating writer for {key}");
 
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(key.Namespace, key.Topic, key.BucketSize, key.SegmentFileDate, cancellationToken);
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
             try
             {
                 if (optionalFile.IsEmpty)
@@ -113,11 +113,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
+            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
 
             try
             {
-                logger.LogDebug($"Creating reader for {(@namespace, topic, bucketSize, segmentFileDate)}");
+                logger.LogDebug($"Creating reader for {key}");
                 return optionalFile.Map(lease =>
                 {
                     var reader = lease.Value.ClaimReader();
