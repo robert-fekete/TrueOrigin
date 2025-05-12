@@ -14,18 +14,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
 
         private readonly DateTime segmentFileDate;
 
-        private SafeMemoryMappedFileReader reader;
+        private SegmentFileMmfReader reader;
         private ReferenceCounted<SegmentFile>.Lease? lease;
 
         private volatile bool isDisposed = false;
 
-        public SegmentFileValidator(SafeMemoryMappedFileReader reader,
+        public SegmentFileValidator(SegmentFileMmfReader reader,
                                     DateTime segmentFileDate)
             : this(null!, reader, segmentFileDate)
         { }
 
         public SegmentFileValidator(ReferenceCounted<SegmentFile>.Lease lease,
-                                    SafeMemoryMappedFileReader reader,
+                                    SegmentFileMmfReader reader,
                                     DateTime segmentFileDate)
         {
             this.lease = lease;

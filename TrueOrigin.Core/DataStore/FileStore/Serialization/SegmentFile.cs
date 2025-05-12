@@ -42,25 +42,25 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return new SegmentFileStreamWriter(fileStream, headerSerializer, FilePath, fileDate, BATCH_SIZE, logger);
         }
 
-        public SafeMemoryMappedFileReader ClaimReader()
+        public SegmentFileMmfReader ClaimReader()
         {
             return CreateReader(mmf =>
             { 
                 var header = headerSerializer.GetHeader();
-                var reader = new SafeMemoryMappedFileReader(mmf, header, fileStream.Length, BATCH_SIZE, FilePath);
+                var reader = new SegmentFileMmfReader(mmf, header, fileStream.Length, BATCH_SIZE, FilePath);
                 return reader;
             });
         }
 
-        internal SafeMemoryMappedFileReader ClaimFullReader()
+        internal SegmentFileMmfReader ClaimFullReader()
         {
             return CreateReader(mmf =>
             {
-                return new SafeMemoryMappedFileReader(mmf, 0, fileStream.Length, BATCH_SIZE, FilePath);
+                return new SegmentFileMmfReader(mmf, 0, fileStream.Length, BATCH_SIZE, FilePath);
             });
         }
 
-        private SafeMemoryMappedFileReader CreateReader(Func<MemoryMappedFile, SafeMemoryMappedFileReader> createReadercallback)
+        private SegmentFileMmfReader CreateReader(Func<MemoryMappedFile, SegmentFileMmfReader> createReadercallback)
         {
             if (isDisposed)
             {

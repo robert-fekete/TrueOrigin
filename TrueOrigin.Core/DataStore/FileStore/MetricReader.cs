@@ -11,12 +11,12 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private readonly ILogger logger;
 
         private ReferenceCounted<SegmentFile>.Lease lease;
-        private SafeMemoryMappedFileReader reader;
+        private SegmentFileMmfReader reader;
 
         private bool isDisposed = false;
 
         public MetricReader(ReferenceCounted<SegmentFile>.Lease lease,
-                                 SafeMemoryMappedFileReader reader,
+                                 SegmentFileMmfReader reader,
                                  ILogger logger)
         {
             this.lease = lease;

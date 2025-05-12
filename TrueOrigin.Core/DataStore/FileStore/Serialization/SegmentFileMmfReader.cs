@@ -3,7 +3,7 @@ using System.IO.MemoryMappedFiles;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
-    internal class SafeMemoryMappedFileReader : IDisposable
+    internal class SegmentFileMmfReader : IDisposable
     {
         private readonly int recordSize;
         private readonly IParser<MetricAggregatorBufferV1> recordParser = new RecordParser();
@@ -18,7 +18,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private MemoryMappedViewAccessor accessor;
         private MemoryMappedFile memoryMappedFile;
 
-        private SafeMemoryMappedFileReader(MemoryMappedFile memoryMappedFile,
+        private SegmentFileMmfReader(MemoryMappedFile memoryMappedFile,
                                            int start,
                                            long end,
                                            int recordSize,
@@ -36,16 +36,16 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             accessor = CreateAccessor();
         }
 
-        public SafeMemoryMappedFileReader(MemoryMappedFile memoryMappedFile, int start, long end, int batchSize, string filePath)
+        public SegmentFileMmfReader(MemoryMappedFile memoryMappedFile, int start, long end, int batchSize, string filePath)
             : this(memoryMappedFile, start, end, MetricAggregatorBufferV1.TOTAL_SIZE, batchSize, filePath)
         { }
 
-        public SafeMemoryMappedFileReader(MemoryMappedFile memoryMappedFile, ISegmentFileHeader header, long maxLength, int batchSize, string filePath)
+        public SegmentFileMmfReader(MemoryMappedFile memoryMappedFile, ISegmentFileHeader header, long maxLength, int batchSize, string filePath)
             : this(memoryMappedFile, header.HeaderSize, Math.Min(header.LastBucketOffset, maxLength), header.RecordSize, batchSize, filePath)
         { }
 
         public string FilePath => filePath;
-        public long Length => length;  // Should be same as accessor.Capacity
+        public long Length => length;  // It is the same as accessor.Capacity
 
         public IEnumerable<MetricAggregatorBufferV1> ReadBuckets(int startIndex)
         {
