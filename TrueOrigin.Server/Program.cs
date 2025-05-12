@@ -1,18 +1,10 @@
 using Common.Core.Log;
+using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Common.Primitives.Log;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using TrueOrigin.Core;
 using TrueOrigin.Server.Configuration;
-using Common.DependencyInjection;
 using TrueOrigin.Server.Processing;
-using System;
 
 namespace TrueOrigin.Server
 {

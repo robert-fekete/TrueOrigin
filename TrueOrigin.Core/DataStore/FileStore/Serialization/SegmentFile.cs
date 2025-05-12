@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using System.IO;
 using System.IO.MemoryMappedFiles;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization

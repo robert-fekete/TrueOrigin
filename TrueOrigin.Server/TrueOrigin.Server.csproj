@@ -3,8 +3,14 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+    <ItemGroup>
+        <Using Remove="System.IO"/>
+        <Using Remove="System.Net.Http"/>
+        <Using Remove="Microsoft.Extensions.Logging"/>
+    </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />

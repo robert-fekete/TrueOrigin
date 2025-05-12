@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using System.IO;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {

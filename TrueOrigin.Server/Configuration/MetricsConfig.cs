@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace TrueOrigin.Server.Configuration
+﻿namespace TrueOrigin.Server.Configuration
 {
     public class MetricsConfig
     {

@@ -1,7 +1,4 @@
-﻿using Microsoft.Extensions.Hosting;
-using System.Threading;
-using System.Threading.Tasks;
-using TrueOrigin.Server.Configuration;
+﻿using TrueOrigin.Server.Configuration;
 using TrueOrigin.Server.Processing;
 
 namespace TrueOrigin.Server

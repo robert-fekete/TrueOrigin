@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using System.IO;
 using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
