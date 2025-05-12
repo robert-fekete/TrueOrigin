@@ -2,7 +2,6 @@
 using Common.Primitives.Log;
 using System.Collections.Concurrent;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
-using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
@@ -53,7 +52,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var previousWriterKey = cache.Keys.Where(k => k.Namespace == key.Namespace
                                         && k.Topic == key.Topic
                                         && k.BucketSize == key.BucketSize
-                                        && k.SegmentFileDate == key.SegmentFileDate.AddDays(-1)).FirstOrDefault();
+                                        && k.SegmentFileDate <= key.SegmentFileDate.AddDays(-1)).FirstOrDefault();
 
             if (previousWriterKey == default)
             {
@@ -85,17 +84,25 @@ namespace TrueOrigin.Core.DataStore.FileStore
             logger.LogDebug($"Creating writer for {key}");
 
             var optionalFile = await segmentFileCache.TryGetSegmentFile(key.Namespace, key.Topic, key.BucketSize, key.SegmentFileDate, cancellationToken);
-            if (optionalFile.IsEmpty)
+            try
             {
-                throw new InvalidOperationException($"Segment file doesn't exist - something must be wrong with the segment file cache");
+                if (optionalFile.IsEmpty)
+                {
+                    throw new InvalidOperationException($"Segment file doesn't exist - something must be wrong with the segment file cache");
+                }
+
+                var writer = optionalFile.Value.Value.ClaimWriter();
+                var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
+
+                var nextDate = key.SegmentFileDate.AddDays(1);
+                var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
+                return new CacheEntry<MetricAggregator>(aggregator, timeToLive);
             }
-
-            var writer = optionalFile.Value.Value.ClaimWriter();
-            var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
-
-            var nextDate = key.SegmentFileDate.AddDays(1);
-            var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
-            return new CacheEntry<MetricAggregator>(aggregator, timeToLive);
+            catch
+            {
+                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the writer, nobody owns the lease anymore
+                throw;
+            }
         }
 
         // TODO cache this for 15 mins
@@ -121,6 +128,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 var filePath = optionalFile.Map(f => f.Value.FilePath).OrElse("N/A");
                 logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {filePath}", ex);
+
+                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the reader, nobody owns the lease anymore
+            }
+            catch
+            {
+                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the reader, nobody owns the lease anymore
+                throw;
             }
 
             return Optional.Empty<MetricReader>();
