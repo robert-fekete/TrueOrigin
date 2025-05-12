@@ -99,7 +99,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         }
 
         // TODO cache this for 15 mins
-        public async Task<Optional<SegmentFileReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<Optional<MetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -111,7 +111,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
             try
             {
                 logger.LogDebug($"Creating reader for {(@namespace, topic, bucketSize, segmentFileDate)}");
-                return optionalFile.Map(f => f.Value.ClaimReader());
+                return optionalFile.Map(lease =>
+                {
+                    var reader = lease.Value.ClaimReader();
+                    return new MetricReader(lease, reader, logger);
+                });
             }
             catch (UnauthorizedAccessException ex)
             {
@@ -119,7 +123,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {filePath}", ex);
             }
 
-            return Optional.Empty<SegmentFileReader>();
+            return Optional.Empty<MetricReader>();
         }
 
         public void Dispose()

@@ -1,6 +1,5 @@
 ﻿using Common.Primitives.Log;
 using TrueOrigin.Core.DataStore.Cache;
-using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore
@@ -100,7 +99,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private async Task<IEnumerable<MetricAggregatorBufferV1>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
-            SegmentFileReader? reader = null;
+            MetricReader? reader = null;
             try
             {
                 var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
@@ -112,7 +111,6 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 reader = optionalReader.Value;
 
                 var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
-                reader.Release();
 
                 return dataPoints;
             }
