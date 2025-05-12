@@ -1,6 +1,5 @@
 ﻿using Common.Primitives.Log;
 using System.IO.MemoryMappedFiles;
-using TrueOrigin.Core.DataStore.FileStore.Validation;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -9,12 +8,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     {
         private const int BATCH_SIZE = 50;
 
-        private readonly ManualResetEventSlim disposingInProgress = new(true);
-        private readonly FileStream fileStream;
         private readonly DateTime fileDate;
-        private readonly SegmentFileSynchronizationContext synchronizationContext;
-        private readonly SegmentFileHeaderSerializerV1 headerSerializer;
         private readonly ILogger logger;
+
+        private FileStream fileStream;
+        private SegmentFileHeaderSerializerV1 headerSerializer;
 
         private volatile bool isDisposed = false;
 
@@ -29,82 +27,52 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             FilePath = filePath;
             this.headerSerializer = headerSerializer;
             this.logger = logger;
-
-            synchronizationContext = new(StartDisposing);
         }
         public string FilePath { get; }
-        public bool IsDisposed => isDisposed;
 
-        public SegmentFileReader ClaimReader()
-        {
-            disposingInProgress.Wait();
-            if (isDisposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
-
-            logger.LogDebug($"Claiming reader for segment file: {FilePath}");
-            synchronizationContext.ClaimReader();
-
-            var header = headerSerializer.GetHeader();
-            logger.LogDebug($"File Stream size when opening reader: {fileStream.Length}");
-            var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
-            return new SegmentFileReader(synchronizationContext, memoryMappedFile, header, FilePath, logger);
-        }
-
+        // TODO Make these async
         public SegmentFileStreamWriter ClaimWriter()
         {
-            disposingInProgress.Wait();
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            logger.LogDebug($"Claiming writer for segment file: {FilePath}");
-
+            logger.LogInfo($"Creating writer for segment file: {FilePath}");
             return new SegmentFileStreamWriter(fileStream, headerSerializer, FilePath, fileDate, BATCH_SIZE, logger);
         }
 
-        internal SegmentFileValidator ClaimValidator()
+        public SafeMemoryMappedFileReader ClaimReader()
         {
-            disposingInProgress.Wait();
+            return CreateReader(mmf =>
+            { 
+                var header = headerSerializer.GetHeader();
+                var reader = new SafeMemoryMappedFileReader(mmf, header, fileStream.Length, BATCH_SIZE, FilePath);
+                return reader;
+            });
+        }
+
+        internal SafeMemoryMappedFileReader ClaimFullReader()
+        {
+            return CreateReader(mmf =>
+            {
+                return new SafeMemoryMappedFileReader(mmf, 0, fileStream.Length, BATCH_SIZE, FilePath);
+            });
+        }
+
+        private SafeMemoryMappedFileReader CreateReader(Func<MemoryMappedFile, SafeMemoryMappedFileReader> createReadercallback)
+        {
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            logger.LogDebug($"Claiming validator for segment file: {FilePath}");
-            synchronizationContext.ClaimReader();
-
+            logger.LogTrace($"File Stream size when opening reader: {fileStream.Length}");
+            logger.LogInfo($"Creating full reader for segment file: {FilePath}");
             var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
-            return new SegmentFileValidator(synchronizationContext, memoryMappedFile, fileStream.Length, FilePath, fileDate);
-        }
+            var reader = createReadercallback(memoryMappedFile);
 
-        public bool StartDisposing()
-        {
-            if (isDisposed)
-            {
-                return true;
-            }
-
-            logger.LogDebug($"Starting disposing segment file: {FilePath}");
-            disposingInProgress.Reset();
-            try
-            {
-                if (synchronizationContext.IsInUse())
-                {
-                    logger.LogDebug($"Segment file still in use: {FilePath}");
-                    return false;
-                }
-
-                Dispose();
-                logger.LogDebug($"Disposed segment file: {FilePath}");
-                return true;
-            }
-            finally
-            {
-                disposingInProgress.Set();
-            }
+            return reader;
         }
 
         public void Dispose()
@@ -114,10 +82,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 return;
             }
 
-            disposingInProgress?.Dispose();
-            synchronizationContext?.Dispose();
-            headerSerializer?.Dispose();
-            fileStream?.Dispose();
+            Interlocked.Exchange(ref headerSerializer, null!)?.Dispose();
+            Interlocked.Exchange(ref fileStream, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);
