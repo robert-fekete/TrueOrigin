@@ -1,6 +1,6 @@
 ﻿using System.Buffers.Binary;
 
-namespace TrueOrigin.Core.DataStore.FileStore
+namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
     public class MetricBucketBuffer
     {
