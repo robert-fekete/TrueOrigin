@@ -7,17 +7,23 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal class SegmentFileAccessCache : IDisposable, ISegmentFileAccessCache
     {
-        private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
-        private readonly SegmentFileCache segmentFileCache;
+        private static readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
+        private readonly TimeSpan timeToLiveOffset;
         private readonly ILogger logger;
         private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<IMetricAggregator>> cache = new();
-
+        private readonly ISegmentFileAccessFactory accessFactory;
         private bool isDisposed = false;
 
         // TODO: Add a timer that evicts writers that are for a previous day
-        public SegmentFileAccessCache(SegmentFileCache segmentFileCache, ILogger logger)
+        public SegmentFileAccessCache(ISegmentFileAccessFactory accessFactory, ILogger logger)
+            : this(accessFactory, TIME_TO_LIVE, logger)
         {
-            this.segmentFileCache = segmentFileCache;
+            this.accessFactory = accessFactory;
+        }
+        public SegmentFileAccessCache(ISegmentFileAccessFactory accessFactory, TimeSpan timeToLive, ILogger logger)
+        {
+            this.accessFactory = accessFactory;
+            this.timeToLiveOffset = timeToLive;
             this.logger = logger;
         }
 
@@ -81,31 +87,26 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
         private async Task<CacheEntry<IMetricAggregator>> CreateEntryAsync(SegmentFileKey key, CancellationToken cancellationToken)
         {
-            logger.LogDebug($"Creating writer for {key}");
-
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
             try
             {
-                if (optionalFile.IsEmpty)
-                {
-                    throw new InvalidOperationException($"Segment file doesn't exist - something must be wrong with the segment file cache");
-                }
-
-                var writer = optionalFile.Value.Value.ClaimWriter();
-                var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
+                var aggregator = await accessFactory.CreateAggregator(key, cancellationToken);
 
                 var nextDate = key.SegmentFileDate.AddDays(1);
-                var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
+                var timeToLive = nextDate - DateTime.UtcNow + timeToLiveOffset;
                 return new CacheEntry<IMetricAggregator>(aggregator, timeToLive);
             }
             catch
             {
-                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the writer, nobody owns the lease anymore
+                // TODO retry
                 throw;
             }
         }
 
         // TODO cache this for 15 mins
+        // Update: Think about it, do I need this? Segment file is cached and caching the reader for 15 mins would mean the memory mapped file 
+        // (and the content we can access) isn't updated for 15 mins. This way we will have at least 15 mins of delay when querying.
+        //
+        // TODO: This method might not make any sense. Other then creating the SegmentFileKey and the retry, it doesn't do anything
         public async Task<Optional<MetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
@@ -113,32 +114,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
-
             try
             {
-                logger.LogDebug($"Creating reader for {key}");
-                return optionalFile.Map(lease =>
-                {
-                    var reader = lease.Value.ClaimReader();
-                    return new MetricReader(lease, reader, logger);
-                });
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                var filePath = optionalFile.Map(f => f.Value.FilePath).OrElse("N/A");
-                logger.LogError($"UnauthorizedAccessException while trying to claim a reader for {filePath}", ex);
+                var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
+                var optionalFile = await accessFactory.TryCreateMetricReader(key, cancellationToken);
 
-                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the reader, nobody owns the lease anymore
+                return optionalFile;
             }
             catch
             {
-                optionalFile.IfPresent(l => l.Dispose()); // Failed to create the reader, nobody owns the lease anymore
+                // TODO retry
                 throw;
             }
-
-            return Optional.Empty<MetricReader>();
         }
 
         public void Dispose()
@@ -152,7 +139,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             {
                 writer.Item.Dispose();
             }
-            segmentFileCache.Dispose();
+            accessFactory.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

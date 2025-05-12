@@ -619,7 +619,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             var logger = new Mock<ILogger>();
             var fileFactory = new SegmentFileFactory(config, logger.Object);
             var fileCache = new SegmentFileCache(fileFactory, logger.Object);
-            var accessCache = new SegmentFileAccessCache(fileCache, logger.Object);
+            var accessFactory = new SegmentFileAccessFactory(fileCache, logger.Object);
+            var accessCache = new SegmentFileAccessCache(accessFactory, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
