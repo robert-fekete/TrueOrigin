@@ -54,7 +54,6 @@ namespace TrueOrigin.Core.DataStore.FileStore
             catch (DataCorruptionException ex)
             {
                 await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
-                writer?.Dispose();
                 innerException = ex;
             }
             catch (Exception ex)
