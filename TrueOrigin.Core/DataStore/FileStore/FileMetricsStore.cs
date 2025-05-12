@@ -31,7 +31,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            MetricAggregator? writer = null;
+            IMetricAggregator? writer = null;
             Exception innerException;
             try
             {

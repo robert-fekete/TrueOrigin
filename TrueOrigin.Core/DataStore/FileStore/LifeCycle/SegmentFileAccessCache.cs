@@ -10,7 +10,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private readonly SegmentFileCache segmentFileCache;
         private readonly ILogger logger;
-        private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<MetricAggregator>> cache = new();
+        private readonly ConcurrentDictionary<SegmentFileKey, CacheEntry<IMetricAggregator>> cache = new();
 
         private bool isDisposed = false;
 
@@ -21,7 +21,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             this.logger = logger;
         }
 
-        public async Task<MetricAggregator> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<IMetricAggregator> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -65,7 +65,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             await writer.Item.Seal(cancellationToken);
         }
 
-        // TODO SealOldWriters and CleanupOldWriters should be merged - if I release the writer before I seal it the logic will have an issue
+        // TODO SealOldWriters and CleanupOldWriters should be merged - if I dispose the writer before I seal it the logic will have an issue
         private void CleanupOldWriters(DateTime cutOffDate)
         {
             var oldWriters = cache.Where(k => k.Value.IsExpired() || k.Key.SegmentFileDate < cutOffDate).ToList();
@@ -79,7 +79,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             }
         }
 
-        private async Task<CacheEntry<MetricAggregator>> CreateEntryAsync(SegmentFileKey key, CancellationToken cancellationToken)
+        private async Task<CacheEntry<IMetricAggregator>> CreateEntryAsync(SegmentFileKey key, CancellationToken cancellationToken)
         {
             logger.LogDebug($"Creating writer for {key}");
 
@@ -96,7 +96,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
                 var nextDate = key.SegmentFileDate.AddDays(1);
                 var timeToLive = nextDate - DateTime.UtcNow + TIME_TO_LIVE;
-                return new CacheEntry<MetricAggregator>(aggregator, timeToLive);
+                return new CacheEntry<IMetricAggregator>(aggregator, timeToLive);
             }
             catch
             {
