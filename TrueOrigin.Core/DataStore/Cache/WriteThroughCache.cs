@@ -31,14 +31,14 @@ namespace TrueOrigin.Core.DataStore.Cache
             this.logger = logger;
         }
 
-        public Task<TValue> GetValue(TKey key, CancellationToken cancellationToken)
+        public async Task<TValue> GetValue(TKey key, CancellationToken cancellationToken)
         {
             var value = keyToValue.GetOrAdd(key, k => 
             {
                 return new Lazy<Task<TValue>>(() => CreateEntry(k, cancellationToken), LazyThreadSafetyMode.ExecutionAndPublication);
             });
 
-            return value.Value;
+            return await value.Value;
         }
 
         private async Task<TValue> CreateEntry(TKey key, CancellationToken cancellationToken)
