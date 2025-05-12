@@ -1,7 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.Buffers.Binary;
 using System.IO.MemoryMappedFiles;
-using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -82,7 +81,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 throw new InvalidOperationException($"Header needs to be loaded before the object is ready");
             }
 
-            return Volatile.Read(ref header);
+            return Volatile.Read(ref header)!;
         }
 
         public static byte[] GenerateEmptyHeader()
