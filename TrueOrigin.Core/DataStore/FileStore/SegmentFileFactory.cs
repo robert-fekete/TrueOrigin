@@ -3,6 +3,7 @@ using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.DataStore.FileStore.Validation;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
@@ -48,7 +49,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
             var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
 
-            ValidateSegmentFile(segmentFile);
+            ValidateSegmentFile(segmentFile, fileDate);
 
             // This needs to happen after validation as the header might be corrupted and impossible to load
             headerSerializer.LoadHeader();
@@ -56,11 +57,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
             return segmentFile;
         }
 
-        private static void ValidateSegmentFile(SegmentFile segmentFile)
+        private static void ValidateSegmentFile(SegmentFile segmentFile, DateTime segmentFileDate)
         {
             try
             {
-                using (var validator = segmentFile.ClaimValidator())
+                using (var validator = new SegmentFileValidator(segmentFile.ClaimFullReader(), segmentFileDate))
                 {
                     validator.Validate();
                 }
