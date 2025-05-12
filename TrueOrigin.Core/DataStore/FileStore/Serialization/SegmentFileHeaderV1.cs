@@ -14,7 +14,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         public SegmentFileHeaderV1()
         {
-            RecordSize = MetricAggregatorBufferV1.TOTAL_SIZE;
+            RecordSize = MetricBucketBuffer.TOTAL_SIZE;
             LastBucketStart = DateTime.MinValue;
             LastBucketOffset = HeaderSize;
             NumberOfRecordsInLastBucket = 0;

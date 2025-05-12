@@ -8,7 +8,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
     internal class MetricAggregator : IInitializable, IDisposable
     {
         private readonly SegmentFileStreamWriter writer;
-        private readonly List<(MetricAggregatorBufferV1 Agg, long Position)> aggregators = new();
+        private readonly List<(MetricBucketBuffer Bucket, long Position)> buckets = new();
         private readonly ReferenceCounted<SegmentFile>.Lease lease;
         private readonly ILogger logger;
 
@@ -30,7 +30,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             {
                 return;
             }
-            aggregators.AddRange(await writer.LoadAggregators(cancellationToken));
+            buckets.AddRange(await writer.LoadBuckets(cancellationToken));
             isInitialized = true;
         }
 
@@ -41,13 +41,13 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            if (!aggregators.Any())
+            if (!buckets.Any())
             {
                 await writer.CreateNewBucket(bucketStart, cancellationToken);
             }
             else
             {
-                var currentBucketStart = aggregators.First().Agg.BucketStartTimestamp;
+                var currentBucketStart = buckets.First().Bucket.BucketStartTimestamp;
                 if (currentBucketStart > bucketStart)
                 {
                     // An older data point appeared, should not happen...
@@ -59,16 +59,16 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 if (currentBucketStart < bucketStart)
                 {
                     // Time to start a new bucket
-                    aggregators.Clear();
+                    buckets.Clear();
                     await writer.CreateNewBucket(bucketStart, cancellationToken);
                 }
             }
 
 
-            (var aggregator, var position) = await GetOrCreateAggregator(bucketStart, metricDefinitionId, cancellationToken);
-            aggregator.Aggregate(value);
+            (var bucket, var position) = await GetOrCreateBucket(bucketStart, metricDefinitionId, cancellationToken);
+            bucket.Aggregate(value);
 
-            await writer.WriteAggregator(aggregator, position, cancellationToken);
+            await writer.WriteBucket(bucket, position, cancellationToken);
         }
 
         public async Task Seal(CancellationToken cancellationToken)
@@ -81,23 +81,23 @@ namespace TrueOrigin.Core.DataStore.FileStore
             await writer.Seal(cancellationToken);
         }
 
-        private async Task<(MetricAggregatorBufferV1, long)> GetOrCreateAggregator(DateTime bucketStart, long metricDefinitionId, CancellationToken cancellationToken)
+        private async Task<(MetricBucketBuffer, long)> GetOrCreateBucket(DateTime bucketStart, long metricDefinitionId, CancellationToken cancellationToken)
         {
-            foreach (var entry in aggregators)
+            foreach (var entry in buckets)
             {
-                if (entry.Agg.MetricDefinitionId == metricDefinitionId)
+                if (entry.Bucket.MetricDefinitionId == metricDefinitionId)
                 {
                     return entry;
                 }
             }
 
-            var newAggregator = new MetricAggregatorBufferV1();
-            newAggregator.Reset(bucketStart, metricDefinitionId);
-            var newPosition = await writer.AppendAggregator(newAggregator, cancellationToken);
+            var newBucket = new MetricBucketBuffer();
+            newBucket.Reset(bucketStart, metricDefinitionId);
+            var newPosition = await writer.AppendBucket(newBucket, cancellationToken);
 
-            aggregators.Add((newAggregator, newPosition));
+            buckets.Add((newBucket, newPosition));
 
-            return (newAggregator, newPosition);
+            return (newBucket, newPosition);
         }
 
         public void Dispose()

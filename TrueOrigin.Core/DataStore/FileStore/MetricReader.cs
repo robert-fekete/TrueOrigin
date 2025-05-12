@@ -26,7 +26,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         }
 
         // TODO implement paging
-        public async Task<IReadOnlyCollection<MetricAggregatorBufferV1>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
+        public async Task<IReadOnlyCollection<MetricBucketBuffer>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -36,7 +36,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             var offset = await FindStartOffset(from, cancellationToken);
             if (offset == NO_ITEM_FOUND_POSITION)
             {
-                return new MetricAggregatorBufferV1[0];
+                return new MetricBucketBuffer[0];
             }
 
             var results = await GetResults(offset, to, cancellationToken);
@@ -59,9 +59,9 @@ namespace TrueOrigin.Core.DataStore.FileStore
             return NO_ITEM_FOUND_POSITION;
         }
 
-        private async Task<IReadOnlyCollection<MetricAggregatorBufferV1>> GetResults(int startIndex, DateTime to, CancellationToken cancellation)
+        private async Task<IReadOnlyCollection<MetricBucketBuffer>> GetResults(int startIndex, DateTime to, CancellationToken cancellation)
         {
-            var result = new List<MetricAggregatorBufferV1>();
+            var result = new List<MetricBucketBuffer>();
 
             foreach(var bucket in reader.ReadBuckets(startIndex))
             {

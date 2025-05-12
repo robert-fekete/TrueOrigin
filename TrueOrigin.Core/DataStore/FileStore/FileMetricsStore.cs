@@ -108,7 +108,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             throw new OperationFailedException($"Failed to query metric data", innerException);
         }
 
-        private async Task<IEnumerable<MetricAggregatorBufferV1>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
+        private async Task<IEnumerable<MetricBucketBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             MetricReader? reader = null;
             try
@@ -116,7 +116,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
                 if (optionalReader.IsEmpty)
                 {
-                    return Enumerable.Empty<MetricAggregatorBufferV1>();
+                    return Enumerable.Empty<MetricBucketBuffer>();
                 }
 
                 reader = optionalReader.Value;

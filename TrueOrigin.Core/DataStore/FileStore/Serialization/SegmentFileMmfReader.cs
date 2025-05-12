@@ -6,7 +6,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     internal class SegmentFileMmfReader : IDisposable
     {
         private readonly int recordSize;
-        private readonly IParser<MetricAggregatorBufferV1> recordParser = new RecordParser();
+        private readonly IParser<MetricBucketBuffer> recordParser = new RecordParser();
         private readonly IParser<DateTime> dateParser = new DateParser();
 
         private readonly int fileBeginning;
@@ -37,7 +37,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         }
 
         public SegmentFileMmfReader(MemoryMappedFile memoryMappedFile, int start, long end, int batchSize, string filePath)
-            : this(memoryMappedFile, start, end, MetricAggregatorBufferV1.TOTAL_SIZE, batchSize, filePath)
+            : this(memoryMappedFile, start, end, MetricBucketBuffer.TOTAL_SIZE, batchSize, filePath)
         { }
 
         public SegmentFileMmfReader(MemoryMappedFile memoryMappedFile, ISegmentFileHeader header, long maxLength, int batchSize, string filePath)
@@ -47,7 +47,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public string FilePath => filePath;
         public long Length => length;  // It is the same as accessor.Capacity
 
-        public IEnumerable<MetricAggregatorBufferV1> ReadBuckets(int startIndex)
+        public IEnumerable<MetricBucketBuffer> ReadBuckets(int startIndex)
         {
             return ReadRecord(startIndex, recordSize, recordParser);
         }
@@ -115,11 +115,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             T Parse(ReadOnlySpan<byte> buffer);
         }
 
-        private class RecordParser : IParser<MetricAggregatorBufferV1>
+        private class RecordParser : IParser<MetricBucketBuffer>
         {
-            public MetricAggregatorBufferV1 Parse(ReadOnlySpan<byte> buffer)
+            public MetricBucketBuffer Parse(ReadOnlySpan<byte> buffer)
             {
-                var agg = new MetricAggregatorBufferV1();
+                var agg = new MetricBucketBuffer();
                 agg.Deserialize(buffer);
 
                 return agg;

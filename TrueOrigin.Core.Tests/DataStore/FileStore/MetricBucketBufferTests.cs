@@ -3,22 +3,22 @@
 namespace TrueOrigin.Core.DataStore.FileStore.Tests
 {
     [TestClass]
-    public class MetricAggregatorBufferTests
+    public class MetricBucketBufferTests
     {
         [TestMethod]
         public void SerializeDeserialize_PreservesValues()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             var timestamp = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             buffer.Reset(timestamp, 12345);
             buffer.Aggregate(10);
             buffer.Aggregate(20);
             buffer.Aggregate(30);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(timestamp, restored.BucketStartTimestamp);
@@ -32,18 +32,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Deserialize_FromSameBuffer_ProducesIdenticalState()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             buffer.Reset(new DateTime(2024, 5, 2, 12, 0, 0, DateTimeKind.Utc), 999);
             buffer.Aggregate(50);
             buffer.Aggregate(100);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored1 = new MetricAggregatorBufferV1();
+            var restored1 = new MetricBucketBuffer();
             restored1.Deserialize(data);
 
-            var restored2 = new MetricAggregatorBufferV1();
+            var restored2 = new MetricBucketBuffer();
             restored2.Deserialize(data);
 
             Assert.AreEqual(restored1.BucketStartTimestamp, restored2.BucketStartTimestamp);
@@ -57,15 +57,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Aggregate_Min_ComputesCorrectly()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             buffer.Aggregate(100);
             buffer.Aggregate(50);
             buffer.Aggregate(200);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(50, GetPrivateField(restored, "min"));
@@ -74,15 +74,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Aggregate_Max_ComputesCorrectly()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             buffer.Aggregate(100);
             buffer.Aggregate(150);
             buffer.Aggregate(75);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(150, GetPrivateField(restored, "max"));
@@ -91,15 +91,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Aggregate_Sum_ComputesCorrectly()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             buffer.Aggregate(10);
             buffer.Aggregate(20);
             buffer.Aggregate(30);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(60, GetPrivateField(restored, "sum"));
@@ -108,16 +108,16 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Aggregate_Count_ComputesCorrectly()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             buffer.Aggregate(5);
             buffer.Aggregate(10);
             buffer.Aggregate(15);
             buffer.Aggregate(20);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(4, GetPrivateField(restored, "count"));
@@ -126,15 +126,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
         [TestMethod]
         public void Reset_ThenAggregate_InitializesCorrectly()
         {
-            var buffer = new MetricAggregatorBufferV1();
+            var buffer = new MetricBucketBuffer();
             var now = DateTime.UtcNow;
             buffer.Reset(now, 10101);
             buffer.Aggregate(777);
 
-            var data = new byte[MetricAggregatorBufferV1.TOTAL_SIZE];
+            var data = new byte[MetricBucketBuffer.TOTAL_SIZE];
             buffer.Serialize(data);
 
-            var restored = new MetricAggregatorBufferV1();
+            var restored = new MetricBucketBuffer();
             restored.Deserialize(data);
 
             Assert.AreEqual(777, GetPrivateField(restored, "min"));
@@ -145,9 +145,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Tests
             Assert.AreEqual(10101, restored.MetricDefinitionId);
         }
 
-        private long GetPrivateField(MetricAggregatorBufferV1 buffer, string fieldName)
+        private long GetPrivateField(MetricBucketBuffer buffer, string fieldName)
         {
-            var field = typeof(MetricAggregatorBufferV1).GetField(fieldName, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var field = typeof(MetricBucketBuffer).GetField(fieldName, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             return (long)field.GetValue(buffer);
         }
     }

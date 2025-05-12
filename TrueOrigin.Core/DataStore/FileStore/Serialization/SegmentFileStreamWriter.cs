@@ -11,7 +11,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly ILogger logger;
         private readonly byte[] buffer;
 
-        // TODO Use object pool for MetricAggregatorBufferV1
+        // TODO Use object pool for MetricBucketBuffer
         public SegmentFileStreamWriter(FileStream fileStream,
                                        SegmentFileHeaderSerializerV1 headerSerializer,
                                        string filePath,
@@ -30,9 +30,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private ISegmentFileHeader Header => headerSerializer.GetHeader();
 
-        public async Task<IList<(MetricAggregatorBufferV1 Agg, long Position)>> LoadAggregators(CancellationToken cancellationToken)
+        public async Task<IList<(MetricBucketBuffer Bucket, long Position)>> LoadBuckets(CancellationToken cancellationToken)
         {
-            var aggregators = new List<(MetricAggregatorBufferV1 Agg, long Position)>();
+            var buckets = new List<(MetricBucketBuffer Bucket, long Position)>();
 
             fileStream.Seek(Header.LastBucketOffset, SeekOrigin.Begin);
             var offset = 0L;
@@ -43,35 +43,35 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 
                 for (int bufferOffset = 0; bufferOffset < readCount; bufferOffset += Header.RecordSize)
                 {
-                    var aggregator = new MetricAggregatorBufferV1();
-                    aggregator.Deserialize(buffer.AsSpan(bufferOffset, Header.RecordSize));
+                    var bucket = new MetricBucketBuffer();
+                    bucket.Deserialize(buffer.AsSpan(bufferOffset, Header.RecordSize));
 
-                    aggregators.Add((aggregator, offset + bufferOffset));
+                    buckets.Add((bucket, offset + bufferOffset));
                 }
             }
 
-            return aggregators;
+            return buckets;
         }
 
-        public async Task WriteAggregator(MetricAggregatorBufferV1 aggregator, long position, CancellationToken cancellationToken)
+        public async Task WriteBucket(MetricBucketBuffer bucket, long position, CancellationToken cancellationToken)
         {
-            await logger.LogDebugAsync($"Updating aggregator in file at {position}", cancellationToken);
+            await logger.LogDebugAsync($"Updating bucket in file at {position}", cancellationToken);
 
-            aggregator.Serialize(buffer);
+            bucket.Serialize(buffer);
             fileStream.Seek(position, SeekOrigin.Begin);
             await fileStream.WriteAsync(buffer, 0, Header.RecordSize, cancellationToken);
             await fileStream.FlushAsync(cancellationToken);
         }
 
-        public async Task<long> AppendAggregator(MetricAggregatorBufferV1 newAggregator, CancellationToken cancellationToken)
+        public async Task<long> AppendBucket(MetricBucketBuffer newBucket, CancellationToken cancellationToken)
         {
             await logger.LogDebugAsync($"Updating header's number of records with {Header.NumberOfRecordsInLastBucket + 1}", cancellationToken);
             var position = Header.EndOfData;
             headerSerializer.IncrementNumberOfRecordsInLastBucket(1);
 
-            newAggregator.Serialize(buffer);
+            newBucket.Serialize(buffer);
 
-            await logger.LogDebugAsync($"Appending new aggregator to the file at {position}", cancellationToken);
+            await logger.LogDebugAsync($"Appending new bucket to the file at {position}", cancellationToken);
             fileStream.Seek(position, SeekOrigin.Begin);
             await fileStream.WriteAsync(buffer, 0, Header.RecordSize, cancellationToken);
             await fileStream.FlushAsync(cancellationToken);

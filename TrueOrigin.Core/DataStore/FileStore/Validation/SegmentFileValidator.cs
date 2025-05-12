@@ -81,9 +81,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
 
             var offset = 0;
             (offset, var recordSize) = ReadInt(offset, header);
-            if (recordSize != MetricAggregatorBufferV1.TOTAL_SIZE)
+            if (recordSize != MetricBucketBuffer.TOTAL_SIZE)
             {
-                throw CreateException(HEADER_NAME, $"Record size is incorrect: {recordSize} should be {MetricAggregatorBufferV1.TOTAL_SIZE}");
+                throw CreateException(HEADER_NAME, $"Record size is incorrect: {recordSize} should be {MetricBucketBuffer.TOTAL_SIZE}");
             }
 
             (offset, var lastBucketStartTicks) = ReadLong(offset, header);
