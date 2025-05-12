@@ -111,7 +111,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
         private async Task<IEnumerable<MetricBucketBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
-            MetricReader? reader = null;
+            IMetricReader? reader = null;
             try
             {
                 var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);

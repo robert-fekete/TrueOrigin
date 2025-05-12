@@ -18,7 +18,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             this.logger = logger;
         }
 
-        public async Task<MetricAggregator> CreateAggregator(SegmentFileKey key, CancellationToken cancellationToken)
+        public async Task<IMetricAggregator> CreateAggregator(SegmentFileKey key, CancellationToken cancellationToken)
         {
             await logger.LogDebugAsync($"Creating aggregator for {key}", cancellationToken);
 
@@ -42,14 +42,14 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             }
         }
 
-        public async Task<Optional<MetricReader>> TryCreateMetricReader(SegmentFileKey key, CancellationToken cancellationToken)
+        public async Task<Optional<IMetricReader>> TryCreateMetricReader(SegmentFileKey key, CancellationToken cancellationToken)
         {
             await logger.LogDebugAsync($"Creating reader for {key}", cancellationToken);
             var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
 
             try
             {
-                return optionalFile.Map(lease =>
+                return optionalFile.Map<IMetricReader>(lease =>
                 {
                     var reader = lease.Value.ClaimReader();
                     return new MetricReader(lease, reader, logger);

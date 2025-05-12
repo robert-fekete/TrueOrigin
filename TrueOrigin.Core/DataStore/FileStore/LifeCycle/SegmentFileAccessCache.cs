@@ -107,7 +107,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         // (and the content we can access) isn't updated for 15 mins. This way we will have at least 15 mins of delay when querying.
         //
         // TODO: This method might not make any sense. Other then creating the SegmentFileKey and the retry, it doesn't do anything
-        public async Task<Optional<MetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<Optional<IMetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {

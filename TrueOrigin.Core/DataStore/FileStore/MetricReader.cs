@@ -4,7 +4,7 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class MetricReader : IDisposable
+    internal class MetricReader : IDisposable, IMetricReader
     {
         private const int NO_ITEM_FOUND_POSITION = -1;
 
@@ -46,7 +46,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private async Task<int> FindStartOffset(DateTime from, CancellationToken cancellationToken)
         {
             var index = 0;
-            foreach(var bucketStart in reader.ReadBucketStartDates(0))
+            foreach (var bucketStart in reader.ReadBucketStartDates(0))
             {
                 if (bucketStart >= from)
                 {
@@ -63,7 +63,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         {
             var result = new List<MetricBucketBuffer>();
 
-            foreach(var bucket in reader.ReadBuckets(startIndex))
+            foreach (var bucket in reader.ReadBuckets(startIndex))
             {
                 if (bucket.BucketStartTimestamp > to)
                 {
