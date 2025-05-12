@@ -31,7 +31,7 @@
 
         private void Release()
         {
-            if (isDisposed && Interlocked.Decrement(ref referenceCount) == 0)
+            if (Interlocked.Decrement(ref referenceCount) == 0 && isDisposed)
             {
                 value.Dispose();
             }
