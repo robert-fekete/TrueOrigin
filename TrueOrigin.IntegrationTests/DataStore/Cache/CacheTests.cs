@@ -10,7 +10,7 @@ using TrueOrigin.Core.Catalog.Database.Component;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.IntegrationTests.Helpers;
 
-namespace TrueOrigin.IntegrationTests.Integration
+namespace TrueOrigin.IntegrationTests.DataStore.Cache
 {
     [TestClass]
     public class CacheTests

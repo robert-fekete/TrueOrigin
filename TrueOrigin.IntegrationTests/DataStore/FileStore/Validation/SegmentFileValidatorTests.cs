@@ -5,7 +5,7 @@ using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.IntegrationTests.Helpers;
 
-namespace TrueOrigin.IntegrationTests.Integration
+namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
 {
     [TestClass]
     public class SegmentFileValidatorTests
