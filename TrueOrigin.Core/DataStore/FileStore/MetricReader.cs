@@ -16,8 +16,8 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private bool isDisposed = false;
 
         public MetricReader(ReferenceCounted<SegmentFile>.Lease lease,
-                                 SegmentFileMmfReader reader,
-                                 ILogger logger)
+                            SegmentFileMmfReader reader,
+                            ILogger logger)
         {
             this.lease = lease;
             this.reader = reader;
@@ -26,7 +26,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         }
 
         // TODO implement paging
-        public async Task<IReadOnlyCollection<MetricBucketBuffer>> GetDataPoints(DateTime from, DateTime to, CancellationToken cancellationToken)
+        public async Task<IReadOnlyCollection<MetricBucketBuffer>> GetBuckets(DateTime from, DateTime to, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {

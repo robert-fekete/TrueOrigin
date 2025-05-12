@@ -121,7 +121,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
                 reader = optionalReader.Value;
 
-                var dataPoints = await reader.GetDataPoints(from, to, cancellationToken);
+                var dataPoints = await reader.GetBuckets(from, to, cancellationToken);
 
                 return dataPoints;
             }
