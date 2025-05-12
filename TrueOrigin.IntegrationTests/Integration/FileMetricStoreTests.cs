@@ -548,7 +548,15 @@ namespace TrueOrigin.IntegrationTests.Integration
                 var data = new MetricDataBuffer();
 
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                await Assert.ThrowsExceptionAsync<OperationFailedException>(async () => await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None));
+
+                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None), ex =>
+                {
+                    var expectedPrefix = "Failed to aggregate metric data";
+                    Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));
+                    Assert.IsNotNull(ex.InnerException);
+                    var expectedInnerPrefix = "Cannot access a disposed object";
+                    Assert.AreEqual(expectedInnerPrefix, ex.InnerException.Message.Substring(0, expectedInnerPrefix.Length));
+                });
             }
             finally
             {
@@ -572,7 +580,16 @@ namespace TrueOrigin.IntegrationTests.Integration
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
 
-                await Assert.ThrowsExceptionAsync<OperationFailedException>(async () => await sut.Query("TestNS", "Metrics Client", now, now, BucketSize.Size1m, CancellationToken.None));
+                var bucketSize = BucketSize.Size1m;
+                var ct = CancellationToken.None;
+                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Query("TestNS", "Metrics Client", now, now, bucketSize, ct), ex =>
+                {
+                    var expectedPrefix = "Failed to query metric data";
+                    Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));
+                    Assert.IsNotNull(ex.InnerException);
+                    var expectedInnerPrefix = "Cannot access a disposed object";
+                    Assert.AreEqual(expectedInnerPrefix, ex.InnerException.Message.Substring(0, expectedInnerPrefix.Length));
+                });
             }
             finally
             {
@@ -622,9 +639,9 @@ namespace TrueOrigin.IntegrationTests.Integration
             var accessCache = new Mock<ISegmentFileAccessCache>();
             var catalogService = new InMemoryCatalogService();
             accessCache.Setup(c => c.GetOrCreateWriter(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .Throws(() => new ObjectDisposedException("asd"));
+                .Throws(() => new ObjectDisposedException("Error oh-oh"));
             accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .Throws(() => new ObjectDisposedException("asd"));
+                .Throws(() => new ObjectDisposedException("Error oh-oh"));
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache.Object, new BucketStartTimeConverter(), logger.Object);

@@ -30,6 +30,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             MetricAggregator? writer = null;
+            Exception innerException;
             try
             {
                 var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
@@ -46,23 +47,27 @@ namespace TrueOrigin.Core.DataStore.FileStore
             catch (ObjectDisposedException ex)
             {
                 await logger.LogErrorAsync($"[Aggregate] {ex.ObjectName} was used after being disposed. Retry should help", ex, cancellationToken);
+                innerException = ex;
             }
             catch (DataCorruptionException ex)
             {
                 await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
                 writer?.Dispose();
+                innerException = ex;
             }
             catch (Exception ex)
             {
                 await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
+                innerException = ex;
             }
 
             await logger.LogErrorAsync($"Failed to aggregate data: {data} for bucket size {bucketSize}", cancellationToken);
-            throw new OperationFailedException($"Failed to aggregate metric data");
+            throw new OperationFailedException($"Failed to aggregate metric data", innerException);
         }
 
         public async Task<IEnumerable<DataPoint>> Query(string @namespace, string topic, DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
         {
+            Exception innerException;
             try
             {
                 var results = new List<DataPoint>();
@@ -83,18 +88,24 @@ namespace TrueOrigin.Core.DataStore.FileStore
             catch (ObjectDisposedException ex)
             {
                 await logger.LogErrorAsync($"[Query] {ex.ObjectName} was used after being disposed. Retry should help", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
+                innerException = ex;
             }
             catch (DataCorruptionException ex)
             {
                 await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
+                innerException = ex;
             }
             catch (Exception ex)
             {
                 await logger.LogErrorAsync($"[Query] Unexpected excetpion", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
+                innerException = ex;
             }
 
             await logger.LogErrorAsync($"Failed to query data: {(@namespace, topic, from, to, bucketSize)}", cancellationToken);
-            throw new OperationFailedException($"Failed to query metric data");
+            throw new OperationFailedException($"Failed to query metric data", innerException);
         }
 
         private async Task<IEnumerable<MetricAggregatorBufferV1>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
