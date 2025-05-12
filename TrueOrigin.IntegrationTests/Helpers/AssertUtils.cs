@@ -1,6 +1,6 @@
 ﻿namespace TrueOrigin.IntegrationTests.Helpers
 {
-    internal class AssertUtils
+    public class AssertUtils
     {
         public static void ThrowsException<T>(Action action, Action<T> matcher)
         {
@@ -11,7 +11,14 @@
             catch (Exception ex) when (ex is T tex)
             {
                 matcher(tex);
+                return;
             }
+            catch (Exception ex)
+            {
+                Assert.Fail($"Expected {typeof(T)} to be thrown, but {ex.GetType().Name} was thrown");
+                return;
+            }
+            Assert.Fail($"Expected {typeof(T)} to be thrown, but there was no exception");
         }
         public static async Task ThrowsException<T>(Func<Task> action, Action<T> matcher)
         {
@@ -22,7 +29,14 @@
             catch (Exception ex) when (ex is T tex)
             {
                 matcher(tex);
+                return;
             }
+            catch (Exception ex)
+            {
+                Assert.Fail($"Expected {typeof(T)} to be thrown, but {ex.GetType().Name} was thrown");
+                return;
+            }
+            Assert.Fail($"Expected {typeof(T)} to be thrown, but there was no exception");
         }
     }
 }

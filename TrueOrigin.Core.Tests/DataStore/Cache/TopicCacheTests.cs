@@ -3,7 +3,7 @@ using Common.Primitives.Log;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using TrueOrigin.Core.Catalog;
-using TrueOrigin.Core.Tests.Helpers;
+using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.Core.DataStore.Cache.Tests
 {
