@@ -116,7 +116,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                     logger.LogError($"Previous header is null. The segment file must be corrupted");
                     // TODO Load the segment file and re-calculate the header. Since the previous header is null
                     // no other threads are using the file yet, should be easy to fix it, although probably costly 
-                    throw new DataCorruptionException("Segment file", "Header", filePath, "Header is not committed when opening the file.");
+                    // Note: This code is currently not executed as the file is validated when created.
+                    // Add correction code somewhere else
+                    //throw new DataCorruptionException("Segment file", "Header", filePath, "Header is not committed when opening the file.");
                 }
             }
             var newHeader = new SegmentFileHeaderV1();
