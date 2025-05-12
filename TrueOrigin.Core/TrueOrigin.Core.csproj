@@ -7,8 +7,8 @@
   </PropertyGroup>
 
     <ItemGroup>
-        <Using Remove="System.IO"/>
-        <Using Remove="System.Net.Http"/>
+        <Using Remove="System.IO" />
+        <Using Remove="System.Net.Http" />
     </ItemGroup>
 
   <ItemGroup>

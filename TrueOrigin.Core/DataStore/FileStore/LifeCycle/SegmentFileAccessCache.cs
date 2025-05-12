@@ -3,7 +3,7 @@ using Common.Primitives.Log;
 using System.Collections.Concurrent;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 
-namespace TrueOrigin.Core.DataStore.FileStore
+namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal class SegmentFileAccessCache : IDisposable, ISegmentFileAccessCache
     {

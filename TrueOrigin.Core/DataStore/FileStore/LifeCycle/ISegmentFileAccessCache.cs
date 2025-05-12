@@ -1,6 +1,6 @@
 ﻿using Common.Core.Utils;
 
-namespace TrueOrigin.Core.DataStore.FileStore
+namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal interface ISegmentFileAccessCache : IDisposable
     {

@@ -3,7 +3,7 @@ using Common.Primitives.Log;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
-namespace TrueOrigin.Core.DataStore.FileStore
+namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal class SegmentFileCache : IDisposable
     {
@@ -40,7 +40,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                     await logger.LogDebugAsync($"Retrying cache the {currentRetry + 1}. time", cancellationToken);
                 }
             }
-            
+
             return Optional.Empty<ReferenceCounted<SegmentFile>.Lease>();
         }
 

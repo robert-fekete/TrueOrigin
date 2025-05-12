@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Log;
 using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 
@@ -38,9 +39,9 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 writer = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
                 await writer.InitAsync(cancellationToken);
 
-                var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
                 var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
                 var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
+                var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
                 await writer.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
                 return;

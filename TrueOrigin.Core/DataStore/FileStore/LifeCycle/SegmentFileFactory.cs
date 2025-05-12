@@ -6,7 +6,7 @@ using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.DataStore.FileStore.Validation;
 
-namespace TrueOrigin.Core.DataStore.FileStore
+namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal class SegmentFileFactory
     {
