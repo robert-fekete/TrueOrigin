@@ -6,7 +6,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
 {
     internal class ConcurrentCache<TKey, TValue>
         where TKey : notnull
-        where TValue : IDisposable
+        where TValue : IFinalizable
     {
         private readonly TimeSpan timeToLive;
         private readonly Func<TKey, CancellationToken, Task<TValue>> valueFactory;
