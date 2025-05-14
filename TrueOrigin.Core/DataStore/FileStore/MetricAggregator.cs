@@ -101,6 +101,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
             return (newBucket, newPosition);
         }
 
+        public override string ToString()
+        {
+            return $"Aggregator: {string.Join("/", writer.FilePath.Split('\\')[^4..])}";
+        }
+
         public void Dispose()
         {
             if (isDisposed)

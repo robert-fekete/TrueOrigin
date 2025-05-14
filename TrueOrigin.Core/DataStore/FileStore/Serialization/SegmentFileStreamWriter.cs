@@ -31,6 +31,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private ISegmentFileHeader Header => headerSerializer.GetHeader();
 
+        public string FilePath => filePath;
+
         public async Task<IList<(MetricBucketBuffer Bucket, long Position)>> LoadBuckets(CancellationToken cancellationToken)
         {
             var buckets = new List<(MetricBucketBuffer Bucket, long Position)>();
