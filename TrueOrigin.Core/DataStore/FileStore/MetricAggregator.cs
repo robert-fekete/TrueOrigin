@@ -5,7 +5,7 @@ using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class MetricAggregator : IInitializable, IDisposable, IMetricAggregator
+    internal class MetricAggregator : IInitializable, IMetricAggregator
     {
         private readonly SegmentFileStreamWriter writer;
         private readonly List<(MetricBucketBuffer Bucket, long Position)> buckets = new();
