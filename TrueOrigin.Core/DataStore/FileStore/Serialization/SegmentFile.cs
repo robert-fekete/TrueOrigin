@@ -1,11 +1,12 @@
 ﻿using Common.Primitives.Log;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using TrueOrigin.Core.DataStore.FileStore.Cache;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
 
-    internal class SegmentFile : IDisposable
+    internal class SegmentFile : IDisposable, IFinalizable
     {
         private const int BATCH_SIZE = 50;
 
@@ -16,6 +17,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private SegmentFileHeaderSerializerV1 headerSerializer;
 
         private volatile bool isDisposed = false;
+        private bool isToBeSealed = false;
 
         public SegmentFile(SegmentFileHeaderSerializerV1 headerSerializer,
                            FileStream fileStream,
@@ -30,6 +32,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             this.logger = logger;
         }
         public string FilePath { get; }
+
+        public void MarkForSealing()
+        {
+            isToBeSealed = true;
+        }
 
         // TODO Make these async
         public SegmentFileStreamWriter ClaimWriter()
@@ -89,6 +96,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             isDisposed = true;
             GC.SuppressFinalize(this);
+        }
+
+        public void CleanUp()
+        {
+            logger.LogInfo($"Cleaning up {FilePath}");
+            if (isToBeSealed)
+            {
+                logger.LogInfo($"The file is marked for sealing. Sealing it.");
+
+                var writer = ClaimWriter();
+                writer.Seal();
+            }
         }
     }
 }
