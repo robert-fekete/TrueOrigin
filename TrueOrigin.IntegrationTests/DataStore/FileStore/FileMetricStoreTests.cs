@@ -2,11 +2,11 @@ using Common.Primitives.Log;
 using Moq;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Configuration;
-using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
 using TrueOrigin.Core.Exceptions;
+using TrueOrigin.Core.MetricsClient;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.FileStore
@@ -21,7 +21,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -33,6 +33,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
                 Assert.AreEqual(0, dataPoints.Count());
+                metricsClient.Dump();
             }
             finally
             {
@@ -51,7 +52,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -72,6 +73,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 Assert.AreEqual("default", dataPoint.Type);
                 Assert.AreEqual(1, dataPoint.Sum);
                 Assert.AreEqual(1, dataPoint.Count);
+                metricsClient.Dump();
             }
             finally
             {
@@ -90,7 +92,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -101,7 +103,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
 
                 sut.Dispose();
 
-                sut = CreateFileMetricStore(tempFolder);
+                (sut, var metricsClient2) = CreateFileMetricStore(tempFolder);
 
                 // Should load the last aggregator and reuse it
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
@@ -119,6 +121,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 Assert.AreEqual("default", dataPoint.Type);
                 Assert.AreEqual(2, dataPoint.Sum);
                 Assert.AreEqual(2, dataPoint.Count);
+                metricsClient.Dump();
+                metricsClient2.Dump();
             }
             finally
             {
@@ -137,7 +141,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -174,13 +178,13 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
         }
 
         [TestMethod]
-        public async Task Query_ShouldReturnAllDataPoints_FromBeforeLastBucket_LargerThanPageFileAmount()
+        public async Task Query_ShouldReturnAllDataPoints_FromBeforeLastBucket_LargerThan4096()
         {
             var tempFolder = string.Empty;
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -222,14 +226,14 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
 
                 // We need to make sure entries from next day are entered
-                var oneHourMidnight = now.Date.AddDays(1).AddHours(1);
-                var expectedAmount = (int)((oneHourMidnight - now).TotalMinutes / 10) - 1;
+                var oneHourAfterMidnight = now.Date.AddDays(1).AddHours(1);
+                var expectedAmount = (int)((oneHourAfterMidnight - now).TotalMinutes / 10) - 1;
                 for (int i = 0; i < expectedAmount; i++)
                 {
                     // Last metric is always in the Last Bucket, so it's not queryable
@@ -238,7 +242,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 }
 
                 // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourMidnight, 1);
+                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourAfterMidnight, 1);
                 await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                 var to = now.AddMinutes(expectedAmount * 10);
@@ -264,7 +268,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -309,7 +313,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -353,7 +357,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -402,7 +406,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -444,6 +448,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 Assert.AreEqual(6, dataPoints2.Last().Sum);
                 Assert.AreEqual(2, dataPoints2.Last().Count);
                 Assert.AreEqual(3.0M, dataPoints2.Last().Average, 0.01M);
+
+                metricsClient.Dump();
             }
             finally
             {
@@ -462,7 +468,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 var data = new MetricDataBuffer();
@@ -602,15 +608,16 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             }
         }
 
-        private static (string, FileMetricsStore) CreateFileMetricStore()
+        private static (string, FileMetricsStore, AggregatingMetricsClient) CreateFileMetricStore()
         {
             var storeName = Guid.NewGuid().ToString();
             var storeFolderPath = Path.Combine(Path.GetTempPath(), storeName);
+            (var metricStore, var metricsClient) = CreateFileMetricStore(storeFolderPath);
 
-            return (storeFolderPath, CreateFileMetricStore(storeFolderPath));
+            return (storeFolderPath, metricStore, metricsClient);
         }
 
-        private static FileMetricsStore CreateFileMetricStore(string storeFolderPath)
+        private static (FileMetricsStore, AggregatingMetricsClient) CreateFileMetricStore(string storeFolderPath)
         {
             var config = new MetricsStoreConfiguration
             {
@@ -620,13 +627,14 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             var fileFactory = new SegmentFileFactory(config, logger.Object);
             var fileCache = new SegmentFileCache(fileFactory, logger.Object);
             var accessFactory = new SegmentFileAccessFactory(fileCache, logger.Object);
-            var accessCache = new SegmentFileAccessCache(accessFactory, logger.Object);
+            var metricsClient = new AggregatingMetricsClient();
+            var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, new BucketStartTimeConverter(), logger.Object);
 
-            return store;
+            return (store, metricsClient);
         }
 
         private static (string, Mock<ISegmentFileAccessCache>, FileMetricsStore) CreateFileMetricStoreWithError()
