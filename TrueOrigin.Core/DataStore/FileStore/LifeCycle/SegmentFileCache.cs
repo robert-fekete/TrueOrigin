@@ -22,6 +22,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             cache = new(TIME_TO_LIVE, factory.Create, logger);
         }
 
+        // TODO: Make this class own the key->path conversion and make the cache key the filepath
+        // This way we can fetch segment files through the cache via the file path
         public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, CancellationToken cancellationToken)
         {
             for (int currentRetry = 1; currentRetry <= MAX_RETRY; currentRetry++)

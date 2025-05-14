@@ -70,6 +70,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             logger.LogTrace($"File Stream size when opening reader: {fileStream.Length}");
             logger.LogInfo($"Creating full reader for segment file: {FilePath}");
+            // TODO: Check if fileStream.Length/header.LastBucketStart has changed and only create a new mmf it it did.
             var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
             var reader = createReadercallback(memoryMappedFile);
 
