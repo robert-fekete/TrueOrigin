@@ -14,6 +14,7 @@ using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
 using TrueOrigin.Core.DataStore.FileStore.Validation;
+using TrueOrigin.Core.MetricsClient;
 
 namespace TrueOrigin.Core
 {
@@ -37,6 +38,8 @@ namespace TrueOrigin.Core
             services.AddSingleton<ISegmentFileAccessCache, SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
+
+            services.AddSingleton<IMetricsClient, AggregatingMetricsClient>();
         }
         public static void RegisterCatalogDatabase(this IServiceCollection services, IConfigurationSection config)
         {
