@@ -7,15 +7,15 @@
   </PropertyGroup>
 
     <ItemGroup>
-        <Using Remove="System.IO"/>
-        <Using Remove="System.Net.Http"/>
-        <Using Remove="Microsoft.Extensions.Logging"/>
+        <Using Remove="System.IO" />
+        <Using Remove="System.Net.Http" />
+        <Using Remove="Microsoft.Extensions.Logging" />
     </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
-    <PackageReference Include="RF.Common.Core" Version="3.8.1" />
+    <PackageReference Include="RF.Common.Core" Version="3.8.2" />
     <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.0" />
   </ItemGroup>
 

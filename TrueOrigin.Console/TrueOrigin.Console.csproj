@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="7.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="7.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="7.0.0" />
-    <PackageReference Include="RF.Common.Core" Version="3.8.1" />
+    <PackageReference Include="RF.Common.Core" Version="3.8.2" />
     <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.0" />
     <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
   </ItemGroup>
