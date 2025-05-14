@@ -43,7 +43,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
             if (!buckets.Any())
             {
-                await writer.CreateNewBucket(bucketStart, cancellationToken);
+                writer.CreateNewBucket(bucketStart);
             }
             else
             {
@@ -60,7 +60,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 {
                     // Time to start a new bucket
                     buckets.Clear();
-                    await writer.CreateNewBucket(bucketStart, cancellationToken);
+                    writer.CreateNewBucket(bucketStart);
                 }
             }
 
@@ -71,14 +71,15 @@ namespace TrueOrigin.Core.DataStore.FileStore
             await writer.WriteBucket(bucket, position, cancellationToken);
         }
 
-        public async Task Seal(CancellationToken cancellationToken)
+        public void Seal()
         {
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            await writer.Seal(cancellationToken);
+            writer.Seal();
+            buckets.Clear();
         }
 
         private async Task<(MetricBucketBuffer, long)> GetOrCreateBucket(DateTime bucketStart, long metricDefinitionId, CancellationToken cancellationToken)

@@ -4,7 +4,7 @@
     {
         Task Aggregate(DateTime bucketStart, long metricDefinitionId, long value, CancellationToken cancellationToken);
         Task InitAsync(CancellationToken cancellationToken);
-        Task Seal(CancellationToken cancellationToken);
+        void Seal();
         void Dispose();
     }
 }

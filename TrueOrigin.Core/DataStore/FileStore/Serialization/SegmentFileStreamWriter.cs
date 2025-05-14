@@ -58,6 +58,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         {
             await logger.LogDebugAsync($"Updating bucket in file at {position}", cancellationToken);
 
+            if (IsSealed())
+            {
+                throw new InvalidOperationException($"The file is sealed, you can't append any more data");
+            }
+
+
             bucket.Serialize(buffer);
             fileStream.Seek(position, SeekOrigin.Begin);
             await fileStream.WriteAsync(buffer, 0, Header.RecordSize, cancellationToken);
@@ -66,6 +72,13 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         public async Task<long> AppendBucket(MetricBucketBuffer newBucket, CancellationToken cancellationToken)
         {
+            await logger.LogDebugAsync($"Appending new bucket in file", cancellationToken);
+
+            if (IsSealed())
+            {
+                throw new InvalidOperationException($"The file is sealed, you can't append any more data");
+            }
+
             await logger.LogDebugAsync($"Updating header's number of records with {Header.NumberOfRecordsInLastBucket + 1}", cancellationToken);
             var position = Header.EndOfData;
             headerSerializer.IncrementNumberOfRecordsInLastBucket(1);
@@ -80,16 +93,22 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return position;
         }
 
-        public async Task Seal(CancellationToken cancellationToken)
+        public void Seal()
         {
-            await logger.LogInfoAsync($"Sealing segment file: {filePath}", cancellationToken);
-            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
+            logger.LogInfo($"Sealing segment file: {filePath}");
+            CreateNewBucket(fileDate.AddDays(1));
+            
         }
 
-        public async Task CreateNewBucket(DateTime bucketStart, CancellationToken cancellationToken)
+        public void CreateNewBucket(DateTime bucketStart)
         {
-            await logger.LogDebugAsync($"Creating new bucket at {bucketStart}", cancellationToken);
+            logger.LogInfo($"Creating new bucket at {bucketStart}");
             headerSerializer.UpdateLastBucket(bucketStart, Header.EndOfData, 0);
+        }
+
+        private bool IsSealed()
+        {
+            return Header.LastBucketOffset == fileStream.Length;
         }
     }
 }
