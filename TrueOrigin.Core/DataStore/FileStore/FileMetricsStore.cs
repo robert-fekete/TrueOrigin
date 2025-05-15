@@ -6,16 +6,17 @@ using TrueOrigin.Core.Exceptions;
 
 namespace TrueOrigin.Core.DataStore.FileStore
 {
-    internal class FileMetricsStore : IMetricsStore, IDisposable
+    internal class FileMetricsStore : IMetricsStore
     {
         private readonly TopicCache topicCache;
         private readonly MetricDefinitionCache metricDefinitionCache;
-        private readonly ISegmentFileAccessCache segmentFileAccessCache;
         private readonly ISegmentFileSealer fileSealer;
         private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
 
-        private bool isDisposed = false;
+        private ISegmentFileAccessCache segmentFileAccessCache;
+
+        private volatile bool isDisposed = false;
 
         public FileMetricsStore(TopicCache topicCache,
                                 MetricDefinitionCache metricDefinitionCache,
@@ -146,7 +147,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 return;
             }
 
-            segmentFileAccessCache?.Dispose();
+            Interlocked.Exchange(ref segmentFileAccessCache, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

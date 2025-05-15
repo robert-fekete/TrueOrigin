@@ -47,6 +47,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         public void Dispose()
         {
             cache.MaskAllForDisposal();
+
+            GC.SuppressFinalize(this);
         }
     }
 }

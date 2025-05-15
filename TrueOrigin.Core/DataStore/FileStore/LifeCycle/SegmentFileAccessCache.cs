@@ -5,7 +5,7 @@ using TrueOrigin.Core.MetricsClient;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
-    internal class SegmentFileAccessCache : IDisposable, ISegmentFileAccessCache
+    internal class SegmentFileAccessCache : ISegmentFileAccessCache
     {
         private static readonly string INSTANCE_NAME = "Segment File Access Cache";
         private static readonly string DEFAULT = "default";
@@ -13,9 +13,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private const int MAX_RETRY = 3;
 
         private readonly ConcurrentCache<SegmentFileKey, IMetricAggregator> cache;
-        private readonly ISegmentFileAccessFactory accessFactory;
         private readonly IMetricsClient metricsClient;
         private readonly ILogger logger;
+        
+        private ISegmentFileAccessFactory accessFactory;
 
         private volatile bool isDisposed = false;
 
@@ -94,7 +95,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
             metricsClient.Emit("Disposed", INSTANCE_NAME, DEFAULT, 1);
             cache.MaskAllForDisposal();
-            accessFactory.Dispose();
+            Interlocked.Exchange(ref accessFactory, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

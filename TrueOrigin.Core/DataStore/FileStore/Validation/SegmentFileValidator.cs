@@ -21,10 +21,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
 
         public SegmentFileValidator(SegmentFileMmfReader reader,
                                     DateTime segmentFileDate)
-            : this(null!, reader, segmentFileDate)
+            : this(null, reader, segmentFileDate)
         { }
 
-        public SegmentFileValidator(ReferenceCounted<SegmentFile>.Lease lease,
+        public SegmentFileValidator(ReferenceCounted<SegmentFile>.Lease? lease,
                                     SegmentFileMmfReader reader,
                                     DateTime segmentFileDate)
         {

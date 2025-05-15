@@ -10,12 +10,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private const int LAST_BUCKET_POSITION = 6;
         private const int NUMBER_OF_RECORDS_POSITION = 18;
 
-        private readonly MemoryMappedViewAccessor accessor;
-        private readonly MemoryMappedFile memoryMappedFile;
         private readonly string filePath;
         private readonly ILogger logger;
         private readonly byte[] buffer;
 
+        private MemoryMappedViewAccessor accessor;
+        private MemoryMappedFile memoryMappedFile;
         private SegmentFileHeaderV1? header;
         private volatile bool isDisposed = false;
 
@@ -132,8 +132,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 return;
             }
 
-            accessor?.Dispose();
-            memoryMappedFile?.Dispose();
+            Interlocked.Exchange(ref accessor, null!)?.Dispose();
+            Interlocked.Exchange(ref memoryMappedFile, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

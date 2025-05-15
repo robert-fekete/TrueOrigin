@@ -13,7 +13,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private ReferenceCounted<SegmentFile>.Lease lease;
         private SegmentFileMmfReader reader;
 
-        private bool isDisposed = false;
+        private volatile bool isDisposed = false;
 
         public MetricReader(ReferenceCounted<SegmentFile>.Lease lease,
                             SegmentFileMmfReader reader,

@@ -9,10 +9,11 @@ namespace TrueOrigin.Core.DataStore.FileStore
     {
         private readonly SegmentFileStreamWriter writer;
         private readonly List<(MetricBucketBuffer Bucket, long Position)> buckets = new();
-        private readonly ReferenceCounted<SegmentFile>.Lease lease;
         private readonly ILogger logger;
 
-        private bool isDisposed = false;
+        private ReferenceCounted<SegmentFile>.Lease lease;
+
+        private volatile bool isDisposed = false;
         private bool isInitialized = false;
 
         public MetricAggregator(ReferenceCounted<SegmentFile>.Lease lease,
@@ -113,7 +114,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
             }
 
             //metricsClient.Emit("Disposed", "Metric Aggregator", writer.Item.ToString()!, 1);
-            lease.Dispose();
+            Interlocked.Exchange(ref lease, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

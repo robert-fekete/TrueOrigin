@@ -18,6 +18,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private MemoryMappedViewAccessor accessor;
         private MemoryMappedFile memoryMappedFile;
 
+        private volatile bool isDisposed = false;
+
         private SegmentFileMmfReader(MemoryMappedFile memoryMappedFile,
                                            int start,
                                            long end,
@@ -106,8 +108,16 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         public void Dispose()
         {
+            if (isDisposed)
+            {
+                return;
+            }
+
             Interlocked.Exchange(ref accessor, null!)?.Dispose();
             Interlocked.Exchange(ref memoryMappedFile, null!)?.Dispose();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
 
         private interface IParser<T>

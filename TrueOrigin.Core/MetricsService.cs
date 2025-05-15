@@ -5,7 +5,9 @@ namespace TrueOrigin.Core
     internal class MetricsService : IMetricsService
     {
         private readonly Array bucketSizes;
-        private readonly IMetricsStore metricStore;
+
+        private IMetricsStore metricStore;
+        private volatile bool isDisposed = false;
 
         public MetricsService(IMetricsStore metricsStore)
         {
@@ -28,6 +30,19 @@ namespace TrueOrigin.Core
         {
             var result = await metricStore.Query(@namespace, topic, from, to, bucketSize, cancellationToken);
             return result.OrderBy(dp => dp.Instance).ThenBy(dp => dp.Type).ThenBy(dp => dp.Timestamp);
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            Interlocked.Exchange(ref metricStore, null!)?.Dispose();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }
