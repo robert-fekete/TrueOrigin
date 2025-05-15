@@ -4,8 +4,18 @@
     {
         private readonly T value;
 
-        private volatile int referenceCount = 0;
+        /// isMarkedForDisposal and isDisposed both signals a state transition <summary>
+        /// 1. When both of them are false new lease can be claimed
+        /// 2. Once the object is marked for disposal it won't give out any more leases,
+        /// but the existing leases are still valid to be used
+        /// 3. Once all leases are released the object can be disposed and it will set 
+        /// isDisposed to true. At this point the leases will throw an exception if 
+        /// someone tries to access the Value. Fortunately, there shouldn't be any active
+        /// lease out at this point as we don't hand out leases after it is marked for disposal
+        /// </summary>
+        private volatile bool isMarkedForDisposal = false;
         private volatile bool isDisposed = false;
+        private volatile int referenceCount = 0;
 
         public ReferenceCounted(T value)
         {
@@ -18,7 +28,7 @@
         public bool TryClaim(out Lease lease)
         {
             Interlocked.Increment(ref referenceCount);
-            if (isDisposed)
+            if (isMarkedForDisposal)
             {
                 Interlocked.Decrement(ref referenceCount);
                 lease = null!;
@@ -31,7 +41,7 @@
 
         private void Release()
         {
-            if (Interlocked.Decrement(ref referenceCount) == 0 && isDisposed)
+            if (Interlocked.Decrement(ref referenceCount) == 0 && isMarkedForDisposal)
             {
                 DisposeValue();
             }
@@ -39,7 +49,7 @@
 
         public void MarkForDisposal()
         {
-            isDisposed = true;
+            isMarkedForDisposal = true;
             if (referenceCount == 0)
             {
                 DisposeValue();
@@ -48,6 +58,7 @@
 
         private void DisposeValue()
         {
+            isDisposed = true;
             value.Dispose();
         }
 
