@@ -28,7 +28,9 @@ namespace TrueOrigin.Tooling
 
         private static Task Run(IServiceProvider serviceProvider, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            MagicTokenValidation.ValidateFooterSafety();
+
+            return Task.CompletedTask;
         }
 
 
