@@ -34,7 +34,8 @@ namespace TrueOrigin.Core
             services.AddSingleton<SegmentFileValidator>();
             services.AddSingleton<ISegmentFileCache, SegmentFileCache>();
             services.AddSingleton<SegmentFileFactory>();
-            services.AddSingleton<ISegmentFileAccessFactory,SegmentFileAccessFactory>();
+            services.AddSingleton<ISegmentFileSealer, SegmentFileSealer>();
+            services.AddSingleton<ISegmentFileAccessFactory, SegmentFileAccessFactory>();
             services.AddSingleton<ISegmentFileAccessCache, SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();

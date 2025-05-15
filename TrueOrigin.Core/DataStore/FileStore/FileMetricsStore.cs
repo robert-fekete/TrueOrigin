@@ -11,6 +11,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private readonly TopicCache topicCache;
         private readonly MetricDefinitionCache metricDefinitionCache;
         private readonly ISegmentFileAccessCache segmentFileAccessCache;
+        private readonly ISegmentFileSealer fileSealer;
         private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
 
@@ -19,32 +20,38 @@ namespace TrueOrigin.Core.DataStore.FileStore
         public FileMetricsStore(TopicCache topicCache,
                                 MetricDefinitionCache metricDefinitionCache,
                                 ISegmentFileAccessCache segmentFileAccessCache,
+                                ISegmentFileSealer fileSealer,
                                 BucketStartTimeConverter timeConverter,
                                 ILogger logger)
         {
             this.topicCache = topicCache;
             this.metricDefinitionCache = metricDefinitionCache;
             this.segmentFileAccessCache = segmentFileAccessCache;
+            this.fileSealer = fileSealer;
             this.timeConverter = timeConverter;
             this.logger = logger;
         }
 
         public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
-            IMetricAggregator? writer = null;
             Exception innerException;
             try
             {
                 var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
-                writer = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
-                await writer.InitAsync(cancellationToken);
+                await fileSealer.SealFileIfNeeded(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
+                
+                using (var lease = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken))
+                {
+                    var writer = lease.Value;
+                    await writer.InitAsync(cancellationToken);
 
-                var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
-                var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
-                var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
+                    var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
+                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
+                    var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
-                await writer.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
-                return;
+                    await writer.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
+                    return;
+                }
             }
             catch (ObjectDisposedException ex)
             {

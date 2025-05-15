@@ -632,7 +632,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
-            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, new BucketStartTimeConverter(), logger.Object);
+            var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
+            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
 
             return (store, metricsClient);
         }
@@ -654,7 +655,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
                 .Throws(() => new ObjectDisposedException("Error oh-oh"));
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
-            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache.Object, new BucketStartTimeConverter(), logger.Object);
+            var fileSealer = new SegmentFileSealer(accessCache.Object, logger.Object);
+            var store = new FileMetricsStore(topicCache, metricDefCache, accessCache.Object, fileSealer, new BucketStartTimeConverter(), logger.Object);
 
             return (storeFolderPath, accessCache, store);
         }
