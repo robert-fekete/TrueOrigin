@@ -16,7 +16,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private readonly ISegmentFileAccessFactory accessFactory;
         private readonly IMetricsClient metricsClient;
         private readonly ILogger logger;
-        
+
         private volatile bool isDisposed = false;
 
         public SegmentFileAccessCache(ISegmentFileAccessFactory accessFactory, IMetricsClient metricsClient, ILogger logger)
@@ -71,18 +71,18 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            try
+            // TODO Add exception handling to all Retry loops
+            for (int currentRetry = 1; currentRetry <= MAX_RETRY; currentRetry++)
             {
                 var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-                var optionalFile = await accessFactory.TryCreateMetricReader(key, cancellationToken);
+                // This can be tricky to retry. Maybe the file doesn't exist, maybe it was just disposed
+                // Although the segment file cache only returns empty if we couldn't get the file 3 times, so probably not something we can recover from
+                var optionalFile = await accessFactory.TryCreateMetricReader(key, cancellationToken);  
 
                 return optionalFile;
             }
-            catch
-            {
-                // TODO retry
-                throw;
-            }
+
+            return Optional.Empty<IMetricReader>();
         }
 
         public void Dispose()

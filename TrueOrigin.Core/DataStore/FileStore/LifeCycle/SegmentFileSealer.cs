@@ -23,6 +23,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         /// This is not fool proof as if the server processed the minute 23:59 and then restarts before processing the minute 00:00
         /// then the aggregator is not in memory/cache for the previous day and won't get finalized. The chance for this is very low though.
         /// </summary>
+        /// TODO: Add a background service that seals files after X hours when the date passed. First step: collect metric on the orphaned files
         public async Task SealFileIfNeeded(string @namespace, string topic, BucketSize bucketSize, DateTime fileDate, CancellationToken cancellationToken)
         {
             var statusKey = (@namespace, topic, bucketSize);
