@@ -30,6 +30,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
                     throw new InvalidOperationException($"Segment file doesn't exist - something must be wrong with the segment file cache");
                 }
 
+                //metricsClient.Emit(INSTANCE_NAME, "Aggregator created", aggregator.ToString()!, 1);
                 var writer = optionalFile.Value.Value.ClaimWriter();
                 var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
 

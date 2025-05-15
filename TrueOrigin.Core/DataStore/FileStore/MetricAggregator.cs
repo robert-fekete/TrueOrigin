@@ -43,7 +43,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
             if (!buckets.Any())
             {
-                writer.CreateNewBucket(bucketStart);
+                await writer.CreateNewBucket(bucketStart, cancellationToken);
             }
             else
             {
@@ -60,7 +60,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 {
                     // Time to start a new bucket
                     buckets.Clear();
-                    writer.CreateNewBucket(bucketStart);
+                    await writer.CreateNewBucket(bucketStart, cancellationToken);
                 }
             }
 
@@ -71,15 +71,14 @@ namespace TrueOrigin.Core.DataStore.FileStore
             await writer.WriteBucket(bucket, position, cancellationToken);
         }
 
-        public void Seal()
+        public async Task Seal(CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            writer.Seal();
-            buckets.Clear();
+            await writer.Seal(cancellationToken);
         }
 
         private async Task<(MetricBucketBuffer, long)> GetOrCreateBucket(DateTime bucketStart, long metricDefinitionId, CancellationToken cancellationToken)
@@ -113,6 +112,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 return;
             }
 
+            //metricsClient.Emit("Disposed", "Metric Aggregator", writer.Item.ToString()!, 1);
             lease.Dispose();
 
             isDisposed = true;

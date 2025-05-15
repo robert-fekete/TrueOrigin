@@ -95,22 +95,24 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             return position;
         }
 
-        public void Seal()
+        public async Task Seal(CancellationToken cancellationToken)
         {
-            logger.LogInfo($"Sealing segment file: {filePath}");
-            CreateNewBucket(fileDate.AddDays(1));
-            
+            await logger.LogInfoAsync($"Sealing segment file: {filePath}", cancellationToken);
+            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
         }
 
-        public void CreateNewBucket(DateTime bucketStart)
+        public async Task CreateNewBucket(DateTime bucketStart, CancellationToken cancellationToken)
         {
-            logger.LogInfo($"Creating new bucket at {bucketStart}");
+            await logger.LogDebugAsync($"Creating new bucket at {bucketStart}", cancellationToken);
             headerSerializer.UpdateLastBucket(bucketStart, Header.EndOfData, 0);
         }
 
         private bool IsSealed()
         {
-            return Header.LastBucketOffset == fileStream.Length;
+            // TODO Fix this! We can't use the last bucket offset as we normally "seal" the file right before starting
+            // a new bucket
+            //return Header.LastBucketOffset > Header.HeaderSize && Header.LastBucketOffset == fileStream.Length;
+            return false;
         }
     }
 }
