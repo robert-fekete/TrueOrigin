@@ -19,9 +19,9 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         /// never gets queried. This is not so much of a problem for 1m bucket as we only lose one minute of data, 
         /// but for 12h or 1d we lose quite a lot.
         /// Logic: When we get a data point which requires to write to the next file, we manually finalize the previous 
-        /// writer and seal the previous file.
+        /// aggregator and seal the previous file.
         /// This is not fool proof as if the server processed the minute 23:59 and then restarts before processing the minute 00:00
-        /// then the writer is not in memory/cache for the previous day and won't get finalized. The chance for this is very low though.
+        /// then the aggregator is not in memory/cache for the previous day and won't get finalized. The chance for this is very low though.
         /// </summary>
         public async Task SealFileIfNeeded(string @namespace, string topic, BucketSize bucketSize, DateTime fileDate, CancellationToken cancellationToken)
         {
@@ -48,11 +48,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             await logger.LogInfoAsync($"File date for {(@namespace, topic, bucketSize)} is changing from {previousDate} to {fileDate} in file sealer.", cancellationToken);
             latestFileDates[statusKey] = fileDate;
 
-            using (var lease = await cache.GetOrCreateWriter(@namespace, topic, bucketSize, previousDate, cancellationToken))
+            using (var lease = await cache.GetOrCreateAggregator(@namespace, topic, bucketSize, previousDate, cancellationToken))
             {
                 await logger.LogInfoAsync($"Sealing file {(@namespace, topic, bucketSize, previousDate)}.", cancellationToken);
-                var writer = lease.Value;
-                await writer.Seal(cancellationToken);
+                var aggregator = lease.Value;
+                await aggregator.Seal(cancellationToken);
             }
         }
     }

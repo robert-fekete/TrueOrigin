@@ -40,16 +40,16 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 var segmentFileDate = timeConverter.CalculateSegmentFileDate(data.Timestamp);
                 await fileSealer.SealFileIfNeeded(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken);
                 
-                using (var lease = await segmentFileAccessCache.GetOrCreateWriter(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken))
+                using (var lease = await segmentFileAccessCache.GetOrCreateAggregator(data.Namespace, data.Topic, bucketSize, segmentFileDate, cancellationToken))
                 {
-                    var writer = lease.Value;
-                    await writer.InitAsync(cancellationToken);
+                    var aggregator = lease.Value;
+                    await aggregator.InitAsync(cancellationToken);
 
                     var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
                     var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
                     var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
-                    await writer.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
+                    await aggregator.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
                     return;
                 }
             }

@@ -16,7 +16,7 @@ namespace TrueOrigin.Core.Tests.DataStore.FileStore.LifeCycle
         private readonly TimeSpan TestTimeToLive = TimeSpan.FromSeconds(15);
 
         [TestMethod]
-        public async Task GetOrCreateWriter_CreatesAndCachesWriter()
+        public async Task GetOrCreateAggregator_CreatesAndCachesAggregator()
         {
             var factoryMock = new Mock<ISegmentFileAccessFactory>();
             var aggregatorMock = new Mock<IMetricAggregator>();
@@ -29,15 +29,15 @@ namespace TrueOrigin.Core.Tests.DataStore.FileStore.LifeCycle
 
             var cache = new SegmentFileAccessCache(factoryMock.Object, metricsClientMock.Object, TestTimeToLive, loggerMock.Object);
 
-            var writer1 = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
-            var writer2 = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
+            var aggregator1 = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
+            var aggregator2 = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
 
-            Assert.AreSame(writer1.Value, writer2.Value);
+            Assert.AreSame(aggregator1.Value, aggregator2.Value);
             factoryMock.Verify(f => f.CreateAggregator(It.IsAny<SegmentFileKey>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [TestMethod]
-        public async Task GetOrCreateWriter_ShouldntDisposeAggregatorIfSameDay()
+        public async Task GetOrCreateAggregator_ShouldntDisposeAggregatorIfSameDay()
         {
             var factoryMock = new Mock<ISegmentFileAccessFactory>();
             var aggregatorMock = new Mock<IMetricAggregator>();
@@ -50,8 +50,8 @@ namespace TrueOrigin.Core.Tests.DataStore.FileStore.LifeCycle
 
             var cache = new SegmentFileAccessCache(factoryMock.Object, metricsClientMock.Object, TestTimeToLive, loggerMock.Object);
 
-            var writer1 = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
-            var writer2 = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
+            var aggregator1 = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
+            var aggregator2 = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
 
             aggregatorMock.Verify(a => a.Dispose(), Times.Never);
             metricsClientMock.Verify(f => f.Emit(It.IsAny<string>(), "Cache Entry clean up", It.IsAny<string>(), 1), Times.Never);
@@ -92,8 +92,8 @@ namespace TrueOrigin.Core.Tests.DataStore.FileStore.LifeCycle
                        .ReturnsAsync(aggregatorMock2.Object);
 
             var cache = new SegmentFileAccessCache(factoryMock.Object, metricsClientMock.Object, TestTimeToLive, loggerMock.Object);
-            using (var aggregator = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, nowDate, CancellationToken.None)) { }
-            using (var aggregator = await cache.GetOrCreateWriter("ns", "topic", BucketSize.Size1m, nowDate.AddDays(1), CancellationToken.None)) { }
+            using (var aggregator = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, nowDate, CancellationToken.None)) { }
+            using (var aggregator = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, nowDate.AddDays(1), CancellationToken.None)) { }
 
             cache.Dispose();
 

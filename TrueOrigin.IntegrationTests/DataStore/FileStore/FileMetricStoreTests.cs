@@ -649,7 +649,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             var logger = new Mock<ILogger>();
             var accessCache = new Mock<ISegmentFileAccessCache>();
             var catalogService = new InMemoryCatalogService();
-            accessCache.Setup(c => c.GetOrCreateWriter(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            accessCache.Setup(c => c.GetOrCreateAggregator(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("Error oh-oh"));
             accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("Error oh-oh"));

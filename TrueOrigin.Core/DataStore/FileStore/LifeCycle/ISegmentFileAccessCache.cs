@@ -5,7 +5,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal interface ISegmentFileAccessCache : IDisposable
     {
-        Task<ReferenceCounted<IMetricAggregator>.Lease> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken);
+        Task<ReferenceCounted<IMetricAggregator>.Lease> GetOrCreateAggregator(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken);
         Task<Optional<IMetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken);
     }
 }

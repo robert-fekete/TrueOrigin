@@ -32,7 +32,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             cache = new(timeToLive, accessFactory.CreateAggregator, logger);
         }
 
-        public async Task<ReferenceCounted<IMetricAggregator>.Lease> GetOrCreateWriter(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
+        public async Task<ReferenceCounted<IMetricAggregator>.Lease> GetOrCreateAggregator(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
