@@ -21,9 +21,9 @@ namespace TrueOrigin.Client.Publishing
         private readonly MetricsConfig config;
         private readonly FilePublisher filePublisher;
         private readonly PeriodicMetricEmitter queueSizeEmitter;
-        private readonly CancellationTokenSource cts = new CancellationTokenSource();
+        private CancellationTokenSource cts = new CancellationTokenSource();
 
-        private bool isDisposed = false;
+        private volatile bool isDisposed = false;
         private int writeSpeedMetric = 0;
 
         public MetricsBackgroundService(MetricsConfig config,
@@ -56,12 +56,20 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
-            while (!Volatile.Read(ref isDisposed))
+            var waitHandles = new WaitHandle[] { workPublished, cts.Token.WaitHandle }; 
+            while (!isDisposed && !cts.IsCancellationRequested)
             {
+                // TODO: It might make sense to remove the timout as we would only lose the last
+                // metric. 
                 // We wake the thread up after the loop sleep time, so we can True Origin client
                 // emit metrics. Otherwise True Origin metrics are not emitted when the client
                 // process hasn't emitted metrics for a while.
-                workPublished.WaitOne(config.LoopSleepTime);
+                var indexOfWaitHandleTriggered = WaitHandle.WaitAny(waitHandles, config.LoopSleepTime);
+                if (indexOfWaitHandleTriggered == 1)
+                {
+                    await logger.LogInfoAsync($"Metric client background service was cancelled", CancellationToken.None);
+                    break;
+                }
                 queueSizeEmitter.EmitIfNeeded();
 
                 await logger.LogTraceAsync($"There are {queue.Count} items in the metrics queue to process", cts.Token);
@@ -105,10 +113,17 @@ namespace TrueOrigin.Client.Publishing
                 return;
             }
 
+            var oldCts = Interlocked.Exchange(ref cts, null!);
+            if (oldCts is null)
+            {
+                return; // More thread safe way of checking if dispose was already called
+            }
+            oldCts?.Cancel();
             filePublisher?.Dispose();
-            cts?.Cancel();
+            worker.Join(TimeSpan.FromSeconds(1));
+            workPublished.Dispose();
 
-            Volatile.Write(ref isDisposed, true);
+            isDisposed = true;
             GC.SuppressFinalize(this);
         }
     }

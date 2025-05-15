@@ -22,12 +22,12 @@ namespace TrueOrigin.Client.Publishing
         private readonly byte[] sizeBuffer = new byte[4];
         private readonly MetricDataBuffer orphanedFilesMetric = new ();
 
-        private bool isDisposed = false;
         private FileStream? stream;
         private string inProgressFilePath = string.Empty;
         private int currentHour = 100;
         private int currentMinute = 100;
         private int currentSecond = 100;
+        private volatile bool isDisposed = false;
 
         public FilePublisher(MetricsConfig config, ILogger logger)
         {
@@ -150,8 +150,15 @@ namespace TrueOrigin.Client.Publishing
 
         private void CloseCurrentFile()
         {
-            stream?.Dispose();
-            stream = null;
+            logger.LogInfo($"Closing {inProgressFilePath}");
+
+            var oldStream = Interlocked.Exchange(ref stream, null!);
+            oldStream?.Dispose();
+
+            if (oldStream is null)
+            {
+                return;
+            }
 
             if (!string.IsNullOrEmpty(inProgressFilePath) && File.Exists(inProgressFilePath))
             {
