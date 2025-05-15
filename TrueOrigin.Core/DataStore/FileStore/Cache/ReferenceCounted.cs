@@ -1,6 +1,6 @@
 ﻿namespace TrueOrigin.Core.DataStore.FileStore.Cache
 {
-    class ReferenceCounted<T> where T : IFinalizable
+    class ReferenceCounted<T> where T : IDisposable
     {
         private readonly T value;
 
@@ -33,7 +33,7 @@
         {
             if (Interlocked.Decrement(ref referenceCount) == 0 && isDisposed)
             {
-                CleanUpValue();
+                DisposeValue();
             }
         }
 
@@ -42,13 +42,12 @@
             isDisposed = true;
             if (referenceCount == 0)
             {
-                CleanUpValue();
+                DisposeValue();
             }
         }
 
-        private void CleanUpValue()
+        private void DisposeValue()
         {
-            value.CleanUp();
             value.Dispose();
         }
 
