@@ -109,10 +109,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private bool IsSealed()
         {
-            // TODO Fix this! We can't use the last bucket offset as we normally "seal" the file right before starting
-            // a new bucket
-            //return Header.LastBucketOffset > Header.HeaderSize && Header.LastBucketOffset == fileStream.Length;
-            return false;
+            return Header.IsSealed;
         }
     }
 }

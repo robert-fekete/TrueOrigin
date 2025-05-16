@@ -5,7 +5,7 @@
         int FirstBucketOffset { get; }
         byte Version { get; }
         byte IsCommitted { get; }
-        byte IsSealed { get; }
+        bool IsSealed { get; }
         int RecordSize { get; }
         int LastBucketOffset { get; }
         DateTime LastBucketStart { get; }

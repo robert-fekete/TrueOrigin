@@ -38,6 +38,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
+            if (headerSerializer.GetHeader().IsSealed)
+            {
+                logger.LogError($"Opening writer for a sealed file: {FilePath}");
+            }
 
             logger.LogInfo($"Creating writer for segment file: {FilePath}");
             return new SegmentFileStreamWriter(fileStream, headerSerializer, FilePath, fileDate, BATCH_SIZE, logger);

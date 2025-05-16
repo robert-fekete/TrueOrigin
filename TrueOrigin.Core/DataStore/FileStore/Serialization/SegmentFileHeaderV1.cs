@@ -9,7 +9,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public int Size => HEADER_DATA_SIZE;
         public byte Version { get; private set; }
         public byte IsCommitted { get; private set; }
-        public byte IsSealed { get; private set; }
+        public bool IsSealed { get; private set; }
         public byte Reserved { get; private set; }
         public int RecordSize { get; private set; }
         public DateTime LastBucketStart { get; private set; }
@@ -22,7 +22,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         {
             Version = 1;
             IsCommitted = 1;
-            IsSealed = 0;
+            IsSealed = false;
             Reserved = 0;
             RecordSize = MetricBucketBuffer.TOTAL_SIZE;
             LastBucketStart = DateTime.MinValue;
@@ -40,7 +40,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             var offset = 0;
             (offset, Version) = ReadByte(offset, buffer);
             (offset, IsCommitted) = ReadByte(offset, buffer);
-            (offset, IsSealed) = ReadByte(offset, buffer);
+            (offset, var isSealedByte) = ReadByte(offset, buffer);
+            IsSealed = isSealedByte == 1;
             (offset, Reserved) = ReadByte(offset, buffer);
             (offset, RecordSize) = ReadInt(offset, buffer);
             (offset, var ticks) = ReadLong(offset, buffer);
@@ -59,7 +60,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             var offset = 0;
             offset = WriteByte(offset, buffer, Version);
             offset = WriteByte(offset, buffer, IsCommitted);
-            offset = WriteByte(offset, buffer, IsSealed);
+            offset = WriteByte(offset, buffer, IsSealed ? (byte)1 : (byte)0);
             offset = WriteByte(offset, buffer, Reserved);
             offset = WriteInt(offset, buffer, RecordSize);
             offset = WriteLong(offset, buffer, LastBucketStart.Ticks);
