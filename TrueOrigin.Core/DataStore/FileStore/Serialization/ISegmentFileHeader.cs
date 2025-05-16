@@ -2,7 +2,10 @@
 {
     internal interface ISegmentFileHeader
     {
-        int HeaderSize { get; }
+        int FirstBucketOffset { get; }
+        byte Version { get; }
+        byte IsCommitted { get; }
+        byte IsSealed { get; }
         int RecordSize { get; }
         int LastBucketOffset { get; }
         DateTime LastBucketStart { get; }

@@ -38,35 +38,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
         internal void Validate()
         {
             var offset = 0;
-            offset = ValidateMetadata(offset);
 
             (offset, var header) = ValidateHeader(offset);
 
             offset = ValidateSealedData(offset, header);
 
             ValidateLastBucket(offset, header);
-        }
-
-        private int ValidateMetadata(int offset)
-        {
-            var metadata = reader.ReadRaw(offset, 2, out var fileOffset);
-            var version = metadata[0];
-            if (version > 1)
-            {
-                throw CreateException(HEADER_NAME, $"Version number is invalid. {version} should be 1");
-            }
-
-            var isCommitted = metadata[1];
-            if (isCommitted == 0)
-            {
-                throw CreateException(HEADER_NAME, $"Header is not committed");
-            }
-            if (isCommitted != 1)
-            {
-                throw CreateException(HEADER_NAME, $"Header Is Committed field has an incorrect value: {isCommitted}");
-            }
-
-            return fileOffset;
         }
 
         private (int Offset, (int RecordSize, DateTime LastBucketStart, int LastBucketOffset, int ItemsInLastBucket)) ValidateHeader(int startOffset)
@@ -78,8 +55,29 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
             //{
             //    throw CreateException(HEADER_NAME, $"Header has an incorrect size: {header.Length}");
             //}
+            var version = header[0];
+            if (version > 1)
+            {
+                throw CreateException(HEADER_NAME, $"Version number is invalid. {version} should be 1");
+            }
 
-            var offset = 0;
+            var isCommitted = header[1];
+            if (isCommitted == 0)
+            {
+                throw CreateException(HEADER_NAME, $"Header is not committed");
+            }
+            if (isCommitted != 1)
+            {
+                throw CreateException(HEADER_NAME, $"Header Is Committed field has an incorrect value: {isCommitted}");
+            }
+
+            var isSealed = header[2];
+            if (isSealed != 0 && isSealed != 1)
+            {
+                throw CreateException(HEADER_NAME, $"Header Is Sealed field has incorrect value: {isSealed}");
+            }
+
+            var offset = 4;
             (offset, var recordSize) = ReadInt(offset, header);
             if (recordSize != MetricBucketBuffer.TOTAL_SIZE)
             {

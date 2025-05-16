@@ -6,9 +6,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
     internal class SegmentFileHeaderSerializerV1 : IDisposable
     {
+        public static readonly byte[] HEADER_TERMINATOR = new byte[] { 0xC0, 0xFF, 0xEE, 0xB0, 0x0B, 0x1E };
+
         private const int IS_COMMITTED_POSITION = 1;
-        private const int LAST_BUCKET_POSITION = 6;
-        private const int NUMBER_OF_RECORDS_POSITION = 18;
+        private const int LAST_BUCKET_POSITION = 8;
+        private const int NUMBER_OF_RECORDS_POSITION = 20;
 
         private readonly string filePath;
         private readonly ILogger logger;
@@ -88,17 +90,16 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         {
             var size = GetHeaderSize();
             var buffer = new byte[size];
-            buffer[0] = 1; // Version
-            buffer[1] = 1; // IsCommitted = true
             var header = new SegmentFileHeaderV1();
-            header.Serialize(buffer.AsSpan(2));
+            header.Serialize(buffer);
+            Array.Copy(HEADER_TERMINATOR, 0, buffer, header.Size, HEADER_TERMINATOR.Length);
 
             return buffer;
         }
 
         private static int GetHeaderSize()
         {
-            return 1 /* Version */ + 1 /* IsCommitted*/ + SegmentFileHeaderV1.HEADER_SIZE;
+            return SegmentFileHeaderV1.HEADER_SIZE;
         }
 
         public void LoadHeader()
@@ -121,7 +122,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 }
             }
             var newHeader = new SegmentFileHeaderV1();
-            newHeader.Deserialize(buffer.AsSpan(2));
+            newHeader.Deserialize(buffer);
             Interlocked.Exchange(ref header, newHeader);
         }
 

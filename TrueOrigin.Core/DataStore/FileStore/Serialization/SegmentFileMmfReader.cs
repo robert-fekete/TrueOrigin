@@ -43,7 +43,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         { }
 
         public SegmentFileMmfReader(MemoryMappedFile memoryMappedFile, ISegmentFileHeader header, long maxLength, int batchSize, string filePath)
-            : this(memoryMappedFile, header.HeaderSize, Math.Min(header.LastBucketOffset, maxLength), header.RecordSize, batchSize, filePath)
+            : this(memoryMappedFile, header.FirstBucketOffset, Math.Min(header.LastBucketOffset, maxLength), header.RecordSize, batchSize, filePath)
         { }
 
         public string FilePath => filePath;
