@@ -172,7 +172,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
-                var expectedPrefix = "Last Bucket Offset is incorrect: Last bucket starts at 406 instead of 404";
+                var expectedPrefix = "Last Bucket Offset is incorrect: Last bucket starts at 432 instead of 430";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -204,7 +204,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
-                var expectedPrefix = "Data found after end of file at 454.";
+                var expectedPrefix = "Data found after end of file at 480.";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -254,7 +254,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Record at 22 has incorrect bucket start";
+                var expectedPrefix = "Record at 48 has incorrect bucket start";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -302,7 +302,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Metric definition id in record at 118";
+                var expectedPrefix = "Metric definition id in record at 144";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -318,7 +318,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Min/Max in record at 166 is incorrect";
+                var expectedPrefix = "Min/Max in record at 192 is incorrect";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -334,7 +334,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Count in record at 70 is incorrect:";
+                var expectedPrefix = "Count in record at 96 is incorrect:";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -350,7 +350,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Inconsistent record at 118: count is zero,";
+                var expectedPrefix = "Inconsistent record at 144: count is zero,";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -366,7 +366,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Last bucket data", ex.FilePart);
-                var expectedPrefix = "Found a bucket start that doesn't match the last bucket start at 454";
+                var expectedPrefix = "Found a bucket start that doesn't match the last bucket start at 480";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }

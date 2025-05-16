@@ -4,8 +4,7 @@ using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TrueOrigin.Core;
-using TrueOrigin.Core.DataStore.FileStore;
+using TrueOrigin.Tooling.Utils;
 
 namespace TrueOrigin.Tooling
 {
@@ -28,7 +27,8 @@ namespace TrueOrigin.Tooling
 
         private static Task Run(IServiceProvider serviceProvider, CancellationToken cancellationToken)
         {
-            MagicTokenValidation.ValidateFooterSafety();
+            var migrator = new SegmentFileMigrator();
+            migrator.MigrateFiles(@"C:\Users\Roberto\source\repos\TrueOrigin\TrueOrigin.IntegrationTests\TestData");
 
             return Task.CompletedTask;
         }
