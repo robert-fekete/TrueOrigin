@@ -101,7 +101,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             return folderPath;
         }
 
-        // TODO: Use TopicID and MetricDefinitionID, this is too slow for the hot path
+        // TODO!: Use TopicID and MetricDefinitionID, this is too slow for the hot path
         // Or at least cache it or store it in the DB
         private string Normalize(string value)
         {

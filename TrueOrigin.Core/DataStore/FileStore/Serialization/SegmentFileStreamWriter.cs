@@ -14,7 +14,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly ILogger logger;
         private readonly byte[] buffer;
 
-        // TODO Use object pool for MetricBucketBuffer
         public SegmentFileStreamWriter(FileStream fileStream,
                                        SegmentFileHeaderSerializerV1 headerSerializer,
                                        IObjectPool<MetricBucketBuffer> bucketPool,
