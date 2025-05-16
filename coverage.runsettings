@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="xplat code coverage">
+        <Configuration>
+          <ExcludeByAttribute>
+            <Exclude>System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute</Exclude>
+          </ExcludeByAttribute>
+          <ExcludeByFile>
+            <File>**/TrueOrigin.IntegrationTests/**/*.cs</File>
+          </ExcludeByFile>
+          <ExcludeByFile>
+            <File>**/TrueOrigin.Core.Tests/**/*.cs</File>
+          </ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

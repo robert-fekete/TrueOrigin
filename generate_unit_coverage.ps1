@@ -1,5 +1,5 @@
 cd "TrueOrigin.Core.Tests"
-$output = $(dotnet test --collect:"xplat code coverage")
+$output = $(dotnet test --collect:"xplat code coverage" --settings ../coverage.runsettings)
 $file = $output.Split(" ")[-1]
 $guid = $file.Split("\")[-2]
 Write-host $guid
