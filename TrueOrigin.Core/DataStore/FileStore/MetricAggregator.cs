@@ -1,6 +1,7 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore
@@ -12,15 +13,17 @@ namespace TrueOrigin.Core.DataStore.FileStore
         private readonly ILogger logger;
 
         private ReferenceCounted<SegmentFile>.Lease lease;
-
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private volatile bool isDisposed = false;
         private bool isInitialized = false;
 
         public MetricAggregator(ReferenceCounted<SegmentFile>.Lease lease,
+                                IObjectPool<MetricBucketBuffer> bucketPool,
                                 SegmentFileStreamWriter writer,
                                 ILogger logger)
         {
             this.lease = lease;
+            this.bucketPool = bucketPool;
             this.writer = writer;
             this.logger = logger;
         }
@@ -60,7 +63,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 if (currentBucketStart < bucketStart)
                 {
                     // Time to start a new bucket
-                    buckets.Clear();
+                    ClearBuckets();
                     await writer.CreateNewBucket(bucketStart, cancellationToken);
                 }
             }
@@ -79,6 +82,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 throw new ObjectDisposedException(GetType().Name);
             }
 
+            ClearBuckets();
             await writer.Seal(cancellationToken);
         }
 
@@ -92,13 +96,22 @@ namespace TrueOrigin.Core.DataStore.FileStore
                 }
             }
 
-            var newBucket = new MetricBucketBuffer();
+            var newBucket = bucketPool.Get();
             newBucket.Reset(bucketStart, metricDefinitionId);
             var newPosition = await writer.AppendBucket(newBucket, cancellationToken);
 
             buckets.Add((newBucket, newPosition));
 
             return (newBucket, newPosition);
+        }
+
+        private void ClearBuckets()
+        {
+            foreach((var bucket, var _) in buckets)
+            {
+                bucketPool.Return(bucket);
+            }
+            buckets.Clear();
         }
 
         public override string ToString()
@@ -115,6 +128,7 @@ namespace TrueOrigin.Core.DataStore.FileStore
 
             //metricsClient.Emit("Disposed", "Metric Aggregator", writer.Item.ToString()!, 1);
             Interlocked.Exchange(ref lease, null!)?.Dispose();
+            ClearBuckets();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

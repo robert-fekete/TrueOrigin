@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.DataStore.FileStore.Validation;
 
@@ -12,12 +13,14 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
     {
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private readonly ILogger logger;
         private readonly byte[] emptyHeader;
 
-        public SegmentFileFactory(MetricsStoreConfiguration config, ILogger logger)
+        public SegmentFileFactory(MetricsStoreConfiguration config, IObjectPool<MetricBucketBuffer> bucketPool, ILogger logger)
         {
             this.config = config;
+            this.bucketPool = bucketPool;
             this.logger = logger;
 
             emptyHeader = SegmentFileHeaderSerializerV1.GenerateEmptyHeader();
@@ -48,7 +51,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             logger.LogDebug($"Opening filestream, length {fileStream.Length} [{filePath}]");
             var headerMmf = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, false);
             var headerSerializer = new SegmentFileHeaderSerializerV1(headerMmf, filePath, logger);
-            var segmentFile = new SegmentFile(headerSerializer, fileStream, fileDate, filePath, logger);
+            var segmentFile = new SegmentFile(headerSerializer, bucketPool, fileStream, fileDate, filePath, logger);
 
             ValidateSegmentFile(segmentFile, fileDate);
 

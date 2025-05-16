@@ -1,6 +1,8 @@
 ﻿using Common.Core.Utils;
 using Common.Primitives.Log;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
+using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
@@ -9,12 +11,13 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private readonly ILogger logger;
 
         private ISegmentFileCache segmentFileCache;
-
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private volatile bool isDisposed = false;
 
-        public SegmentFileAccessFactory(ISegmentFileCache segmentFileCache, ILogger logger)
+        public SegmentFileAccessFactory(ISegmentFileCache segmentFileCache, IObjectPool<MetricBucketBuffer> bucketPool, ILogger logger)
         {
             this.segmentFileCache = segmentFileCache;
+            this.bucketPool = bucketPool;
             this.logger = logger;
         }
 
@@ -32,7 +35,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
                 //metricsClient.Emit(INSTANCE_NAME, "Aggregator created", aggregator.ToString()!, 1);
                 var writer = optionalFile.Value.Value.ClaimWriter();
-                var aggregator = new MetricAggregator(optionalFile.Value, writer, logger);
+                var aggregator = new MetricAggregator(optionalFile.Value, bucketPool, writer, logger);
 
                 return aggregator;
             }

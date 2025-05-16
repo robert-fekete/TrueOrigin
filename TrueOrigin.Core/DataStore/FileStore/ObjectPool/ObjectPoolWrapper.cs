@@ -7,24 +7,24 @@ namespace TrueOrigin.Core.DataStore.FileStore.ObjectPool
     {
         private readonly ObjectPool<T> pool;
 
-        private int used;
+        private int inUse;
 
         public ObjectPoolWrapper(PooledObjectPolicy<T> policy)
         {
             pool = new DefaultObjectPool<T>(policy);
         }
 
-        public int Used => used;
+        public int InUse => inUse;
 
         public T Get()
         {
-            Interlocked.Increment(ref used);
+            Interlocked.Increment(ref inUse);
             return pool.Get();
         }
 
         public void Return(T obj)
         {
-            Interlocked.Decrement(ref used);
+            Interlocked.Decrement(ref inUse);
             pool.Return(obj);
         }
     }

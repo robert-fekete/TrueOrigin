@@ -2,6 +2,8 @@
 using Moq;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
+using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.IntegrationTests.Helpers;
 
@@ -494,7 +496,8 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
                 FileStorePath = Path.Combine(TestContext.TestRunDirectory, "TestData")
             };
             var logger = new Mock<ILogger>();
-            var fileFactory = new SegmentFileFactory(config, logger.Object);
+            var objectPool = new Mock<IObjectPool<MetricBucketBuffer>>();
+            var fileFactory = new SegmentFileFactory(config, objectPool.Object, logger.Object);
 
             return fileFactory;
         }

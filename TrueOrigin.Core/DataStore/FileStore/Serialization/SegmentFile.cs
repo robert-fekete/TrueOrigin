@@ -1,6 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -14,10 +15,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
         private FileStream fileStream;
         private SegmentFileHeaderSerializerV1 headerSerializer;
-
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private volatile bool isDisposed = false;
 
         public SegmentFile(SegmentFileHeaderSerializerV1 headerSerializer,
+                           IObjectPool<MetricBucketBuffer> bucketPool,
                            FileStream fileStream,
                            DateTime fileDate,
                            string filePath,
@@ -27,6 +29,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             this.fileDate = fileDate;
             FilePath = filePath;
             this.headerSerializer = headerSerializer;
+            this.bucketPool = bucketPool;
             this.logger = logger;
         }
         public string FilePath { get; }
@@ -44,7 +47,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             logger.LogInfo($"Creating writer for segment file: {FilePath}");
-            return new SegmentFileStreamWriter(fileStream, headerSerializer, FilePath, fileDate, BATCH_SIZE, logger);
+            return new SegmentFileStreamWriter(fileStream, headerSerializer, bucketPool, FilePath, fileDate, BATCH_SIZE, logger);
         }
 
         public SegmentFileMmfReader ClaimReader()

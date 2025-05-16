@@ -5,6 +5,8 @@ using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
+using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.Core.MetricsClient;
 using TrueOrigin.IntegrationTests.Helpers;
@@ -21,18 +23,22 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
+                using (sut)
+                {
+                    var now = DateTime.UtcNow;
 
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(0, dataPoints.Count());
-                metricsClient.Dump();
+                    Assert.AreEqual(0, dataPoints.Count());
+                    metricsClient.Dump();
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -47,23 +53,27 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                using (sut)
+                {
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(0, dataPoints.Count());
-                metricsClient.Dump();
+                    Assert.AreEqual(0, dataPoints.Count());
+                    metricsClient.Dump();
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -78,32 +88,36 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                using (sut)
+                {
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(1, dataPoints.Count());
-                var dataPoint = dataPoints.First();
-                Assert.AreEqual("Queue Size", dataPoint.Instance);
-                Assert.AreEqual("default", dataPoint.Type);
-                Assert.AreEqual(1, dataPoint.Sum);
-                Assert.AreEqual(1, dataPoint.Count);
-                metricsClient.Dump();
+                    Assert.AreEqual(1, dataPoints.Count());
+                    var dataPoint = dataPoints.First();
+                    Assert.AreEqual("Queue Size", dataPoint.Instance);
+                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual(1, dataPoint.Sum);
+                    Assert.AreEqual(1, dataPoint.Count);
+                    metricsClient.Dump();
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -118,41 +132,50 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                using (sut)
+                {
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                }
 
-                sut.Dispose();
+                (sut, var metricsClient2, var objectPool2) = CreateFileMetricStore(tempFolder);
 
-                (sut, var metricsClient2) = CreateFileMetricStore(tempFolder);
+                using (sut)
+                {
+                    var data = new MetricDataBuffer();
 
-                // Should load the last aggregator and reuse it
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Should load the last aggregator and reuse it
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(1, dataPoints.Count());
-                var dataPoint = dataPoints.First();
-                Assert.AreEqual("Queue Size", dataPoint.Instance);
-                Assert.AreEqual("default", dataPoint.Type);
-                Assert.AreEqual(2, dataPoint.Sum);
-                Assert.AreEqual(2, dataPoint.Count);
-                metricsClient.Dump();
-                metricsClient2.Dump();
+                    Assert.AreEqual(1, dataPoints.Count());
+                    var dataPoint = dataPoints.First();
+                    Assert.AreEqual("Queue Size", dataPoint.Instance);
+                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual(2, dataPoint.Sum);
+                    Assert.AreEqual(2, dataPoint.Count);
+
+                    metricsClient.Dump();
+                    metricsClient2.Dump();
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
+                Assert.AreEqual(0, objectPool2.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -167,35 +190,39 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                using (sut)
+                {
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 2);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Different", "Aggregator", now.AddMinutes(0), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 4);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 2);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Different", "Aggregator", now.AddMinutes(0), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 4);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(2, dataPoints.Count());
-                var dataPoint = dataPoints.First();
-                Assert.AreEqual("Queue Size", dataPoint.Instance);
-                Assert.AreEqual("default", dataPoint.Type);
-                Assert.AreEqual(6, dataPoint.Sum);
-                Assert.AreEqual(2, dataPoint.Count);
+                    Assert.AreEqual(2, dataPoints.Count());
+                    var dataPoint = dataPoints.First();
+                    Assert.AreEqual("Queue Size", dataPoint.Instance);
+                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual(6, dataPoint.Sum);
+                    Assert.AreEqual(2, dataPoint.Count);
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -210,34 +237,38 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
-
-                // We need some math magic as the last entry of the file always stays in the Last Bucket and can't be read at the moment
-                var oneMinuteBeforeMidnight = now.Date.AddDays(1).AddMinutes(-1);
-                var expectedAmount = (int)((oneMinuteBeforeMidnight - now).TotalMinutes / 10);
-                for (int i = 0; i < expectedAmount; i++)
+                using (sut)
                 {
-                    // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
+
+                    // We need some math magic as the last entry of the file always stays in the Last Bucket and can't be read at the moment
+                    var oneMinuteBeforeMidnight = now.Date.AddDays(1).AddMinutes(-1);
+                    var expectedAmount = (int)((oneMinuteBeforeMidnight - now).TotalMinutes / 10);
+                    for (int i = 0; i < expectedAmount; i++)
+                    {
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    }
+
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneMinuteBeforeMidnight, 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                    var to = now.AddMinutes(expectedAmount * 10);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
+
+                    Assert.AreEqual(expectedAmount, dataPoints.Count());
+                    Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                 }
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneMinuteBeforeMidnight, 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                var to = now.AddMinutes(expectedAmount * 10);
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
-
-                Assert.AreEqual(expectedAmount, dataPoints.Count());
-                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -252,34 +283,38 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
-
-                // We need to make sure entries from next day are entered
-                var oneHourAfterMidnight = now.Date.AddDays(1).AddHours(1);
-                var expectedAmount = (int)((oneHourAfterMidnight - now).TotalMinutes / 10) - 1;
-                for (int i = 0; i < expectedAmount; i++)
+                using (sut)
                 {
-                    // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
+
+                    // We need to make sure entries from next day are entered
+                    var oneHourAfterMidnight = now.Date.AddDays(1).AddHours(1);
+                    var expectedAmount = (int)((oneHourAfterMidnight - now).TotalMinutes / 10) - 1;
+                    for (int i = 0; i < expectedAmount; i++)
+                    {
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    }
+
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourAfterMidnight, 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                    var to = now.AddMinutes(expectedAmount * 10);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
+
+                    Assert.AreEqual(expectedAmount, dataPoints.Count());
+                    Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                 }
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourAfterMidnight, 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                var to = now.AddMinutes(expectedAmount * 10);
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
-
-                Assert.AreEqual(expectedAmount, dataPoints.Count());
-                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -294,37 +329,41 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
-
-                var totalAmount = 50;
-                for (int i = 0; i < totalAmount; i++)
+                using (sut)
                 {
-                    // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
+
+                    var totalAmount = 50;
+                    for (int i = 0; i < totalAmount; i++)
+                    {
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    }
+
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                    var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                    var from = minuteBucket.AddMinutes(2 * 10);
+                    var to = minuteBucket.AddMinutes((totalAmount - 3) * 10);
+                    var expectedAmount = totalAmount - 2 - 2;
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, CancellationToken.None);
+
+                    Assert.AreEqual(expectedAmount, dataPoints.Count());
+                    Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                    Assert.AreEqual(from, dataPoints.First().Timestamp);
+                    Assert.AreEqual(to, dataPoints.Last().Timestamp);
                 }
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                var from = minuteBucket.AddMinutes(2 * 10);
-                var to = minuteBucket.AddMinutes((totalAmount - 3) * 10);
-                var expectedAmount = totalAmount - 2 - 2;
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, CancellationToken.None);
-
-                Assert.AreEqual(expectedAmount, dataPoints.Count());
-                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
-                Assert.AreEqual(from, dataPoints.First().Timestamp);
-                Assert.AreEqual(to, dataPoints.Last().Timestamp);
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -339,36 +378,39 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
-
-                var totalAmount = 50;
-                for (int i = 0; i < totalAmount; i++)
+                using (sut)
                 {
-                    // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
+
+                    var totalAmount = 50;
+                    for (int i = 0; i < totalAmount; i++)
+                    {
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    }
+
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                    var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                    var from = minuteBucket.AddDays(-5);
+                    var to = minuteBucket.AddDays(5);
+                    var expectedAmount = totalAmount;
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, CancellationToken.None);
+
+                    Assert.AreEqual(expectedAmount, dataPoints.Count());
+                    Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                    Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
                 }
-
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                var from = minuteBucket.AddDays(-5);
-                var to = minuteBucket.AddDays(5);
-                var expectedAmount = totalAmount;
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, CancellationToken.None);
-
-                Assert.AreEqual(expectedAmount, dataPoints.Count());
-                Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
-                Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -383,41 +425,44 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                using (sut)
+                {
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 2);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 3);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 4);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 5);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 2);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 3);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 4);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 5);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
+                    var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(1, dataPoints.Count());
-                Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
-                Assert.AreEqual(1, dataPoints.First().Min);
-                Assert.AreEqual(5, dataPoints.First().Max);
-                Assert.AreEqual(15, dataPoints.First().Sum);
-                Assert.AreEqual(5, dataPoints.First().Count);
-                Assert.AreEqual(3.0M, dataPoints.First().Average, 0.01M);
+                    Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                    Assert.AreEqual(1, dataPoints.First().Min);
+                    Assert.AreEqual(5, dataPoints.First().Max);
+                    Assert.AreEqual(15, dataPoints.First().Sum);
+                    Assert.AreEqual(5, dataPoints.First().Count);
+                    Assert.AreEqual(3.0M, dataPoints.First().Average, 0.01M);
+                }
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -432,54 +477,57 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                using (sut)
+                {
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
+                    var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
+                    var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(1, dataPoints.Count());
-                Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
-                Assert.AreEqual(1, dataPoints.First().Min);
-                Assert.AreEqual(1, dataPoints.First().Max);
-                Assert.AreEqual(1, dataPoints.First().Sum);
-                Assert.AreEqual(1, dataPoints.First().Count);
-                Assert.AreEqual(1.0M, dataPoints.First().Average, 0.01M);
+                    Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                    Assert.AreEqual(1, dataPoints.First().Min);
+                    Assert.AreEqual(1, dataPoints.First().Max);
+                    Assert.AreEqual(1, dataPoints.First().Sum);
+                    Assert.AreEqual(1, dataPoints.First().Count);
+                    Assert.AreEqual(1.0M, dataPoints.First().Average, 0.01M);
 
 
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Last metric is always in the Last Bucket, so it's not queryable
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                var dataPoints2 = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
+                    var dataPoints2 = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
 
-                Assert.AreEqual(2, dataPoints2.Count());
-                Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints2.Last().Timestamp);
-                Assert.AreEqual(1, dataPoints2.Last().Min);
-                Assert.AreEqual(5, dataPoints2.Last().Max);
-                Assert.AreEqual(6, dataPoints2.Last().Sum);
-                Assert.AreEqual(2, dataPoints2.Last().Count);
-                Assert.AreEqual(3.0M, dataPoints2.Last().Average, 0.01M);
+                    Assert.AreEqual(2, dataPoints2.Count());
+                    Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints2.Last().Timestamp);
+                    Assert.AreEqual(1, dataPoints2.Last().Min);
+                    Assert.AreEqual(5, dataPoints2.Last().Max);
+                    Assert.AreEqual(6, dataPoints2.Last().Sum);
+                    Assert.AreEqual(2, dataPoints2.Last().Count);
+                    Assert.AreEqual(3.0M, dataPoints2.Last().Average, 0.01M);
+                }
 
+                Assert.AreEqual(0, objectPool.InUse);
                 metricsClient.Dump();
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -494,73 +542,76 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
 
-                var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
-                var startReading = new ManualResetEventSlim();
-                var finishedWriting = new ManualResetEventSlim();
-
-
-                // Last metric is always in the Last Bucket, so it's not queryable
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
-
-                var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-
-                var firstReaderTask = Task.Run(async () =>
+                using (sut)
                 {
-                    startReading.Set();
-
-                    var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
-                    Assert.AreEqual(1, dataPoints.Count());
-                    Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
-                    Assert.AreEqual(1, dataPoints.First().Min);
-                    Assert.AreEqual(1, dataPoints.First().Max);
-                    Assert.AreEqual(1, dataPoints.First().Sum);
-                    Assert.AreEqual(1, dataPoints.First().Count);
-                    Assert.AreEqual(1.0M, dataPoints.First().Average, 0.01M);
-                });
-                var writerTask = Task.Run(async () =>
-                {
-                    startReading.Set();
-                    await Task.Delay(50);
+                    var now = DateTime.UtcNow;
+                    var data = new MetricDataBuffer();
+                    var startReading = new ManualResetEventSlim();
+                    var finishedWriting = new ManualResetEventSlim();
 
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    finishedWriting.Set();
-                });
-                var secondReader = Task.Run(async () =>
-                {
-                    finishedWriting.Wait();
+                    var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
 
-                    var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
+                    var firstReaderTask = Task.Run(async () =>
+                    {
+                        startReading.Set();
 
-                    Assert.AreEqual(2, dataPoints.Count());
-                    Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints.Last().Timestamp);
-                    Assert.AreEqual(1, dataPoints.Last().Min);
-                    Assert.AreEqual(5, dataPoints.Last().Max);
-                    Assert.AreEqual(6, dataPoints.Last().Sum);
-                    Assert.AreEqual(2, dataPoints.Last().Count);
-                    Assert.AreEqual(3.0M, dataPoints.Last().Average, 0.01M);
-                });
+                        var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
+                        Assert.AreEqual(1, dataPoints.Count());
+                        Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
+                        Assert.AreEqual(1, dataPoints.First().Min);
+                        Assert.AreEqual(1, dataPoints.First().Max);
+                        Assert.AreEqual(1, dataPoints.First().Sum);
+                        Assert.AreEqual(1, dataPoints.First().Count);
+                        Assert.AreEqual(1.0M, dataPoints.First().Average, 0.01M);
+                    });
+                    var writerTask = Task.Run(async () =>
+                    {
+                        startReading.Set();
+                        await Task.Delay(50);
 
-                await Task.WhenAll(firstReaderTask, writerTask, secondReader);
+
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                        // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+
+                        finishedWriting.Set();
+                    });
+                    var secondReader = Task.Run(async () =>
+                    {
+                        finishedWriting.Wait();
+
+                        var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
+
+                        Assert.AreEqual(2, dataPoints.Count());
+                        Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints.Last().Timestamp);
+                        Assert.AreEqual(1, dataPoints.Last().Min);
+                        Assert.AreEqual(5, dataPoints.Last().Max);
+                        Assert.AreEqual(6, dataPoints.Last().Sum);
+                        Assert.AreEqual(2, dataPoints.Last().Count);
+                        Assert.AreEqual(3.0M, dataPoints.Last().Average, 0.01M);
+                    });
+
+                    await Task.WhenAll(firstReaderTask, writerTask, secondReader);
+                }
+                Assert.AreEqual(0, objectPool.InUse);
             }
             finally
             {
-                sut?.Dispose();
                 if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
                 {
                     Directory.Delete(tempFolder, true);
@@ -634,25 +685,26 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             }
         }
 
-        private static (string, FileMetricsStore, AggregatingMetricsClient) CreateFileMetricStore()
+        private static (string, FileMetricsStore, AggregatingMetricsClient, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore()
         {
             var storeName = Guid.NewGuid().ToString();
             var storeFolderPath = Path.Combine(Path.GetTempPath(), storeName);
-            (var metricStore, var metricsClient) = CreateFileMetricStore(storeFolderPath);
+            (var metricStore, var metricsClient, var objectPool) = CreateFileMetricStore(storeFolderPath);
 
-            return (storeFolderPath, metricStore, metricsClient);
+            return (storeFolderPath, metricStore, metricsClient, objectPool);
         }
 
-        private static (FileMetricsStore, AggregatingMetricsClient) CreateFileMetricStore(string storeFolderPath)
+        private static (FileMetricsStore, AggregatingMetricsClient, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore(string storeFolderPath)
         {
             var config = new MetricsStoreConfiguration
             {
                 FileStorePath = storeFolderPath
             };
             var logger = new Mock<ILogger>();
-            var fileFactory = new SegmentFileFactory(config, logger.Object);
+            var objectPool = new ObjectPoolWrapper<MetricBucketBuffer>(new MetricBufferPooledPolicy());
+            var fileFactory = new SegmentFileFactory(config, objectPool, logger.Object);
             var fileCache = new SegmentFileCache(fileFactory, logger.Object);
-            var accessFactory = new SegmentFileAccessFactory(fileCache, logger.Object);
+            var accessFactory = new SegmentFileAccessFactory(fileCache, objectPool, logger.Object);
             var metricsClient = new AggregatingMetricsClient();
             var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient, logger.Object);
             var catalogService = new InMemoryCatalogService();
@@ -661,7 +713,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
             var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
 
-            return (store, metricsClient);
+            return (store, metricsClient, objectPool);
         }
 
         private static (string, Mock<ISegmentFileAccessCache>, FileMetricsStore) CreateFileMetricStoreWithError()

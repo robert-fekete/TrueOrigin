@@ -1,5 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.IO;
+using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
@@ -7,6 +8,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     {
         private readonly FileStream fileStream;
         private readonly SegmentFileHeaderSerializerV1 headerSerializer;
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private readonly string filePath;
         private readonly DateTime fileDate;
         private readonly ILogger logger;
@@ -15,6 +17,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         // TODO Use object pool for MetricBucketBuffer
         public SegmentFileStreamWriter(FileStream fileStream,
                                        SegmentFileHeaderSerializerV1 headerSerializer,
+                                       IObjectPool<MetricBucketBuffer> bucketPool,
                                        string filePath,
                                        DateTime fileDate,
                                        int batchSize,
@@ -22,6 +25,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         {
             this.fileStream = fileStream;
             this.headerSerializer = headerSerializer;
+            this.bucketPool = bucketPool;
             this.filePath = filePath;
             this.fileDate = fileDate;
             this.logger = logger;
@@ -46,7 +50,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 
                 for (int bufferOffset = 0; bufferOffset < readCount; bufferOffset += Header.RecordSize)
                 {
-                    var bucket = new MetricBucketBuffer();
+                    var bucket = bucketPool.Get();
                     bucket.Deserialize(buffer.AsSpan(bufferOffset, Header.RecordSize));
 
                     buckets.Add((bucket, offset + bufferOffset));
