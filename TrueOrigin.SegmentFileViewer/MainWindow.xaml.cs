@@ -7,14 +7,15 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace CsvViewer
 {
     public partial class MainWindow : Window
     {
-        private const int SEGMENT_FILE_RECORD_SIZE = 48;
-        private const int SEGMENT_FILE_HEADER_SIZE = 22;
-        private const int SEGMENT_FILE_RECORDS_START = 22;
+        private const int SEGMENT_FILE_RECORD_SIZE = MetricBucketBuffer.TOTAL_SIZE;
+        private const int SEGMENT_FILE_HEADER_SIZE = SegmentFileHeaderV1.HEADER_SIZE;
+        private const int SEGMENT_FILE_RECORDS_START = SEGMENT_FILE_HEADER_SIZE;
         private const int PAGE_SIZE = 100;
         private string filePath = @"D:\TrueOrigin\Store\bucket_1m\TestNS\Metrics_Client\20250506.bin";
 
@@ -53,43 +54,68 @@ namespace CsvViewer
             ReadSegmentFile();
         }
 
-        private (DataTable, DataTable, DataTable, DataTable) LoadSegmentFile(string path)
+        private (DataTable, DataTable, DataTable) LoadSegmentFile(string path)
         {
             var headerTable = new DataTable();
             var headerByteTable = new DataTable();
+            var headerBytePaddingTable = new DataTable();
             headerTable.Columns.Add("Version");
             headerTable.Columns.Add("Is Committed");
+            headerTable.Columns.Add("Is Sealed");
+            headerTable.Columns.Add("Reserved");
             headerTable.Columns.Add("RecordSize");
             headerTable.Columns.Add("Last Bucket Start");
             headerTable.Columns.Add("Last Bucket Offset");
             headerTable.Columns.Add("Records in last bucket");
+            headerBytePaddingTable.Columns.Add("Header terminator");
+            headerBytePaddingTable.Columns.Add("Padding 1");
+            headerBytePaddingTable.Columns.Add("Padding 2");
             headerByteTable.Columns.Add("Version", typeof(string));
             headerByteTable.Columns.Add("Is Committed", typeof(string));
+            headerByteTable.Columns.Add("Is Sealed", typeof(string));
+            headerByteTable.Columns.Add("Reserved", typeof(string));
             headerByteTable.Columns.Add("RecordSize", typeof(string));
             headerByteTable.Columns.Add("Last Bucket Start", typeof(string));
             headerByteTable.Columns.Add("Last Bucket Offset", typeof(string));
             headerByteTable.Columns.Add("Records in last bucket", typeof(string));
+            //headerByteTable.Columns.Add("Header terminator", typeof(string));
+            //headerByteTable.Columns.Add("Padding 1", typeof(string));
+            //headerByteTable.Columns.Add("Padding 2", typeof(string));
 
             using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                {
+                var buffer = new byte[SEGMENT_FILE_HEADER_SIZE];
+                var readCount = fileStream.Read(buffer, 0, buffer.Length);
+                var headerValues = new List<object>();
+                var headerByteValues = new List<string>();
+                var headerBytePaddingValues = new List<string>();
+                var garbage = new List<object>();
+                var offset = 0;
+                offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // Version
+                offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // IsCommitted
+                offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // IsSealed
+                offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // Reserved
+                offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Record Size
+                offset = ReadDateTime(buffer, offset, readCount, headerValues, headerByteValues); // Last bucket start
+                offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Last bucket offset
+                offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Number of records in last bucket
 
-                    var buffer = new byte[SEGMENT_FILE_HEADER_SIZE];
-                    var readCount = fileStream.Read(buffer, 0, buffer.Length);
-                    var headerValues = new List<object>();
-                    var headerByteValues = new List<string>();
-                    var offset = 0;
-                    offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // Version
-                    offset = ReadByte(buffer, offset, readCount, headerValues, headerByteValues); // IsCommitted
-                    offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Record Size
-                    offset = ReadDateTime(buffer, offset, readCount, headerValues, headerByteValues); // Last bucket start
-                    offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Last bucket offset
-                    offset = ReadInt(buffer, offset, readCount, headerValues, headerByteValues); // Number of records in last bucket
+                offset = ReadLong(buffer, offset, readCount, garbage, headerBytePaddingValues); // Header terminator
+                offset = ReadLong(buffer, offset, readCount, garbage, headerBytePaddingValues); // Padding
+                offset = ReadLong(buffer, offset, readCount, garbage, headerBytePaddingValues); // Padding
 
-                    headerTable.Rows.Add(headerValues.ToArray());
-                    headerByteTable.Rows.Add(headerByteValues.ToArray());
-                }
+                headerTable.Rows.Add(headerValues.ToArray());
+                headerByteTable.Rows.Add(headerByteValues.ToArray());
+                headerBytePaddingTable.Rows.Add(headerBytePaddingValues.ToArray());
 
+                return (headerTable, headerByteTable, headerBytePaddingTable);
+            }
+        }
+
+        public (DataTable, DataTable) LoadSegmentFileData(string filePath)
+        {
+            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
                 var dataTable = new DataTable();
                 var dataByteTable = new DataTable();
                 dataTable.Columns.Add("UTC Timestamp");
@@ -135,9 +161,8 @@ namespace CsvViewer
 
                 PageNumberTextBlock.Text = $"{currentPageStart} - {currentPageStart + dataTable.Rows.Count}";
 
-                return (headerTable, headerByteTable, dataTable, dataByteTable);
+                return (dataTable, dataByteTable);
             }
-
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
@@ -147,9 +172,11 @@ namespace CsvViewer
 
         private void ReadSegmentFile()
         {
-            (var headerTable, var headerByteTable, var dataTable, var dataByteTable) = LoadSegmentFile(filePath);
+            (var headerTable, var headerByteTable, var headerBytePaddingTable) = LoadSegmentFile(filePath);
+            (var dataTable, var dataByteTable) = LoadSegmentFileData(filePath);
             HeaderGrid.ItemsSource = headerTable.DefaultView;
             HeaderByteGrid.ItemsSource = headerByteTable.DefaultView;
+            HeaderBytePaddingGrid.ItemsSource = headerBytePaddingTable.DefaultView;
             DataGrid.ItemsSource = dataTable.DefaultView;
             DataByteGrid.ItemsSource = dataByteTable.DefaultView;
         }
