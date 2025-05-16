@@ -9,6 +9,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly IParser<MetricBucketBuffer> recordParser = new RecordParser();
         private readonly IParser<DateTime> dateParser = new DateParser();
 
+        private readonly MemoryMappedFile memoryMappedFile; // This class doesn't own the mmf object!
         private readonly int fileBeginning;
         private readonly int bufferSize;
         private readonly string filePath;
@@ -16,7 +17,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly byte[] buffer;
 
         private MemoryMappedViewAccessor accessor;
-        private MemoryMappedFile memoryMappedFile;
 
         private volatile bool isDisposed = false;
 
@@ -114,7 +114,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             Interlocked.Exchange(ref accessor, null!)?.Dispose();
-            Interlocked.Exchange(ref memoryMappedFile, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

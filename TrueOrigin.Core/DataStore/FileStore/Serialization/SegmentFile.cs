@@ -13,9 +13,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         private readonly DateTime fileDate;
         private readonly ILogger logger;
 
+        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private FileStream fileStream;
         private SegmentFileHeaderSerializerV1 headerSerializer;
-        private readonly IObjectPool<MetricBucketBuffer> bucketPool;
+        private MemoryMappedFile? memoryMappedFile;
+
+        private long previousFileSize;
         private volatile bool isDisposed = false;
 
         public SegmentFile(SegmentFileHeaderSerializerV1 headerSerializer,
@@ -77,8 +80,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 
             logger.LogTrace($"File Stream size when opening reader: {fileStream.Length}");
             logger.LogInfo($"Creating full reader for segment file: {FilePath}");
-            // TODO: Check if fileStream.Length/header.LastBucketStart has changed and only create a new mmf it it did.
-            var memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
+
+            // Only map the file again if the length has changed
+            if (memoryMappedFile is null || previousFileSize != fileStream.Length)
+            {
+                memoryMappedFile?.Dispose();
+                memoryMappedFile = MemoryMappedFile.CreateFromFile(fileStream, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, true);
+                previousFileSize = fileStream.Length;
+            }
+
             var reader = createReadercallback(memoryMappedFile);
 
             return reader;
@@ -92,6 +102,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
             }
 
             Interlocked.Exchange(ref headerSerializer, null!)?.Dispose();
+            Interlocked.Exchange(ref memoryMappedFile, null!)?.Dispose();
             Interlocked.Exchange(ref fileStream, null!)?.Dispose();
 
             isDisposed = true;
