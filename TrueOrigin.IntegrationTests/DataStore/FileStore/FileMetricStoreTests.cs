@@ -15,6 +15,32 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore
     public class FileMetricStoreTests
     {
         [TestMethod]
+        public async Task Query_ShouldReturnNothing_IfNoDataExists()
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut, var metricsClient) = CreateFileMetricStore();
+
+                var now = DateTime.UtcNow;
+
+                var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
+
+                Assert.AreEqual(0, dataPoints.Count());
+                metricsClient.Dump();
+            }
+            finally
+            {
+                sut?.Dispose();
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
         public async Task Query_ShouldReturnNothing_IfAllMetricsAreInLastBucket()
         {
             var tempFolder = string.Empty;

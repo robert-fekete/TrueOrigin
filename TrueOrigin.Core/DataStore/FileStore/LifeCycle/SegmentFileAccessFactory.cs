@@ -22,7 +22,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         {
             await logger.LogDebugAsync($"Creating aggregator for {key}", cancellationToken);
 
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, true, cancellationToken);
             try
             {
                 if (optionalFile.IsEmpty)
@@ -46,7 +46,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         public async Task<Optional<IMetricReader>> TryCreateMetricReader(SegmentFileKey key, CancellationToken cancellationToken)
         {
             await logger.LogDebugAsync($"Creating reader for {key}", cancellationToken);
-            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, cancellationToken);
+            var optionalFile = await segmentFileCache.TryGetSegmentFile(key, false, cancellationToken);
 
             try
             {

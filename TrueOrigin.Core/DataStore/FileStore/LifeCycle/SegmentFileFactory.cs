@@ -8,7 +8,7 @@ using TrueOrigin.Core.DataStore.FileStore.Validation;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
-    internal class SegmentFileFactory
+    internal class SegmentFileFactory : ISegmentFileFactory
     {
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
         private readonly MetricsStoreConfiguration config;
@@ -56,6 +56,15 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             headerSerializer.LoadHeader();
 
             return segmentFile;
+        }
+
+        public bool Exists(SegmentFileKey key)
+        {
+            var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
+            var folderPath = GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
+            var filePath = Path.Combine(folderPath, fileName);
+
+            return File.Exists(filePath);
         }
 
         private static void ValidateSegmentFile(SegmentFile segmentFile, DateTime segmentFileDate)

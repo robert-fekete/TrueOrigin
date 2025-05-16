@@ -11,10 +11,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private const int MAX_RETRY = 3;
 
         private readonly ConcurrentCache<SegmentFileKey, SegmentFile> cache;
-        private readonly SegmentFileFactory factory;
+        private readonly ISegmentFileFactory factory;
         private readonly ILogger logger;
 
-        public SegmentFileCache(SegmentFileFactory factory, ILogger logger)
+        public SegmentFileCache(ISegmentFileFactory factory, ILogger logger)
         {
             this.factory = factory;
             this.logger = logger;
@@ -24,8 +24,13 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
         // TODO: Make this class own the key->path conversion and make the cache key the filepath
         // This way we can fetch segment files through the cache via the file path
-        public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, CancellationToken cancellationToken)
+        public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, bool createIfDoesntExist, CancellationToken cancellationToken)
         {
+            if (!createIfDoesntExist && !factory.Exists(key))
+            {
+                return Optional.Empty<ReferenceCounted<SegmentFile>.Lease>();
+            }
+
             for (int currentRetry = 1; currentRetry <= MAX_RETRY; currentRetry++)
             {
                 var optionalLease = await cache.TryGetItem(key, cancellationToken);

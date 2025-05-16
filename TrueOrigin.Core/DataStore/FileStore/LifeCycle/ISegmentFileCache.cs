@@ -6,6 +6,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {
     internal interface ISegmentFileCache : IDisposable
     {
-        Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, CancellationToken cancellationToken);
+        Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, bool createIfDoesntExist, CancellationToken cancellationToken);
     }
 }
