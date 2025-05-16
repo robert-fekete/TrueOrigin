@@ -59,10 +59,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             throw new InvalidOperationException($"Couldn't create an aggregator for {key}");
         }
 
-        // TODO cache this for 15 mins
-        // Update: Think about it, do I need this? Segment file is cached and caching the reader for 15 mins would mean the memory mapped file 
-        // (and the content we can access) isn't updated for 15 mins. This way we will have at least 15 mins of delay when querying.
-        //
         // TODO: This method might not make any sense. Other then creating the SegmentFileKey and the retry, it doesn't do anything
         // This could also move to a different class? MetricReaderFactory? 
         public async Task<Optional<IMetricReader>> TryGetReader(string @namespace, string topic, BucketSize bucketSize, DateTime segmentFileDate, CancellationToken cancellationToken)
@@ -72,18 +68,11 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            // TODO Add exception handling to all Retry loops
-            for (int currentRetry = 1; currentRetry <= MAX_RETRY; currentRetry++)
-            {
-                var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
-                // This can be tricky to retry. Maybe the file doesn't exist, maybe it was just disposed
-                // Although the segment file cache only returns empty if we couldn't get the file 3 times, so probably not something we can recover from
-                var optionalFile = await accessFactory.TryCreateMetricReader(key, cancellationToken);  
+            // No need to retry this - it only returns empty if the file doesn't exist (Disposed segment file is retried in the cache)
+            var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
+            var optionalFile = await accessFactory.TryCreateMetricReader(key, cancellationToken);  
 
-                return optionalFile;
-            }
-
-            return Optional.Empty<IMetricReader>();
+            return optionalFile;
         }
 
         public void Dispose()
