@@ -98,7 +98,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public async Task Seal(CancellationToken cancellationToken)
         {
             await logger.LogInfoAsync($"Sealing segment file: {filePath}", cancellationToken);
-            await CreateNewBucket(fileDate.AddDays(1), cancellationToken);
+            headerSerializer.SealFile();
         }
 
         public async Task CreateNewBucket(DateTime bucketStart, CancellationToken cancellationToken)

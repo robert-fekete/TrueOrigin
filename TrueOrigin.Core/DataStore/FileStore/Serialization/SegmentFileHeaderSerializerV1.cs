@@ -8,9 +8,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
     {
         public static readonly byte[] HEADER_TERMINATOR = new byte[] { 0xC0, 0xFF, 0xEE, 0xB0, 0x0B, 0x1E };
 
-        private const int IS_COMMITTED_POSITION = 1;
-        private const int LAST_BUCKET_POSITION = 8;
-        private const int NUMBER_OF_RECORDS_POSITION = 20;
+        private const int IS_COMMITTED_OFFSET = 1;
+        private const int IS_SEALED_OFFSET = 2;
+        private const int LAST_BUCKET_OFFSET = 8;
+        private const int NUMBER_OF_RECORDS_OFFSET  = 20;
 
         private readonly string filePath;
         private readonly ILogger logger;
@@ -35,28 +36,36 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
         public void IncrementNumberOfRecordsInLastBucket(int increment)
         {
             byte isCommitted = 0; // IsCommitted = false
-            accessor.Write(IS_COMMITTED_POSITION, isCommitted);
+            accessor.Write(IS_COMMITTED_OFFSET, isCommitted);
             try
             {
                 var newNumberOfRecords = header.NumberOfRecordsInLastBucket + increment;
 
                 BinaryPrimitives.WriteInt32BigEndian(buffer, newNumberOfRecords);
-                accessor.WriteArray(NUMBER_OF_RECORDS_POSITION, buffer, 0, 4);
+                accessor.WriteArray(NUMBER_OF_RECORDS_OFFSET, buffer, 0, 4);
             }
             finally
             {
                 isCommitted = 1; // IsCommitted = true
-                accessor.Write(IS_COMMITTED_POSITION, isCommitted);
+                accessor.Write(IS_COMMITTED_OFFSET, isCommitted);
                 accessor.Flush();
             }
 
             LoadHeader();
         }
 
+        public void SealFile()
+        {
+            var nextDate = GetHeader().LastBucketStart.Date.AddDays(1);
+            var endOfFile = GetHeader().EndOfData;
+            accessor.Write(IS_SEALED_OFFSET, 1);
+            UpdateLastBucket(nextDate, endOfFile, 0);
+        }
+
         public void UpdateLastBucket(DateTime lastBucketStart, int lastBucketOffset, int numberOfBucketsInLastBucket)
         {
             byte isCommitted = 0; // IsCommitted = false
-            accessor.Write(IS_COMMITTED_POSITION, isCommitted);
+            accessor.Write(IS_COMMITTED_OFFSET, isCommitted);
             try
             {
                 // TODO: It'd be nice if this used the SegmentFileHeaderV1 class - we are having header
@@ -64,12 +73,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
                 BinaryPrimitives.WriteInt64BigEndian(buffer.AsSpan(0, 8), lastBucketStart.Ticks);
                 BinaryPrimitives.WriteInt32BigEndian(buffer.AsSpan(8, 4), lastBucketOffset);
                 BinaryPrimitives.WriteInt32BigEndian(buffer.AsSpan(12, 4), numberOfBucketsInLastBucket);
-                accessor.WriteArray(LAST_BUCKET_POSITION, buffer, 0, 16);
+                accessor.WriteArray(LAST_BUCKET_OFFSET, buffer, 0, 16);
             }
             finally
             {
                 isCommitted = 1; // IsCommitted = true
-                accessor.Write(IS_COMMITTED_POSITION, isCommitted);
+                accessor.Write(IS_COMMITTED_OFFSET, isCommitted);
                 accessor.Flush();
             }
 
