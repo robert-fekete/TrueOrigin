@@ -238,7 +238,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Record at 454 has incorrect size:";
+                var expectedPrefix = "Record at 480 has incorrect size:";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }

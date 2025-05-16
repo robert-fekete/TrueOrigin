@@ -26,7 +26,7 @@ namespace TrueOrigin.Tooling.Utils
                 destination.Write(buffer, 0, 2);
 
                 // Adding new metadata
-                buffer[0] = filePath.Contains("sealed") ? (byte)1 : (byte)0; // IsSealed
+                buffer[0] = filePath.Contains("sealed.bin") ? (byte)1 : (byte)0; // IsSealed
                 buffer[1] = 0; // Reserved
                 destination.Write(buffer, 0, 2);
 
@@ -52,8 +52,8 @@ namespace TrueOrigin.Tooling.Utils
 
                 while (source.Position < source.Length)
                 {
-                    source.Read(buffer, 0, MetricBucketBuffer.TOTAL_SIZE);
-                    destination.Write(buffer, 0, MetricBucketBuffer.TOTAL_SIZE);
+                    var bytesRead = source.Read(buffer, 0, MetricBucketBuffer.TOTAL_SIZE);
+                    destination.Write(buffer, 0, bytesRead);
                 }
             }
 

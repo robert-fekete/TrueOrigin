@@ -127,3 +127,4 @@ FakesAssemblies/
 # Custom
 Backlog.cs
 *.secret
+OldTestFiles
