@@ -3,6 +3,7 @@ using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Diagnostics.CodeAnalysis;
 using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Catalog.Database;
 using TrueOrigin.Core.Catalog.Database.Component;
@@ -18,6 +19,7 @@ using TrueOrigin.Core.MetricsClient;
 
 namespace TrueOrigin.Core
 {
+    [ExcludeFromCodeCoverage]
     public static class ServiceCollectionExtensions
     {
         public static void RegisterMetricsServices(this IServiceCollection services, IConfigurationSection config)

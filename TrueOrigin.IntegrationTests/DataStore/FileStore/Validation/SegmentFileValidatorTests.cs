@@ -15,7 +15,27 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
         public TestContext TestContext { get; set; }
 
         [TestMethod]
-        public void ValidFile_ShouldReturnSuccess()
+        public void ValidFile_ShouldReturnSuccess_WhenEmptyFile()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Correct_with_empty_file.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            var file = factory.GetSegmentFileObject(filePath, segmentFileDate);
+        }
+
+        [TestMethod]
+        public void ValidFile_ShouldReturnSuccess_WhenSingleRecord()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Correct_with_one_record.bin");
+            var segmentFileDate = new DateTime(2025, 05, 07, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            var file = factory.GetSegmentFileObject(filePath, segmentFileDate);
+        }
+
+        [TestMethod]
+        public void ValidFile_ShouldReturnSuccess_WhenMultipleRecords()
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Correct_with_multiple_buckets_and_metrics.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
@@ -81,21 +101,101 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             });
         }
 
-        //[TestMethod]
-        //public void CorruptedFile_ShouldThrow_WhenHeader_HasIncorrectSize()
-        //{
-        //    var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_size.bin");
-        //    var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
-        //    var factory = CreateValidator();
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenMetadataIsSealedHasInvalidValue()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_issealed_invalid.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
 
-        //    AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
-        //    {
-        //        Assert.AreEqual("Segment file", ex.FileType);
-        //        Assert.AreEqual("Header", ex.FilePart);
-        //        var expectedPrefix = "Header has an incorrect size";
-        //        Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
-        //    });
-        //}
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Header Is Sealed field has incorrect value";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenMetadataIsSealed_IsSetForUnsealedFile()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_issealed_is_one_for_unsealed_file.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Is Sealed is set for a file that is not sealed";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenMetadataIsSealed_IsNotSetForSealedFile()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_metadata_incorrect_issealed_is_zero_for_sealed_file.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Is Sealed is not set for a file that is sealed";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenHeaderTerminator_IsCorrupted()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_corrupted_header_terminator.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Couldn't find header terminator in file";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenPadding_IsCorrupted()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_corrupted_header_padding.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Header padding is corrupted. Garbage at 37";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenHeader_HasIncorrectSize()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_size.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Header has an incorrect size";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
 
         [TestMethod]
         public void CorruptedFile_ShouldThrow_WhenHeader_HasIncorrectRecordSizeValue()
@@ -114,9 +214,9 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
         }
 
         [TestMethod]
-        public void CorruptedFile_ShouldThrow_WhenHeader_HasIncorrectLastBucketStart()
+        public void CorruptedFile_ShouldThrow_WhenHeaderLastBucketSize_IsDifferentThanFileDate_WhenUnsealedFile()
         {
-            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_start.bin");
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_start_for_unsealed.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
@@ -124,7 +224,23 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
-                var expectedPrefix = "Last Bucket Start is incorrect";
+                var expectedPrefix = "Last Bucket Start is incorrect: For Unsealed files ";
+                Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
+            });
+        }
+
+        [TestMethod]
+        public void CorruptedFile_ShouldThrow_WhenHeader_WhenHeaderLastBucketSize_IsNotNextDay_WhenSealedFile()
+        {
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_incorrect_last_bucket_start_for_sealed.bin");
+            var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
+            var factory = CreateFactory();
+
+            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            {
+                Assert.AreEqual("Segment file", ex.FileType);
+                Assert.AreEqual("Header", ex.FilePart);
+                var expectedPrefix = "Last Bucket Start is incorrect: For Sealed files ";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
@@ -196,7 +312,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
         [TestMethod]
         public void CorruptedFile_ShouldThrow_WhenHeader_NumberOfItemsIsSmallerThanTheAmountOfRecordsInLastBucket()
         {
-            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_no_records_too_small.bin");
+            var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_header_number_of_records_too_small.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
@@ -204,7 +320,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
-                var expectedPrefix = "Data found after end of file at 480.";
+                var expectedPrefix = "Inconsistent header fields. Last bucket offset + number of items should add up to the file size";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }

@@ -4,7 +4,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {
     internal class SegmentFileHeaderV1 : ISegmentFileHeader
     {
-        private const int HEADER_DATA_SIZE = 1 + 1 + 1 + 1 + 4 + 8 + 4 + 4;
+        public const int HEADER_DATA_SIZE = 1 + 1 + 1 + 1 + 4 + 8 + 4 + 4;
         public const int HEADER_SIZE = HEADER_DATA_SIZE + 6 + 18;
         public int Size => HEADER_DATA_SIZE;
         public byte Version { get; private set; }

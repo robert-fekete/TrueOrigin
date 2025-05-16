@@ -39,22 +39,47 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
         {
             var offset = 0;
 
-            (offset, var header) = ValidateHeader(offset);
+            var terminatorOffset = FindHeaderTerminator();
+            (offset, var header) = ValidateHeader(terminatorOffset);
+            offset = ValidatePadding(offset);
 
             offset = ValidateSealedData(offset, header);
 
             ValidateLastBucket(offset, header);
         }
 
-        private (int Offset, (int RecordSize, DateTime LastBucketStart, int LastBucketOffset, int ItemsInLastBucket)) ValidateHeader(int startOffset)
+        private int FindHeaderTerminator()
         {
-            var header = reader.ReadRaw(startOffset, SegmentFileHeaderV1.HEADER_SIZE, out var fileOffset);
-            // TODO Implement header size validation after padding is added. I can append a 10101 pattern after the header
-            // before the padding so I know where it ends
-            //if (header.Length != SegmentFileHeaderV1.HEADER_SIZE)
-            //{
-            //    throw CreateException(HEADER_NAME, $"Header has an incorrect size: {header.Length}");
-            //}
+            var header = reader.ReadRaw(0, 100, out var _);
+            for(int i = 0; i < header.Length; i++)
+            {
+                var terminatorFound = true;
+                for(int j = 0; j < SegmentFileHeaderSerializerV1.HEADER_TERMINATOR.Length; j++)
+                {
+                    if (header[i + j] != SegmentFileHeaderSerializerV1.HEADER_TERMINATOR[j])
+                    {
+                        terminatorFound = false;
+                        break;
+                    }
+                }
+
+                if (terminatorFound)
+                {
+                    return i;
+                }
+            }
+
+            throw CreateException(HEADER_NAME, "Couldn't find header terminator in file");
+        }
+
+        private (int Offset, (int RecordSize, DateTime LastBucketStart, int LastBucketOffset, int ItemsInLastBucket)) ValidateHeader(int headerSize)
+        {
+            if (headerSize != SegmentFileHeaderV1.HEADER_DATA_SIZE)
+            {
+                throw CreateException(HEADER_NAME, $"Header has an incorrect size: {headerSize}");
+            }
+
+            var header = reader.ReadRaw(0, headerSize, out var fileOffset);
             var version = header[0];
             if (version > 1)
             {
@@ -86,23 +111,38 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
 
             (offset, var lastBucketStartTicks) = ReadLong(offset, header);
             var lastBucketStart = new DateTime(lastBucketStartTicks, DateTimeKind.Utc);
-            if (lastBucketStart != DateTime.MinValue && (lastBucketStart.Date != segmentFileDate && lastBucketStart.Date != segmentFileDate.AddDays(1)))
-            {
-                throw CreateException(HEADER_NAME, $"Last Bucket Start is incorrect: {lastBucketStart.Date} should be {segmentFileDate} or the next day");
-            }
 
             (offset, var lastBucketOffset) = ReadInt(offset, header);
+            ValidateIsSealed(isSealed, lastBucketOffset);
+            ValidateLastBucketOffset(lastBucketOffset);
+            ValidateLastBucketStart(isSealed, lastBucketStart);
 
             (offset, var itemsInLastBucket) = ReadInt(offset, header);
             if (itemsInLastBucket < 0)
             {
                 throw CreateException(HEADER_NAME, $"Number of Items in last bucket is incorrect: {itemsInLastBucket}");
             }
-
-            // Doing this at the end, so I don't mess up the content of the current buffer
-            ValidateLastBucketOffset(lastBucketOffset);
+            var expectedFileSize = lastBucketOffset + itemsInLastBucket * recordSize;
+            if (expectedFileSize != reader.Length)
+            {
+                throw CreateException(HEADER_NAME, $"Inconsistent header fields. Last bucket offset + number of items should add up to the file size: {expectedFileSize} != {reader.Length} (file size)");
+            }
 
             return (fileOffset, (recordSize, lastBucketStart, lastBucketOffset, itemsInLastBucket));
+        }
+
+        private int ValidatePadding(int offset)
+        {
+            var padding = reader.ReadRaw(offset + 6, 18, out var newOffset); // +6 for the terminator
+            for (int i = 0; i < 18; i++)
+            {
+                if (padding[i] != 0) 
+                {
+                    throw CreateException(HEADER_NAME, $"Header padding is corrupted. Garbage at {i + offset + 6} in file");
+                }
+            }
+
+            return newOffset;
         }
 
         private int ValidateSealedData(int offset, (int RecordSize, DateTime LastBucketStart, int LastBucketOffset, int ItemsInLastBucket) header)
@@ -139,10 +179,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
                 var record = ValidateRecord(recordBytes, header, recordOffset, true);
             }
 
-            if (offset < reader.Length)
-            {
-                throw CreateException(HEADER_NAME, $"Data found after end of file at {offset}. {header.ItemsInLastBucket} must be incorrect");
-            }
+            // Disabling for now - We explicitly validate the file size using the last bucket offset, number of items and 
+            // record size earlier
+            //if (offset < reader.Length)
+            //{
+            //    throw CreateException(HEADER_NAME, $"Data found after end of file at {offset}. {header.ItemsInLastBucket} must be incorrect");
+            //}
         }
 
         private (DateTime BucketStart, long MetricDefinitionId, long Min, long Max, long Sum, long Count) ValidateRecord(ReadOnlySpan<byte> recordBytes, (int RecordSize, DateTime LastBucketStart, int LastBucketOffset, int ItemsInLastBucket) header, int recordOffset, bool isLastBucket)
@@ -203,6 +245,37 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
             if (lastBucketOffset > reader.Length)
             {
                 throw CreateException(HEADER_NAME, $"Last Bucket Offset is larger than the file: {lastBucketOffset} > {reader.Length}");
+            }
+        }
+
+        private void ValidateIsSealed(byte isSealed, int lastBucketOffset)
+        {
+            if (isSealed == 0 && lastBucketOffset == reader.Length)
+            {
+                // Empty files are okay not to be sealed
+                if (reader.Length != SegmentFileHeaderV1.HEADER_SIZE)
+                {
+                    throw CreateException(HEADER_NAME, $"Is Sealed is not set for a file that is sealed: {lastBucketOffset} == {reader.Length}");
+                }
+            }
+            if (isSealed == 1 && lastBucketOffset != reader.Length)
+            {
+                throw CreateException(HEADER_NAME, $"Is Sealed is set for a file that is not sealed: {lastBucketOffset} != {reader.Length}");
+            }
+        }
+
+        private void ValidateLastBucketStart(byte isSealed, DateTime lastBucketStart)
+        {
+            if (lastBucketStart != DateTime.MinValue)
+            {
+                if (isSealed == 0 && lastBucketStart.Date != segmentFileDate)
+                {
+                    throw CreateException(HEADER_NAME, $"Last Bucket Start is incorrect: For Unsealed files {lastBucketStart.Date} should be {segmentFileDate}");
+                }
+                if (isSealed == 1 && lastBucketStart.Date != segmentFileDate.AddDays(1))
+                {
+                    throw CreateException(HEADER_NAME, $"Last Bucket Start is incorrect: For Sealed files {lastBucketStart.Date} should be {segmentFileDate.AddDays(1)}");
+                }
             }
         }
 
