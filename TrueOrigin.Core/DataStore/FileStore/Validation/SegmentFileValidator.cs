@@ -33,8 +33,6 @@ namespace TrueOrigin.Core.DataStore.FileStore.Validation
             this.segmentFileDate = segmentFileDate;
         }
 
-        // TODO Check if the segment file is "sealed" (last bucket is 00:00 next day and offset is end of file)
-        // Probably this is not the place for it
         internal void Validate()
         {
             var offset = 0;
