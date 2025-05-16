@@ -12,10 +12,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private static readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private const int MAX_RETRY = 3;
 
-        private readonly ConcurrentCache<SegmentFileKey, IMetricAggregator> cache;
         private readonly IMetricsClient metricsClient;
         private readonly ILogger logger;
         
+        private ConcurrentCache<SegmentFileKey, IMetricAggregator> cache;
         private ISegmentFileAccessFactory accessFactory;
 
         private volatile bool isDisposed = false;
@@ -83,8 +83,8 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
             }
 
             metricsClient.Emit("Disposed", INSTANCE_NAME, DEFAULT, 1);
-            cache.MaskAllForDisposal();
             Interlocked.Exchange(ref accessFactory, null!)?.Dispose();
+            Interlocked.Exchange(ref cache, null!)?.Dispose();
 
             isDisposed = true;
             GC.SuppressFinalize(this);

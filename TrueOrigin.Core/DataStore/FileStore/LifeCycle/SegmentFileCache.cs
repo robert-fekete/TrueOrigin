@@ -10,9 +10,10 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private static readonly TimeSpan TIME_TO_LIVE = TimeSpan.FromMinutes(15);
         private const int MAX_RETRY = 3;
 
-        private readonly ConcurrentCache<SegmentFileKey, SegmentFile> cache;
         private readonly ISegmentFileFactory factory;
         private readonly ILogger logger;
+
+        private ConcurrentCache<SegmentFileKey, SegmentFile> cache;
 
         public SegmentFileCache(ISegmentFileFactory factory, ILogger logger)
         {
@@ -51,7 +52,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 
         public void Dispose()
         {
-            cache.MaskAllForDisposal();
+            Interlocked.Exchange(ref cache, null!)?.Dispose();
 
             GC.SuppressFinalize(this);
         }

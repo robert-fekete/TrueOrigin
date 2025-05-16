@@ -4,7 +4,7 @@ using System.Collections.Concurrent;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Cache
 {
-    internal class ConcurrentCache<TKey, TValue>
+    internal class ConcurrentCache<TKey, TValue> : IDisposable
         where TKey : notnull
         where TValue : IDisposable
     {
@@ -13,16 +13,29 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
         private readonly ILogger logger;
         private readonly ConcurrentDictionary<TKey, CacheEntry<Lazy<Task<ReferenceCounted<TValue>>>>> cache = new();
 
-        // TODO! Add a Timer to evict entries periodically
-        public ConcurrentCache(TimeSpan timeToLive, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
+        private Timer timer;
+
+        private volatile bool isDisposed;
+        public ConcurrentCache(TimeSpan timeToLive, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger) 
+            :this(timeToLive, TimeSpan.FromMinutes(5), valueFactory, logger)
+        { }
+
+        public ConcurrentCache(TimeSpan timeToLive, TimeSpan cleanupInterval, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
         {
             this.timeToLive = timeToLive;
             this.valueFactory = valueFactory;
             this.logger = logger;
+
+            timer = new Timer(Cleanup, null, cleanupInterval, cleanupInterval);
         }
 
         public async Task<Optional<ReferenceCounted<TValue>.Lease>> TryGetItem(TKey key, CancellationToken cancellationToken)
         {
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+
             var entry = cache.GetOrAdd(key, k =>
             {
                 var lazy = new Lazy<Task<ReferenceCounted<TValue>>>(() => CreateReferenceCountedValue(k, cancellationToken), LazyThreadSafetyMode.ExecutionAndPublication);
@@ -52,7 +65,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
                 return Optional.Of(lease);
             }
 
-            // Already disposed
+            // Already disposed - Let's wait for the logs, but this code should never be hit
             await logger.LogWarningAsync($"Couldn't get lease from {refCounted.GetType().Name} for key {key}. It was disposed.", cancellationToken);
             await logger.LogTraceAsync($"Trying to remove disposed object from cache", cancellationToken);
             if (!cache.TryRemove(key, out _))
@@ -63,13 +76,38 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
             return Optional.Empty<ReferenceCounted<TValue>.Lease>();
         }
 
-        internal void MaskAllForDisposal()
+        private void MarkAllForDisposal()
         {
             foreach(var entry in cache.Values)
             {
-                if (entry.Item.Value.IsCompletedSuccessfully)
+                DisposeValue(entry.Item.Value);
+            }
+        }
+
+        private void DisposeValue(Task<ReferenceCounted<TValue>> value)
+        {
+            if (value.IsCompletedSuccessfully)
+            {
+                value.Result.MarkForDisposal();
+            }
+        }
+
+        private void Cleanup(object? state)
+        {
+            var expired = new List<KeyValuePair<TKey, CacheEntry<Lazy<Task<ReferenceCounted<TValue>>>>>>();
+            foreach(var kvp in cache)
+            {
+                if (kvp.Value.IsExpired())
                 {
-                    entry.Item.Value.Result.MarkForDisposal();
+                    expired.Add(kvp);
+                }
+            }
+
+            foreach (var kvp in expired)
+            {
+                if (cache.TryRemove(kvp))
+                {
+                    DisposeValue(kvp.Value.Item.Value);
                 }
             }
         }
@@ -78,6 +116,20 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
         {
             var value = await valueFactory(key, cancellationToken);
             return new ReferenceCounted<TValue>(value);
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            Interlocked.Exchange(ref timer, null!)?.Dispose();
+            MarkAllForDisposal();
+
+            isDisposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }
