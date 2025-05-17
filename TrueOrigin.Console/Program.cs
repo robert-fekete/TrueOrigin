@@ -65,9 +65,9 @@ namespace TrueOrigin.Console
             {
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
                 await service.Insert(data, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
-                await service.Insert(data, CancellationToken.None);
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
+                await service.Insert(data, CancellationToken.None);
+                data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
                 await service.Insert(data, CancellationToken.None);
                 data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
                 await service.Insert(data, CancellationToken.None);
@@ -96,7 +96,8 @@ namespace TrueOrigin.Console
                 set.Add(item.Timestamp);
                 System.Console.WriteLine($"  {item}");
             }
-            System.Console.WriteLine($"{total} metrics were read");
+            var expected = (maxCount - 4) * 2;
+            System.Console.WriteLine($"{total} metrics were read. Expected: {expected}");
 
             var hourBucketStart = new DateTime(now.Year, now.Month, now.Day, now.Hour, 00, 00);
             //var result2 = await service.Query("TestNS", "Metrics Client", hourBucketStart.AddHours(-1), hourBucketStart.AddHours(3), BucketSize.Size1h, cancellationToken);
