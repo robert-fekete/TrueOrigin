@@ -1,8 +1,8 @@
 using Common.Primitives.Log;
 using Moq;
 using TrueOrigin.Core;
+using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.Core.Configuration;
-using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
 using TrueOrigin.Core.DataStore.FileStore.ObjectPool;

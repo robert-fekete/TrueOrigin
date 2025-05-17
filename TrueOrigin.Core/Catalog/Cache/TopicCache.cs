@@ -1,8 +1,9 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using TrueOrigin.Core.Cache.DatabaseBacked;
 using TrueOrigin.Core.Catalog;
 
-namespace TrueOrigin.Core.DataStore.Cache
+namespace TrueOrigin.Core.Catalog.Cache
 {
     internal class TopicCache : IInitializable
     {

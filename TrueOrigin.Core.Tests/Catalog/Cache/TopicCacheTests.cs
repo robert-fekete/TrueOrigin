@@ -2,10 +2,12 @@
 using Common.Primitives.Log;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using TrueOrigin.Core.Cache.DatabaseBacked;
 using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.IntegrationTests.Helpers;
 
-namespace TrueOrigin.Core.DataStore.Cache.Tests
+namespace TrueOrigin.Core.Tests.Catalog.Cache
 {
     [TestClass]
     public class TopicCacheTests

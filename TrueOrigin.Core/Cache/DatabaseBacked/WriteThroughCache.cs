@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.Collections.Concurrent;
 
-namespace TrueOrigin.Core.DataStore.Cache
+namespace TrueOrigin.Core.Cache.DatabaseBacked
 {
     internal class WriteThroughCache<TKey, TEntry, TValue> : ICache<TKey, TValue>
         where TKey : struct
@@ -33,7 +33,7 @@ namespace TrueOrigin.Core.DataStore.Cache
 
         public async Task<TValue> GetValue(TKey key, CancellationToken cancellationToken)
         {
-            var value = keyToValue.GetOrAdd(key, k => 
+            var value = keyToValue.GetOrAdd(key, k =>
             {
                 return new Lazy<Task<TValue>>(() => CreateEntry(k, cancellationToken), LazyThreadSafetyMode.ExecutionAndPublication);
             });

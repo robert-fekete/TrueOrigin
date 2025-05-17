@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Core.DataStore.Cache
+﻿namespace TrueOrigin.Core.Cache.DatabaseBacked
 {
     internal interface ICache<TKey, TValue>
         where TKey : struct

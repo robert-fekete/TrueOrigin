@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.Collections.Concurrent;
 
-namespace TrueOrigin.Core.DataStore.Cache
+namespace TrueOrigin.Core.Cache.DatabaseBacked
 {
     internal class ReadThroughCache<TKey, TEntry, TValue> : ICache<TKey, TValue>
         where TKey : struct

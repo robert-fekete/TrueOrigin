@@ -5,9 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using System.Xml.Linq;
 using TrueOrigin.Core;
+using TrueOrigin.Core.Cache.DatabaseBacked;
 using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.Core.Catalog.Database.Component;
-using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.Cache

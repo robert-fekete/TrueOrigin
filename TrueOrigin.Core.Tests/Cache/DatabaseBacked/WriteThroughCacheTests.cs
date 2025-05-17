@@ -1,8 +1,9 @@
 ﻿using Common.Primitives.Log;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using TrueOrigin.Core.Cache.DatabaseBacked;
 
-namespace TrueOrigin.Core.DataStore.Cache.Tests
+namespace TrueOrigin.Core.Tests.Cache.DatabaseBacked
 {
     [TestClass()]
     public class WriteThroughCacheTests
