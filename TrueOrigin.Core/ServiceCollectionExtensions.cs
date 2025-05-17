@@ -53,15 +53,15 @@ namespace TrueOrigin.Core
         }
         public static void RegisterCatalogDatabase(this IServiceCollection services, IConfigurationSection config)
         {
-            services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
+            services.RegisterDatabaseConfig<MetricsDb>(config.GetSection("Database"));
 
             services.AddSingleton<Catalog.Database.QueryFactory>();
             services.AddSingleton<TopicDatabaseComponent>();
             services.AddSingleton<MetricDefinitionDatabaseComponent>();
             services.AddSingleton<TopicSerializer>();
             services.AddSingleton<MetricDefinitionSerializer>();
-            services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
-            services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<CatalogDb>) });
+            services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
+            services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
         }
     }
 }

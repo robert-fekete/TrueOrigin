@@ -2,7 +2,7 @@
 
 namespace TrueOrigin.Core.Database
 {
-    internal class CatalogDb : IDbType
+    internal class MetricsDb : IDbType
     {
     }
 }

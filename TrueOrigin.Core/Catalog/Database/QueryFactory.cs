@@ -6,37 +6,37 @@ namespace TrueOrigin.Core.Catalog.Database
 {
     internal class QueryFactory
     {
-        internal string CreateInsertMetricDefinitionQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateInsertMetricDefinitionQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericInsertItemQuery(tableDefinition);
         }
 
-        internal string CreateInsertTopicQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateInsertTopicQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericInsertItemQuery(tableDefinition);
         }
 
-        internal string CreateQueryAllMetricDefinitionsQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateQueryAllMetricDefinitionsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQueryAllItemsQuery(tableDefinition);
         }
 
-        internal string CreateQuerySingleMetricDefinitionQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateQuerySingleMetricDefinitionQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQuerySingleItemQuery(tableDefinition);
         }
 
-        internal string CreateQueryAllTopicsQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateQueryAllTopicsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQueryAllItemsQuery(tableDefinition);
         }
 
-        internal string CreateQuerySingleTopicQuery(ITableDefinition<CatalogDb> tableDefinition)
+        internal string CreateQuerySingleTopicQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQuerySingleItemQuery(tableDefinition);
         }
 
-        private string CreateGenericInsertItemQuery(ITableDefinition<CatalogDb> tableDefinition)
+        private string CreateGenericInsertItemQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             var builder = new StringBuilder();
 
@@ -53,7 +53,7 @@ namespace TrueOrigin.Core.Catalog.Database
             return builder.ToString();
         }
 
-        private string CreateGenericQueryAllItemsQuery(ITableDefinition<CatalogDb> tableDefinition)
+        private string CreateGenericQueryAllItemsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             var builder = new StringBuilder();
 
@@ -62,7 +62,7 @@ namespace TrueOrigin.Core.Catalog.Database
             return builder.ToString();
         }
 
-        private void AppendGenericQueryAllItemsQuery(StringBuilder builder, ITableDefinition<CatalogDb> tableDefinition)
+        private void AppendGenericQueryAllItemsQuery(StringBuilder builder, ITableDefinition<MetricsDb> tableDefinition)
         {
             builder.Append($"SELECT ");
             builder.Append($"ID, ");
@@ -70,7 +70,7 @@ namespace TrueOrigin.Core.Catalog.Database
             builder.Append($" FROM {tableDefinition.TableName} ");
         }
 
-        private string CreateGenericQuerySingleItemQuery(ITableDefinition<CatalogDb> tableDefinition)
+        private string CreateGenericQuerySingleItemQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             var builder = new StringBuilder();
 

@@ -10,13 +10,13 @@ namespace TrueOrigin.Core.Catalog.Database.Component
 {
     internal class MetricDefinitionDatabaseComponent
     {
-        private readonly IDatabaseExecutor<CatalogDb> databaseExecutor;
+        private readonly IDatabaseExecutor<MetricsDb> databaseExecutor;
         private readonly QueryFactory queryFactory;
         private readonly MetricDefinitionSerializer serializer;
         private readonly MetricDefinitionTableDefinition tableDefinition;
         private readonly ILogger logger;
 
-        public MetricDefinitionDatabaseComponent(IDatabaseExecutor<CatalogDb> databaseExecutor,
+        public MetricDefinitionDatabaseComponent(IDatabaseExecutor<MetricsDb> databaseExecutor,
                                                  QueryFactory queryFactory,
                                                  MetricDefinitionSerializer serializer,
                                                  MetricDefinitionTableDefinition tableDefinition,

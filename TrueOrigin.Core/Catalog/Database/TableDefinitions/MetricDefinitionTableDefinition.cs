@@ -3,7 +3,7 @@ using TrueOrigin.Core.Database;
 
 namespace TrueOrigin.Core.Catalog.Database.TableDefinitions
 {
-    internal class MetricDefinitionTableDefinition : ITableDefinition<CatalogDb>
+    internal class MetricDefinitionTableDefinition : ITableDefinition<MetricsDb>
     {
         public string TableName => "METRIC_DEFINITIONS";
         public IReadOnlyCollection<ColumnDefinition> Columns => new ColumnDefinition[]

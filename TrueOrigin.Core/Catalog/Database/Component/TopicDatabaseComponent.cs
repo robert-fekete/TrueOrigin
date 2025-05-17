@@ -10,13 +10,13 @@ namespace TrueOrigin.Core.Catalog.Database.Component
 {
     internal class TopicDatabaseComponent
     {
-        private readonly IDatabaseExecutor<CatalogDb> databaseExecutor;
+        private readonly IDatabaseExecutor<MetricsDb> databaseExecutor;
         private readonly QueryFactory queryFactory;
         private readonly TopicSerializer serializer;
         private readonly TopicTableDefinition tableDefinition;
         private readonly ILogger logger;
 
-        public TopicDatabaseComponent(IDatabaseExecutor<CatalogDb> databaseExecutor,
+        public TopicDatabaseComponent(IDatabaseExecutor<MetricsDb> databaseExecutor,
                                       QueryFactory queryFactory,
                                       TopicSerializer serializer,
                                       TopicTableDefinition tableDefinition,
