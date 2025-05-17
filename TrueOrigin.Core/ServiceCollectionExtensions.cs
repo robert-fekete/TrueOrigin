@@ -12,9 +12,8 @@ using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore;
-using TrueOrigin.Core.DataStore.FileStore;
-using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
-using TrueOrigin.Core.DataStore.FileStore.Validation;
+using TrueOrigin.Core.DataStore.LifeCycle;
+using TrueOrigin.Core.DataStore.Validation;
 using TrueOrigin.Core.MetricsClient;
 
 namespace TrueOrigin.Core

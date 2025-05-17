@@ -11,10 +11,13 @@
 
   <ItemGroup>
     <Compile Remove="coveragereport\**" />
+    <Compile Remove="OldTestFiles\**" />
     <Compile Remove="TestResults\**" />
     <EmbeddedResource Remove="coveragereport\**" />
+    <EmbeddedResource Remove="OldTestFiles\**" />
     <EmbeddedResource Remove="TestResults\**" />
     <None Remove="coveragereport\**" />
+    <None Remove="OldTestFiles\**" />
     <None Remove="TestResults\**" />
   </ItemGroup>
 

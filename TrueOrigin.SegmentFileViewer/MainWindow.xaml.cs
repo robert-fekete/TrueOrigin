@@ -7,7 +7,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.DataStore.Serialization;
 
 namespace CsvViewer
 {

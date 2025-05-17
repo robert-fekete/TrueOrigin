@@ -1,5 +1,5 @@
 ﻿using System.Buffers.Binary;
-using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.DataStore.Serialization;
 
 namespace TrueOrigin.Tooling.Utils
 {

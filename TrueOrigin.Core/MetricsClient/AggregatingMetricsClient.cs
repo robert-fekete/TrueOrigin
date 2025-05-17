@@ -1,6 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics;
-using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.DataStore.Serialization;
 
 namespace TrueOrigin.Core.MetricsClient
 {
