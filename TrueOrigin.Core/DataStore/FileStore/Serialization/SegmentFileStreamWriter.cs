@@ -1,6 +1,6 @@
 ﻿using Common.Primitives.Log;
 using System.IO;
-using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
+using TrueOrigin.Core.ObjectPool;
 
 namespace TrueOrigin.Core.DataStore.FileStore.Serialization
 {

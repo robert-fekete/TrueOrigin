@@ -3,8 +3,8 @@ using Moq;
 using TrueOrigin.Core;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
-using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
+using TrueOrigin.Core.ObjectPool;
 
 namespace TrueOrigin.IntegrationTests.DataStore.FileStore.LifeCycle
 {

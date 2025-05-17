@@ -9,6 +9,7 @@ using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.ObjectPool;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.FileStore

@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using Microsoft.Extensions.ObjectPool;
 
-namespace TrueOrigin.Core.DataStore.FileStore.ObjectPool
+namespace TrueOrigin.Core.ObjectPool
 {
     internal class ObjectPoolWrapper<T> : IObjectPool<T> where T : class
     {

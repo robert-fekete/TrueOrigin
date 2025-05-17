@@ -3,9 +3,9 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
-using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.DataStore.FileStore.Validation;
+using TrueOrigin.Core.ObjectPool;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {

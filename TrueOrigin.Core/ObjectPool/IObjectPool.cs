@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Core.DataStore.FileStore.ObjectPool
+﻿namespace TrueOrigin.Core.ObjectPool
 {
     internal interface IObjectPool<T>
     {

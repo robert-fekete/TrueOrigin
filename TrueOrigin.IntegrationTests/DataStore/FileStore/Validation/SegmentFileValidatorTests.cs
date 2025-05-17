@@ -2,9 +2,9 @@
 using Moq;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.FileStore.LifeCycle;
-using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 using TrueOrigin.Core.Exceptions;
+using TrueOrigin.Core.ObjectPool;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.FileStore.Validation
