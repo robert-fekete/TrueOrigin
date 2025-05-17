@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.Cache;
+using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.DataStore.Validation;
 using TrueOrigin.Core.ObjectPool;
@@ -12,14 +13,14 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
     internal class SegmentFileFactory : ISegmentFileFactory
     {
         private static readonly string FILE_NAME_FORMAT = "{0:yyyyMMdd}.bin";
-        private readonly MetricsStoreConfiguration config;
+        private readonly SegmentFilePathResolver pathResolver;
         private readonly IObjectPool<MetricBucketBuffer> bucketPool;
         private readonly ILogger logger;
         private readonly byte[] emptyHeader;
 
-        public SegmentFileFactory(MetricsStoreConfiguration config, IObjectPool<MetricBucketBuffer> bucketPool, ILogger logger)
+        public SegmentFileFactory(SegmentFilePathResolver pathResolver, IObjectPool<MetricBucketBuffer> bucketPool, ILogger logger)
         {
-            this.config = config;
+            this.pathResolver = pathResolver;
             this.bucketPool = bucketPool;
             this.logger = logger;
 
@@ -29,7 +30,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
         public async Task<SegmentFile> Create(SegmentFileKey key, CancellationToken cancellationToken)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
-            string folderPath = GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
+            string folderPath = pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
             if (!Directory.Exists(folderPath))
             {
                 Directory.CreateDirectory(folderPath);
@@ -64,7 +65,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
         public bool Exists(SegmentFileKey key)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
-            var folderPath = GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
+            var folderPath = pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
             var filePath = Path.Combine(folderPath, fileName);
 
             return File.Exists(filePath);
@@ -91,49 +92,6 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
             using (var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 stream.Write(emptyHeader, 0, emptyHeader.Length);
-            }
-        }
-
-        private string GetFolderPath(string @namespace, string topic, BucketSize bucketSize)
-        {
-            var bucketName = GetBucketName(bucketSize);
-            var folderPath = Path.Combine(config.FileStorePath, bucketName, Normalize(@namespace), Normalize(topic));
-            return folderPath;
-        }
-
-        // TODO!: Use TopicID and MetricDefinitionID, this is too slow for the hot path
-        // Or at least cache it or store it in the DB
-        private string Normalize(string value)
-        {
-            var normalized = value.Replace(' ', '_');
-            foreach (var c in Path.GetInvalidFileNameChars())
-            {
-                if (normalized.Contains(c))
-                {
-                    normalized = normalized.Replace(c, '_');
-                }
-            }
-            foreach (var c in Path.GetInvalidPathChars())
-            {
-                if (normalized.Contains(c))
-                {
-                    normalized = normalized.Replace(c, '_');
-                }
-            }
-
-            return normalized;
-        }
-
-        private string GetBucketName(BucketSize bucketSize)
-        {
-            switch (bucketSize)
-            {
-                case BucketSize.Size1m: return "bucket_1m";
-                case BucketSize.Size5m: return "bucket_5m";
-                case BucketSize.Size1h: return "bucket_1h";
-                case BucketSize.Size12h: return "bucket_12h";
-                case BucketSize.Size1d: return "bucket_1d";
-                default: throw new InvalidOperationException($"Unsupported bucket size: {bucketSize}");
             }
         }
     }

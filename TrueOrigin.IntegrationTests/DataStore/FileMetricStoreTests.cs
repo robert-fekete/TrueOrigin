@@ -6,6 +6,7 @@ using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.LifeCycle;
 using TrueOrigin.Core.DataStore.ObjectPool;
+using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.Core.MetricsClient;
@@ -703,7 +704,8 @@ namespace TrueOrigin.IntegrationTests.DataStore
             };
             var logger = new Mock<ILogger>();
             var objectPool = new ObjectPoolWrapper<MetricBucketBuffer>(new MetricBufferPooledPolicy());
-            var fileFactory = new SegmentFileFactory(config, objectPool, logger.Object);
+            var pathResolver = new SegmentFilePathResolver(config);
+            var fileFactory = new SegmentFileFactory(pathResolver, objectPool, logger.Object);
             var fileCache = new SegmentFileCache(fileFactory, logger.Object);
             var accessFactory = new SegmentFileAccessFactory(fileCache, objectPool, logger.Object);
             var metricsClient = new AggregatingMetricsClient();
