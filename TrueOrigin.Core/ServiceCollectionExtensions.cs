@@ -15,6 +15,7 @@ using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.LifeCycle;
 using TrueOrigin.Core.DataStore.ObjectPool;
 using TrueOrigin.Core.DataStore.PathResolution;
+using TrueOrigin.Core.DataStore.PathResolution.Database;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.DataStore.Validation;
 using TrueOrigin.Core.MetricsClient;
@@ -28,7 +29,7 @@ namespace TrueOrigin.Core
         public static void RegisterMetricsServices(this IServiceCollection services, IConfigurationSection config)
         {
             services.RegisterConfig<MetricsStoreConfiguration>(config);
-            services.RegisterCatalogDatabase(config);
+            services.RegisterMetricsDatabase(config);
 
             services.AddSingleton<ICatalogService, CatalogService>();
 
@@ -51,7 +52,8 @@ namespace TrueOrigin.Core
 
             services.AddSingleton<IMetricsClient, AggregatingMetricsClient>();
         }
-        public static void RegisterCatalogDatabase(this IServiceCollection services, IConfigurationSection config)
+
+        public static void RegisterMetricsDatabase(this IServiceCollection services, IConfigurationSection config)
         {
             services.RegisterDatabaseConfig<MetricsDb>(config.GetSection("Database"));
 
@@ -62,6 +64,8 @@ namespace TrueOrigin.Core
             services.AddSingleton<MetricDefinitionSerializer>();
             services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
             services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
+
+            services.RegisterDatabaseComponent<MetricsDb, PathSegmentEntry, PathSegmentSerializer, PathSegmentTableDefinition>();
         }
     }
 }

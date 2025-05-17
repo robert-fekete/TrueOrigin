@@ -16,7 +16,6 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
     [TestClass]
     public class CacheTests
     {
-        // TODO add test where I create a new cache instance after GetId and call GetId/GetValue on the new instance
         [TestMethod]
         public async Task TopicCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
         {
@@ -319,7 +318,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
                             .Build();
 
             var services = new ServiceCollection();
-            services.RegisterCatalogDatabase(config.GetSection("Test"));
+            services.RegisterMetricsDatabase(config.GetSection("Test"));
             var logger = new Mock<ILogger>();
             services.AddSingleton(logger.Object);
 

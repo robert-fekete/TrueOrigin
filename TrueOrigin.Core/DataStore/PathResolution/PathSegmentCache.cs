@@ -73,7 +73,7 @@ namespace TrueOrigin.Core.DataStore.PathResolution
                 }
             }
 
-            return normalized;
+            return normalized.Trim('_');
         }
 
         public async Task InitAsync(CancellationToken cancellationToken)

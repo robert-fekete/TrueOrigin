@@ -704,7 +704,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             };
             var logger = new Mock<ILogger>();
             var objectPool = new ObjectPoolWrapper<MetricBucketBuffer>(new MetricBufferPooledPolicy());
-            var pathSegmentService = new PathSegmentService();
+            var pathSegmentService = new InMemoryPathSegmentService();
             var pathSegmentCache = new PathSegmentCache(pathSegmentService, logger.Object);
             var pathResolver = new SegmentFilePathResolver(config, pathSegmentCache);
             var fileFactory = new SegmentFileFactory(pathResolver, objectPool, logger.Object);

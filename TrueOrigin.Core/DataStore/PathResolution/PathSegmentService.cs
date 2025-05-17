@@ -1,19 +1,33 @@
-﻿namespace TrueOrigin.Core.DataStore.PathResolution
+﻿using Common.Database;
+using Common.Primitives.Log;
+using TrueOrigin.Core.Database;
+
+namespace TrueOrigin.Core.DataStore.PathResolution
 {
     internal class PathSegmentService : IPathSegmentService
     {
         private readonly Dictionary<(string, string), PathSegmentEntry> cache = new();
-        public Task<PathSegmentEntry> CreatePathSegment(string @namespace, string topic, string segment, CancellationToken cancellation)
-        {
-            var entry = new PathSegmentEntry(1, @namespace, topic, segment);
-            cache[(@namespace, topic)] = entry;
+        private IDatabaseComponent<MetricsDb, PathSegmentEntry> databaseComponent;
+        private ILogger logger;
 
-            return Task.FromResult(entry);
+        public PathSegmentService(IDatabaseComponent<MetricsDb, PathSegmentEntry> databaseComponent, ILogger logger)
+        {
+            this.databaseComponent = databaseComponent;
+            this.logger = logger;
         }
 
-        public Task<IEnumerable<PathSegmentEntry>> GetAllPathSegments(CancellationToken cancellation)
+        public async Task<PathSegmentEntry> CreatePathSegment(string @namespace, string topic, string segment, CancellationToken cancellation)
         {
-            return Task.FromResult<IEnumerable<PathSegmentEntry>>(cache.Values);
+            var item = new PathSegmentEntry(-1, @namespace, topic, segment);
+            await databaseComponent.CreateItemAsync(item, cancellation);
+
+            return item;
+        }
+
+        public async Task<IEnumerable<PathSegmentEntry>> GetAllPathSegments(CancellationToken cancellation)
+        {
+            var items = await databaseComponent.GetAllItemsAsync(cancellation);
+            return items;
         }
     }
 }
