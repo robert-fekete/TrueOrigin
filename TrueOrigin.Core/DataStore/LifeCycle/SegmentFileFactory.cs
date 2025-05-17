@@ -30,7 +30,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
         public async Task<SegmentFile> Create(SegmentFileKey key, CancellationToken cancellationToken)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
-            string folderPath = pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
+            string folderPath = await pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize, cancellationToken);
             if (!Directory.Exists(folderPath))
             {
                 Directory.CreateDirectory(folderPath);
@@ -62,10 +62,10 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
             return segmentFile;
         }
 
-        public bool Exists(SegmentFileKey key)
+        public async Task<bool> Exists(SegmentFileKey key, CancellationToken cancellation)
         {
             var fileName = string.Format(FILE_NAME_FORMAT, key.SegmentFileDate);
-            var folderPath = pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize);
+            var folderPath = await pathResolver.GetFolderPath(key.Namespace, key.Topic, key.BucketSize, cancellation);
             var filePath = Path.Combine(folderPath, fileName);
 
             return File.Exists(filePath);

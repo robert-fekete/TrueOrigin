@@ -1,64 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 using TrueOrigin.Core.Configuration;
-using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace TrueOrigin.Core.DataStore.PathResolution
 {
     internal class SegmentFilePathResolver
     {
         private readonly MetricsStoreConfiguration config;
+        private readonly PathSegmentCache cache;
+        private readonly Dictionary<BucketSize, string> roots;
 
-        public SegmentFilePathResolver(MetricsStoreConfiguration config)
+        public SegmentFilePathResolver(MetricsStoreConfiguration config, PathSegmentCache cache)
         {
             this.config = config;
+            this.cache = cache;
+            roots = new()
+            {
+                { BucketSize.Size1m, Path.Combine(this.config.FileStorePath, "bucket_1m") },
+                { BucketSize.Size5m, Path.Combine(this.config.FileStorePath, "bucket_5m") },
+                { BucketSize.Size1h, Path.Combine(this.config.FileStorePath, "bucket_1h") },
+                { BucketSize.Size12h, Path.Combine(this.config.FileStorePath, "bucket_12h") },
+                { BucketSize.Size1d, Path.Combine(this.config.FileStorePath, "bucket_1d") },
+            };
         }
 
-        public string GetFolderPath(string @namespace, string topic, BucketSize bucketSize)
+        public async Task<string> GetFolderPath(string @namespace, string topic, BucketSize bucketSize, CancellationToken cancellation)
         {
-            var bucketName = GetBucketName(bucketSize);
-            var folderPath = Path.Combine(config.FileStorePath, bucketName, Normalize(@namespace), Normalize(topic));
+            var root = roots[bucketSize];
+            var segment = await cache.GetSegment(@namespace, topic, cancellation);
+            var folderPath = Path.Combine(root, segment);
             return folderPath;
-        }
-
-        // TODO!: Use TopicID and MetricDefinitionID, this is too slow for the hot path
-        // Or at least cache it or store it in the DB
-        private string Normalize(string value)
-        {
-            var normalized = value.Replace(' ', '_');
-            foreach (var c in Path.GetInvalidFileNameChars())
-            {
-                if (normalized.Contains(c))
-                {
-                    normalized = normalized.Replace(c, '_');
-                }
-            }
-            foreach (var c in Path.GetInvalidPathChars())
-            {
-                if (normalized.Contains(c))
-                {
-                    normalized = normalized.Replace(c, '_');
-                }
-            }
-
-            return normalized;
-        }
-
-        private string GetBucketName(BucketSize bucketSize)
-        {
-            switch (bucketSize)
-            {
-                case BucketSize.Size1m: return "bucket_1m";
-                case BucketSize.Size5m: return "bucket_5m";
-                case BucketSize.Size1h: return "bucket_1h";
-                case BucketSize.Size12h: return "bucket_12h";
-                case BucketSize.Size1d: return "bucket_1d";
-                default: throw new InvalidOperationException($"Unsupported bucket size: {bucketSize}");
-            }
         }
     }
 }

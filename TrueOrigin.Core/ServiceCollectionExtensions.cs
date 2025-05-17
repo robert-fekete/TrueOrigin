@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;
 using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Catalog.Cache;
-using TrueOrigin.Core.Catalog.Database;
 using TrueOrigin.Core.Catalog.Database.Component;
 using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
@@ -14,8 +13,12 @@ using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.Database;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.LifeCycle;
+using TrueOrigin.Core.DataStore.ObjectPool;
+using TrueOrigin.Core.DataStore.PathResolution;
+using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.DataStore.Validation;
 using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.ObjectPool;
 
 namespace TrueOrigin.Core
 {
@@ -33,7 +36,11 @@ namespace TrueOrigin.Core
             services.AddSingleton<MetricDefinitionCache>(new[] {typeof(IInitializable)});
 
             services.AddSingleton<BucketStartTimeConverter>();
+            services.AddSingleton<SegmentFilePathResolver>();
             services.AddSingleton<SegmentFileValidator>();
+            services.AddSingleton<MetricBufferPooledPolicy>();
+            services.AddSingleton<IObjectPool<MetricBucketBuffer>>(sp => 
+                    new ObjectPoolWrapper<MetricBucketBuffer>(sp.GetRequiredService<MetricBufferPooledPolicy>()));
             services.AddSingleton<ISegmentFileCache, SegmentFileCache>();
             services.AddSingleton<ISegmentFileFactory, SegmentFileFactory>();
             services.AddSingleton<ISegmentFileSealer, SegmentFileSealer>();

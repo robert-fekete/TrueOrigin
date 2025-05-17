@@ -6,6 +6,6 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
     internal interface ISegmentFileFactory
     {
         Task<SegmentFile> Create(SegmentFileKey key, CancellationToken cancellationToken);
-        bool Exists(SegmentFileKey key);
+        Task<bool> Exists(SegmentFileKey key, CancellationToken cancellation);
     }
 }

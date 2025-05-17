@@ -28,7 +28,8 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
         // This way we can fetch segment files through the cache via the file path
         public async Task<Optional<ReferenceCounted<SegmentFile>.Lease>> TryGetSegmentFile(SegmentFileKey key, bool createIfDoesntExist, CancellationToken cancellationToken)
         {
-            if (!createIfDoesntExist && !factory.Exists(key))
+            var doesExist = await factory.Exists(key, cancellationToken);
+            if (!createIfDoesntExist && !doesExist)
             {
                 return Optional.Empty<ReferenceCounted<SegmentFile>.Lease>();
             }
