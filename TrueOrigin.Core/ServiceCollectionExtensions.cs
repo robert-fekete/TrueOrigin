@@ -11,6 +11,7 @@ using TrueOrigin.Core.Catalog.Database.Component;
 using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
 using TrueOrigin.Core.Configuration;
+using TrueOrigin.Core.Database;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.LifeCycle;
 using TrueOrigin.Core.DataStore.Validation;
@@ -47,7 +48,7 @@ namespace TrueOrigin.Core
         {
             services.RegisterDatabaseConfig<CatalogDb>(config.GetSection("Database"));
 
-            services.AddSingleton<QueryFactory>();
+            services.AddSingleton<Catalog.Database.QueryFactory>();
             services.AddSingleton<TopicDatabaseComponent>();
             services.AddSingleton<MetricDefinitionDatabaseComponent>();
             services.AddSingleton<TopicSerializer>();

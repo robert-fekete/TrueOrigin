@@ -1,5 +1,6 @@
 ﻿using Common.Database;
 using System.Text;
+using TrueOrigin.Core.Database;
 
 namespace TrueOrigin.Core.Catalog.Database
 {

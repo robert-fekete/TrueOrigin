@@ -4,6 +4,7 @@ using Common.Primitives.Log;
 using System.Data.SQLite;
 using TrueOrigin.Core.Catalog.Database.Serializers;
 using TrueOrigin.Core.Catalog.Database.TableDefinitions;
+using TrueOrigin.Core.Database;
 
 namespace TrueOrigin.Core.Catalog.Database.Component
 {

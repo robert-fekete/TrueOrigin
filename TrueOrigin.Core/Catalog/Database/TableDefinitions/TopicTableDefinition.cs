@@ -1,4 +1,5 @@
 ﻿using Common.Database;
+using TrueOrigin.Core.Database;
 
 namespace TrueOrigin.Core.Catalog.Database.TableDefinitions
 {
