@@ -1,12 +1,13 @@
 ﻿using Common.Primitives.Log;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.IntegrationTests.Helpers;
 
-namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
+namespace TrueOrigin.Core.Tests.Cache.Leasing
 {
     [TestClass]
-    public class ConcurrentCacheTests
+    public class LeaseCacheTests
     {
         [TestMethod]
         public async Task Test_Success()
@@ -14,7 +15,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
             var logger = new Mock<ILogger>();
             var value = new Mock<IDisposable>();
             Func<string, CancellationToken, Task<IDisposable>> factory = (k, ct) => Task.FromResult(value.Object);
-            var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
+            var cache = new LeaseCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
 
             var actualValue = await cache.TryGetItem("a", CancellationToken.None);
 
@@ -43,7 +44,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
                     return Task.FromResult(value2.Object);
                 }
             };
-            var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
+            var cache = new LeaseCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
 
             var task1 = Task.Run(async () => await cache.TryGetItem("a", CancellationToken.None));
             var task2 = Task.Run(async () => await cache.TryGetItem("a", CancellationToken.None));
@@ -64,7 +65,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
         //{
         //    var logger = new Mock<ILogger>();
         //    var value = new Mock<IDisposable>();
-            
+
         //    Func<string, CancellationToken, Task<IDisposable>> factory = (k, ct) => Task.FromResult(value.Object);
         //    var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500), factory, logger.Object);
 
@@ -86,7 +87,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
             value.Setup(v => v.Dispose()).Callback(() => disposedEvent.Set());
 
             Func<string, CancellationToken, Task<IDisposable>> factory = (k, ct) => Task.FromResult(value.Object);
-            var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500), factory, logger.Object);
+            var cache = new LeaseCache<string, IDisposable>(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500), factory, logger.Object);
 
             var optionalLease = await cache.TryGetItem("a", CancellationToken.None);
             optionalLease.IfPresent(x => x.Dispose());
@@ -103,7 +104,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
             var value = new Mock<IDisposable>();
 
             Func<string, CancellationToken, Task<IDisposable>> factory = (k, ct) => Task.FromResult(value.Object);
-            var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
+            var cache = new LeaseCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
 
             var optionalLease = await cache.TryGetItem("a", CancellationToken.None);
             cache.Dispose();
@@ -123,13 +124,13 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache.Tests
             var logger = new Mock<ILogger>();
             var value = new Mock<IDisposable>();
             Func<string, CancellationToken, Task<IDisposable>> factory = (k, ct) => Task.FromResult(value.Object);
-            var cache = new ConcurrentCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
+            var cache = new LeaseCache<string, IDisposable>(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10), factory, logger.Object);
 
             cache.Dispose();
 
             await AssertUtils.ThrowsException<ObjectDisposedException>(async () => await cache.TryGetItem("a", CancellationToken.None), ex =>
             {
-                Assert.AreEqual("ConcurrentCache", ex.ObjectName.Substring(0, 15));
+                Assert.AreEqual("LeaseCache", ex.ObjectName.Substring(0, 10));
             });
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Core.DataStore.FileStore.Cache
+﻿namespace TrueOrigin.Core.Cache.Leasing
 {
     class ReferenceCounted<T> where T : IDisposable
     {

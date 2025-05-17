@@ -1,5 +1,6 @@
 ﻿using Common.Core.Utils;
 using Common.Primitives.Log;
+using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
@@ -13,7 +14,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private readonly ISegmentFileFactory factory;
         private readonly ILogger logger;
 
-        private ConcurrentCache<SegmentFileKey, SegmentFile> cache;
+        private LeaseCache<SegmentFileKey, SegmentFile> cache;
 
         public SegmentFileCache(ISegmentFileFactory factory, ILogger logger)
         {

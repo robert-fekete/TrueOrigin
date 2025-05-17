@@ -1,6 +1,6 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
-using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.FileStore.ObjectPool;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 

@@ -1,5 +1,5 @@
 ﻿using Common.Core.Utils;
-using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.Cache.Leasing;
 
 namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
 {

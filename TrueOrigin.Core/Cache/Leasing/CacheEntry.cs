@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Core.DataStore.FileStore.Cache
+﻿namespace TrueOrigin.Core.Cache.Leasing
 {
     internal class CacheEntry<T>
     {

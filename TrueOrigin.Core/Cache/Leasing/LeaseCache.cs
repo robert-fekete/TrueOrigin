@@ -2,9 +2,18 @@
 using Common.Primitives.Log;
 using System.Collections.Concurrent;
 
-namespace TrueOrigin.Core.DataStore.FileStore.Cache
+namespace TrueOrigin.Core.Cache.Leasing
 {
-    internal class ConcurrentCache<TKey, TValue> : IDisposable
+    /// <summary>
+    /// LeaseCache guarantees the following properties
+    /// 1. Self-clean up: Resources clean up after themselves when the last lease is released (ReferenceCounted)
+    /// 2. Never used after disposal: No new lease is given after disposal (ReferenceCounted)
+    /// 3. Only one is created: Only one of instance of the resource is created (Lazy + Task)
+    /// 4. All threads share the same instance
+    /// 5. Instances are periodically evicted: Timer evicts the instance after TTL is over
+    /// 6. Thread-safe: ConcurrentDictionary makes sure accessing the values is thread-safe
+    /// </summary>
+    internal class LeaseCache<TKey, TValue> : IDisposable
         where TKey : notnull
         where TValue : IDisposable
     {
@@ -16,11 +25,12 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
         private Timer timer;
 
         private volatile bool isDisposed;
-        public ConcurrentCache(TimeSpan timeToLive, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger) 
-            :this(timeToLive, TimeSpan.FromMinutes(5), valueFactory, logger)
+
+        public LeaseCache(TimeSpan timeToLive, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
+            : this(timeToLive, TimeSpan.FromMinutes(5), valueFactory, logger)
         { }
 
-        public ConcurrentCache(TimeSpan timeToLive, TimeSpan cleanupInterval, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
+        public LeaseCache(TimeSpan timeToLive, TimeSpan cleanupInterval, Func<TKey, CancellationToken, Task<TValue>> valueFactory, ILogger logger)
         {
             this.timeToLive = timeToLive;
             this.valueFactory = valueFactory;
@@ -78,7 +88,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
 
         private void MarkAllForDisposal()
         {
-            foreach(var entry in cache.Values)
+            foreach (var entry in cache.Values)
             {
                 DisposeValue(entry.Item.Value);
             }
@@ -95,7 +105,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.Cache
         private void Cleanup(object? state)
         {
             var expired = new List<KeyValuePair<TKey, CacheEntry<Lazy<Task<ReferenceCounted<TValue>>>>>>();
-            foreach(var kvp in cache)
+            foreach (var kvp in cache)
             {
                 if (kvp.Value.IsExpired())
                 {

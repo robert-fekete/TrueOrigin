@@ -1,5 +1,5 @@
 ﻿using Common.Primitives.Log;
-using TrueOrigin.Core.DataStore.FileStore.Cache;
+using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.FileStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore.FileStore

@@ -1,5 +1,6 @@
 ﻿using Common.Core.Utils;
 using Common.Primitives.Log;
+using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.FileStore.Cache;
 using TrueOrigin.Core.MetricsClient;
 
@@ -15,7 +16,7 @@ namespace TrueOrigin.Core.DataStore.FileStore.LifeCycle
         private readonly IMetricsClient metricsClient;
         private readonly ILogger logger;
         
-        private ConcurrentCache<SegmentFileKey, IMetricAggregator> cache;
+        private LeaseCache<SegmentFileKey, IMetricAggregator> cache;
         private ISegmentFileAccessFactory accessFactory;
 
         private volatile bool isDisposed = false;
