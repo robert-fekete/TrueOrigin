@@ -1,5 +1,6 @@
 ﻿using Common.Core.Extensions;
 using Common.Core.Log;
+using Common.Core.Utils;
 using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using Microsoft.Extensions.Configuration;
@@ -83,11 +84,18 @@ namespace TrueOrigin.Console
             //await service.Insert(data, CancellationToken.None);
 
             var minuteBucketStart = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-            var result = await service.Query("TestNS", "Metrics Client", minuteBucketStart.AddMinutes(20), minuteBucketStart.AddMinutes((maxCount - 3) * 10), BucketSize.Size1m, cancellationToken);
+            var result = await service.Query("TestNS",
+                                             "Metrics Client",
+                                             minuteBucketStart.AddMinutes(20),
+                                             minuteBucketStart.AddMinutes((maxCount - 3) * 10),
+                                             BucketSize.Size1m,
+                                             Optional.Empty<PagingToken>(),
+                                             100,
+                                             cancellationToken);
             System.Console.WriteLine("Minute results");
             var total = 0L;
             var set = new HashSet<DateTime>();
-            foreach (var item in result)
+            foreach (var item in result.DataPoints)
             {
                 if (!set.Contains(item.Timestamp))
                 {

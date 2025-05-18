@@ -13,7 +13,7 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <DockPanel Margin="10">
+    <StackPanel Margin="10">
         <Grid Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*"/>
@@ -42,5 +42,5 @@
             <DataGrid Grid.Column="0" Grid.Row="4" Name="DataByteGrid" AutoGenerateColumns="True" CanUserAddRows="False" IsReadOnly="True" CellStyle="{StaticResource CellStyle}"/>
             <DataGrid Grid.Column="1" Grid.Row="4" Name="DataGrid" AutoGenerateColumns="True" CanUserAddRows="False" IsReadOnly="True" CellStyle="{StaticResource CellStyle}"/>
         </Grid>
-    </DockPanel>
+    </StackPanel>
 </Window>

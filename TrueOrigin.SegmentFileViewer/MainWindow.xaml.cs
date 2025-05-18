@@ -172,13 +172,19 @@ namespace CsvViewer
 
         private void ReadSegmentFile()
         {
-            (var headerTable, var headerByteTable, var headerBytePaddingTable) = LoadSegmentFile(filePath);
-            (var dataTable, var dataByteTable) = LoadSegmentFileData(filePath);
-            HeaderGrid.ItemsSource = headerTable.DefaultView;
-            HeaderByteGrid.ItemsSource = headerByteTable.DefaultView;
-            HeaderBytePaddingGrid.ItemsSource = headerBytePaddingTable.DefaultView;
-            DataGrid.ItemsSource = dataTable.DefaultView;
-            DataByteGrid.ItemsSource = dataByteTable.DefaultView;
+            try
+            {
+                (var headerTable, var headerByteTable, var headerBytePaddingTable) = LoadSegmentFile(filePath);
+                (var dataTable, var dataByteTable) = LoadSegmentFileData(filePath);
+                HeaderGrid.ItemsSource = headerTable.DefaultView;
+                HeaderByteGrid.ItemsSource = headerByteTable.DefaultView;
+                HeaderBytePaddingGrid.ItemsSource = headerBytePaddingTable.DefaultView;
+                DataGrid.ItemsSource = dataTable.DefaultView;
+                DataByteGrid.ItemsSource = dataByteTable.DefaultView;
+            }
+            catch(Exception ex){
+                MessageBox.Show(ex.Message, "Unhandled Exception", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private int ReadByte(byte[] buffer, int offset, int readCount, List<object> values, List<string> byteValues)
