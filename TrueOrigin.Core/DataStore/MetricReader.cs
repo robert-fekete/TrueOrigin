@@ -26,7 +26,7 @@ namespace TrueOrigin.Core.DataStore
         }
 
         // TODO! implement paging
-        public async Task<IReadOnlyCollection<MetricBucketBuffer>> GetBuckets(DateTime from, DateTime to, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<MetricBucketBuffer>> GetBuckets(DateTime from, DateTime to, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -59,7 +59,7 @@ namespace TrueOrigin.Core.DataStore
             return NO_ITEM_FOUND_POSITION;
         }
 
-        private async Task<IReadOnlyCollection<MetricBucketBuffer>> GetResults(int startIndex, DateTime to, CancellationToken cancellation)
+        private async Task<IReadOnlyList<MetricBucketBuffer>> GetResults(int startIndex, DateTime to, CancellationToken cancellation)
         {
             var result = new List<MetricBucketBuffer>();
 

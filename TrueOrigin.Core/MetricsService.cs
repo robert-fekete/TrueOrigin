@@ -1,4 +1,5 @@
-﻿using TrueOrigin.Core.DataStore;
+﻿using Common.Core.Utils;
+using TrueOrigin.Core.DataStore;
 
 namespace TrueOrigin.Core
 {
@@ -26,10 +27,17 @@ namespace TrueOrigin.Core
             }
         }
 
-        public async Task<IEnumerable<DataPoint>> Query(string @namespace, string topic, DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
+        public async Task<QueryResult> Query(string @namespace,
+                                             string topic,
+                                             DateTime from,
+                                             DateTime to,
+                                             BucketSize bucketSize,
+                                             Optional<PagingToken> pagingToken,
+                                             int pageSize,
+                                             CancellationToken cancellationToken)
         {
-            var result = await metricStore.Query(@namespace, topic, from, to, bucketSize, cancellationToken);
-            return result.OrderBy(dp => dp.Instance).ThenBy(dp => dp.Type).ThenBy(dp => dp.Timestamp);
+            var result = await metricStore.Query(@namespace, topic, from, to, bucketSize, pagingToken, pageSize, cancellationToken);
+            return result;
         }
 
         public void Dispose()

@@ -1,4 +1,5 @@
-﻿using Common.Primitives.Log;
+﻿using Common.Core.Utils;
+using Common.Primitives.Log;
 using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.Core.DataStore.LifeCycle;
 using TrueOrigin.Core.DataStore.Serialization;
@@ -74,25 +75,42 @@ namespace TrueOrigin.Core.DataStore
             throw new OperationFailedException($"Failed to aggregate metric data", innerException);
         }
 
-        public async Task<IEnumerable<DataPoint>> Query(string @namespace, string topic, DateTime from, DateTime to, BucketSize bucketSize, CancellationToken cancellationToken)
+        public async Task<QueryResult> Query(string @namespace,
+                                                        string topic,
+                                                        DateTime from,
+                                                        DateTime to,
+                                                        BucketSize bucketSize,
+                                                        Optional<PagingToken> pagingToken,
+                                                        int pageSize,
+                                                        CancellationToken cancellationToken)
         {
+            (var startDate, var startOffset) = pagingToken.Map(t => (t.Date, t.Offset)).OrElse((from.Date, 0));
             Exception innerException;
             try
             {
                 var results = new List<DataPoint>();
-                for (var iterDate = from.Date; iterDate <= to.Date; iterDate = iterDate.AddDays(1))
+                for (var iterDate = startDate; iterDate <= to.Date; iterDate = iterDate.AddDays(1))
                 {
                     var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, from, to, iterDate, cancellationToken);
-                    foreach (var aggregator in aggregators)
+                    for(int i = startOffset; i < aggregators.Count; i++)
                     {
+                        var aggregator = aggregators[i];
+
                         (var topicId, var instance, var type) = await metricDefinitionCache.GetValue(aggregator.MetricDefinitionId, cancellationToken);
                         var dataPoint = aggregator.ToDataPoint(@namespace, topic, instance, type);
 
                         results.Add(dataPoint);
+
+                        if (results.Count == pageSize)
+                        {
+                            return new QueryResult(results, new PagingToken(iterDate, i + 1));
+                        }
                     }
+
+                    startOffset = 0; // Reset the startOffset, so the subsequent files are read from the start
                 }
 
-                return results;
+                return new QueryResult(results, null);
             }
             catch (ObjectDisposedException ex)
             {
@@ -117,7 +135,7 @@ namespace TrueOrigin.Core.DataStore
             throw new OperationFailedException($"Failed to query metric data", innerException);
         }
 
-        private async Task<IEnumerable<MetricBucketBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
+        private async Task<IReadOnlyList<MetricBucketBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
         {
             IMetricReader? reader = null;
             try
@@ -125,7 +143,7 @@ namespace TrueOrigin.Core.DataStore
                 var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
                 if (optionalReader.IsEmpty)
                 {
-                    return Enumerable.Empty<MetricBucketBuffer>();
+                    return new MetricBucketBuffer[0];
                 }
 
                 reader = optionalReader.Value;
