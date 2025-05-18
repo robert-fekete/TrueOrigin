@@ -69,6 +69,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(0, dataPoints.Count());
+                    Assert.AreEqual(0, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     metricsClient.Dump();
                 }
 
@@ -108,6 +109,8 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                    
                     var dataPoint = dataPoints.First();
                     Assert.AreEqual("Queue Size", dataPoint.Instance);
                     Assert.AreEqual("default", dataPoint.Type);
@@ -163,6 +166,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     var dataPoint = dataPoints.First();
                     Assert.AreEqual("Queue Size", dataPoint.Instance);
                     Assert.AreEqual("default", dataPoint.Type);
@@ -214,6 +218,8 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(2, dataPoints.Count());
+                    Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count()); // Same timestamp, different instance
+                    Assert.AreEqual(2, dataPoints.Select(d => d.Instance).Distinct().Count()); // Same timestamp, different instance
                     var dataPoint = dataPoints.First();
                     Assert.AreEqual("Queue Size", dataPoint.Instance);
                     Assert.AreEqual("default", dataPoint.Type);
@@ -308,6 +314,8 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                     var to = now.AddMinutes(expectedAmount * 10);
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, CancellationToken.None);
+
+                    var dataPoints = result.DataPoints;
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -454,6 +462,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
                     Assert.AreEqual(1, dataPoints.First().Min);
                     Assert.AreEqual(5, dataPoints.First().Max);
@@ -498,6 +507,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
+                    Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
                     Assert.AreEqual(1, dataPoints.First().Min);
                     Assert.AreEqual(1, dataPoints.First().Max);
@@ -517,6 +527,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints2 = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
 
                     Assert.AreEqual(2, dataPoints2.Count());
+                    Assert.AreEqual(2, dataPoints2.Select(d => d.Timestamp).Distinct().Count());
                     Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints2.Last().Timestamp);
                     Assert.AreEqual(1, dataPoints2.Last().Min);
                     Assert.AreEqual(5, dataPoints2.Last().Max);
@@ -600,6 +611,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                         var dataPoints = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, CancellationToken.None);
 
                         Assert.AreEqual(2, dataPoints.Count());
+                        Assert.AreEqual(2, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                         Assert.AreEqual(minuteBucket.AddMinutes(10), dataPoints.Last().Timestamp);
                         Assert.AreEqual(1, dataPoints.Last().Min);
                         Assert.AreEqual(5, dataPoints.Last().Max);
