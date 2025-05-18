@@ -3,7 +3,7 @@ using System.IO.MemoryMappedFiles;
 
 namespace TrueOrigin.Core.DataStore.Serialization
 {
-    internal class SegmentFileMmfReader : IDisposable
+    internal class SegmentFileMmfReader : IDisposable, ISegmentFileMmfReader
     {
         private readonly int recordSize;
         private readonly IParser<MetricBucketBuffer> recordParser = new RecordParser();
@@ -49,6 +49,11 @@ namespace TrueOrigin.Core.DataStore.Serialization
         public string FilePath => filePath;
         public long Length => length;  // It is the same as accessor.Capacity
 
+        public bool IsIndexOutOfFile(int endIndex)
+        {
+            return endIndex * recordSize >= Length;
+        }
+
         public IEnumerable<MetricBucketBuffer> ReadBuckets(int startIndex)
         {
             return ReadRecord(startIndex, recordSize, recordParser);
@@ -64,7 +69,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
             var startOffset = startIndex * recordSize;
             for (var offset = startOffset; offset < length; offset += buffer.Length)
             {
-                var readAsk = (int) Math.Min(length - offset, buffer.Length);
+                var readAsk = (int)Math.Min(length - offset, buffer.Length);
                 var readCount = accessor.ReadArray(offset, buffer, 0, readAsk);
 
                 for (int bufferOffset = 0; bufferOffset < readCount; bufferOffset += recordSize)
@@ -117,11 +122,6 @@ namespace TrueOrigin.Core.DataStore.Serialization
 
             isDisposed = true;
             GC.SuppressFinalize(this);
-        }
-
-        public bool IsLastIndex(int endIndex)
-        {
-            return endIndex * recordSize >= Length;
         }
 
         private interface IParser<T>

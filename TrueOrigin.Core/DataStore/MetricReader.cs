@@ -1,5 +1,4 @@
 ﻿using Common.Primitives.Log;
-using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.Serialization;
 
 namespace TrueOrigin.Core.DataStore
@@ -10,13 +9,13 @@ namespace TrueOrigin.Core.DataStore
 
         private readonly ILogger logger;
 
-        private ReferenceCounted<SegmentFile>.Lease lease;
-        private SegmentFileMmfReader reader;
+        private IDisposable lease;
+        private ISegmentFileMmfReader reader;
 
         private volatile bool isDisposed = false;
 
-        public MetricReader(ReferenceCounted<SegmentFile>.Lease lease,
-                            SegmentFileMmfReader reader,
+        public MetricReader(IDisposable lease,
+                            ISegmentFileMmfReader reader,
                             ILogger logger)
         {
             this.lease = lease;
@@ -93,7 +92,7 @@ namespace TrueOrigin.Core.DataStore
 
         public bool IsDone(int endIndex)
         {
-            return reader.IsLastIndex(endIndex);
+            return reader.IsIndexOutOfFile(endIndex);
         }
 
         public void Dispose()
