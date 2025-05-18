@@ -85,13 +85,16 @@ namespace TrueOrigin.Core.DataStore
                                                         CancellationToken cancellationToken)
         {
             (var startDate, var startOffset) = pagingToken.Map(t => (t.Date, t.Offset)).OrElse((from.Date, 0));
+            var adjustedFrom = timeConverter.CalculateBucketStart(from, bucketSize);
+            var adjustedTo = timeConverter.CalculateBucketStart(to, bucketSize);
+
             Exception innerException;
             try
             {
                 var results = new List<DataPoint>();
                 for (var iterDate = startDate; iterDate <= to.Date; iterDate = iterDate.AddDays(1))
                 {
-                    var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, from, to, iterDate, cancellationToken);
+                    var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, adjustedFrom, adjustedTo, iterDate, cancellationToken);
                     for(int i = startOffset; i < aggregators.Count; i++)
                     {
                         var aggregator = aggregators[i];

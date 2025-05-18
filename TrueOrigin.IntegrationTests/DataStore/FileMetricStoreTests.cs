@@ -453,6 +453,55 @@ namespace TrueOrigin.IntegrationTests.DataStore
         }
 
         [TestMethod]
+        public async Task Query_ShouldReturnResultsBetweenFromAndTo_WhenBucketIsNotOneMinute()  // TODO! How do we return results that are partially in the time range
+        {
+            var tempFolder = string.Empty;
+            FileMetricsStore? sut = null;
+            try
+            {
+                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+
+                using (sut)
+                {
+                    var now = new DateTime(2025, 05, 10, 10, 00, 00, DateTimeKind.Utc);
+                    var data = new MetricDataBuffer();
+
+                    var totalAmount = 5;
+                    for (int i = 0; i < totalAmount; i++)
+                    {
+                        // Last metric is always in the Last Bucket, so it's not queryable
+                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(i), 1);
+                        await sut.Aggregate(data, BucketSize.Size1d, CancellationToken.None);
+                    }
+
+                    // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
+                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(totalAmount), 1);
+                    await sut.Aggregate(data, BucketSize.Size1d, CancellationToken.None);
+
+                    var from = now.AddMinutes(-1);
+                    var to = now.AddDays(totalAmount - 1).AddMinutes(1);
+                    var expectedAmount = totalAmount;
+                    var result = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1d, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
+                    var dataPoints = result.DataPoints;
+
+                    Assert.AreEqual(expectedAmount, dataPoints.Count());
+                    Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
+                    Assert.AreEqual(from.Date, dataPoints.First().Timestamp);
+                    Assert.AreEqual(to.Date, dataPoints.Last().Timestamp);
+                }
+
+                Assert.AreEqual(0, objectPool.InUse);
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempFolder) && Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, true);
+                }
+            }
+        }
+
+        [TestMethod]
         public async Task Query_ShouldReturnResultsBetweenFromAndTo_WhenThereAreDaysWithoutData()
         {
             var tempFolder = string.Empty;
