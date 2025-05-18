@@ -119,6 +119,11 @@ namespace TrueOrigin.Core.DataStore.Serialization
             GC.SuppressFinalize(this);
         }
 
+        public bool IsLastIndex(int endIndex)
+        {
+            return endIndex * recordSize >= Length;
+        }
+
         private interface IParser<T>
         {
             T Parse(ReadOnlySpan<byte> buffer);

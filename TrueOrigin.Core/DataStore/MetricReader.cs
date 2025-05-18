@@ -25,28 +25,33 @@ namespace TrueOrigin.Core.DataStore
 
         }
 
-        // TODO! implement paging
         public async Task<IReadOnlyList<MetricBucketBuffer>> GetBuckets(DateTime from, DateTime to, CancellationToken cancellationToken)
+        {
+            (var result, var endIndex) = await GetBuckets(from, to, 0, int.MaxValue, cancellationToken);
+            return result;
+        }
+
+        public async Task<(IReadOnlyList<MetricBucketBuffer>, int EndIndex)> GetBuckets(DateTime from, DateTime to, int startIndex, int limit, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            var offset = await FindStartOffset(from, cancellationToken);
-            if (offset == NO_ITEM_FOUND_POSITION)
+            var resultIndex = await FindStartOffset(from, startIndex, cancellationToken);
+            if (resultIndex == NO_ITEM_FOUND_POSITION)
             {
-                return new MetricBucketBuffer[0];
+                return (new MetricBucketBuffer[0], (int) reader.Length);
             }
 
-            var results = await GetResults(offset, to, cancellationToken);
+            var results = await GetResults(resultIndex, to, limit, cancellationToken);
             return results;
         }
 
-        private async Task<int> FindStartOffset(DateTime from, CancellationToken cancellationToken)
+        private async Task<int> FindStartOffset(DateTime from, int startIndex, CancellationToken cancellationToken)
         {
-            var index = 0;
-            foreach (var bucketStart in reader.ReadBucketStartDates(0))
+            var index = startIndex;
+            foreach (var bucketStart in reader.ReadBucketStartDates(startIndex))
             {
                 if (bucketStart >= from)
                 {
@@ -59,22 +64,36 @@ namespace TrueOrigin.Core.DataStore
             return NO_ITEM_FOUND_POSITION;
         }
 
-        private async Task<IReadOnlyList<MetricBucketBuffer>> GetResults(int startIndex, DateTime to, CancellationToken cancellation)
+        private async Task<(IReadOnlyList<MetricBucketBuffer>, int EndIndex)> GetResults(int startIndex, DateTime to, int limit, CancellationToken cancellation)
         {
             var result = new List<MetricBucketBuffer>();
 
+            var index = startIndex;
             foreach (var bucket in reader.ReadBuckets(startIndex))
             {
                 if (bucket.BucketStartTimestamp > to)
                 {
+                    await logger.LogDebugAsync($"Reader reached to {to}. Returning early.", cancellation);
                     break;
                 }
 
                 result.Add(bucket);
+                index++;
+
+                if (result.Count == limit)
+                {
+                    await logger.LogDebugAsync($"Reader reached the end of limit {limit}. Returning early.", cancellation);
+                    break;
+                }
             }
 
             await logger.LogInfoAsync($"Reader read {result.Count} buckets", cancellation);
-            return result;
+            return (result, index);
+        }
+
+        public bool IsDone(int endIndex)
+        {
+            return reader.IsLastIndex(endIndex);
         }
 
         public void Dispose()

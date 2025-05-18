@@ -32,8 +32,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 {
                     var now = DateTime.UtcNow;
 
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(0, dataPoints.Count());
                     metricsClient.Dump();
@@ -68,8 +67,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(0, dataPoints.Count());
                     Assert.AreEqual(0, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -109,8 +107,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -171,10 +168,10 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, Optional.Empty<PagingToken>(), 2, CancellationToken.None);
                     dataPoints.AddRange(result.DataPoints);
                     Assert.IsNotNull(result.PagingToken, "Paging token is null after first query");
-                    result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, Optional.Of(result.PagingToken!), 2, CancellationToken.None);
+                    result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, result.PagingToken, 2, CancellationToken.None);
                     dataPoints.AddRange(result.DataPoints);
                     Assert.IsNotNull(result.PagingToken, "Paging token is null after second query");
-                    result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, Optional.Of(result.PagingToken!), 2, CancellationToken.None);
+                    result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, result.PagingToken, 2, CancellationToken.None);
                     dataPoints.AddRange(result.DataPoints);
                     Assert.IsNotNull(result.PagingToken, "Paging token is NOT null after third query");
 
@@ -232,8 +229,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -285,8 +281,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(2, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count()); // Same timestamp, different instance
@@ -337,8 +332,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var to = now.AddMinutes(expectedAmount * 10);
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -384,8 +378,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                     var expectedAmount = 18;
                     var to = oneHourAfterMidnight;
-                    var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, 5, CancellationToken.None);
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -432,8 +425,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var from = minuteBucket.AddMinutes(2 * 10);
                     var to = minuteBucket.AddMinutes((totalAmount - 3) * 10);
                     var expectedAmount = totalAmount - 2 - 2;
-                    var result = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", from, to, BucketSize.Size1m, 11, CancellationToken.None);
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -481,8 +473,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var from = now.AddMinutes(-1);
                     var to = now.AddDays(totalAmount - 1).AddMinutes(1);
                     var expectedAmount = totalAmount;
-                    var result = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1d, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", from, to, BucketSize.Size1d, 5, CancellationToken.None);
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -531,8 +522,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var from = minuteBucket.AddDays(-5);
                     var to = minuteBucket.AddDays(5);
                     var expectedAmount = totalAmount;
-                    var result = await sut.Query("TestNS", "Metrics Client", from, to, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", from, to, BucketSize.Size1m, 10, CancellationToken.None);
 
                     Assert.AreEqual(expectedAmount, dataPoints.Count());
                     Assert.AreEqual(expectedAmount, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -580,8 +570,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                    var result = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, 2, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -626,8 +615,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
-                    var result = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints = result.DataPoints;
+                    var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -647,8 +635,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    var result2 = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                    var dataPoints2 = result2.DataPoints;
+                    var dataPoints2 = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(2, dataPoints2.Count());
                     Assert.AreEqual(2, dataPoints2.Select(d => d.Timestamp).Distinct().Count());
@@ -703,8 +690,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     {
                         startReading.Set();
 
-                        var result = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                        var dataPoints = result.DataPoints;
+                        var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, 100, CancellationToken.None);
                         Assert.AreEqual(1, dataPoints.Count());
                         Assert.AreEqual(minuteBucket, dataPoints.First().Timestamp);
                         Assert.AreEqual(1, dataPoints.First().Min);
@@ -733,8 +719,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     {
                         finishedWriting.Wait();
 
-                        var result = await sut.Query("TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
-                        var dataPoints = result.DataPoints;
+                        var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, 100, CancellationToken.None);
 
                         Assert.AreEqual(2, dataPoints.Count());
                         Assert.AreEqual(2, dataPoints.Select(d => d.Timestamp).Distinct().Count());
@@ -823,6 +808,22 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Directory.Delete(tempFolder, true);
                 }
             }
+        }
+
+        private async Task<IReadOnlyCollection<DataPoint>> Query(IMetricsStore sut, string ns, string topic, DateTime from, DateTime to, BucketSize bucketSize, int pageSize, CancellationToken cancellationToken)
+        {
+            var dataPoints = new List<DataPoint>();
+            var pagingToken = Optional.Empty<PagingToken>();
+            var firstRun = true;
+            while (firstRun || pagingToken.IsPresent)
+            {
+                var result = await sut.Query(ns, topic, from, to, bucketSize, pagingToken, pageSize, cancellationToken);
+                dataPoints.AddRange(result.DataPoints);
+                pagingToken = result.PagingToken;
+                firstRun = false;
+            }
+
+            return dataPoints;
         }
 
         private static (string, FileMetricsStore, AggregatingMetricsClient, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore()

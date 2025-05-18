@@ -76,44 +76,52 @@ namespace TrueOrigin.Core.DataStore
         }
 
         public async Task<QueryResult> Query(string @namespace,
-                                                        string topic,
-                                                        DateTime from,
-                                                        DateTime to,
-                                                        BucketSize bucketSize,
-                                                        Optional<PagingToken> pagingToken,
-                                                        int pageSize,
-                                                        CancellationToken cancellationToken)
+                                             string topic,
+                                             DateTime from,
+                                             DateTime to,
+                                             BucketSize bucketSize,
+                                             Optional<PagingToken> pagingToken,
+                                             int pageSize,
+                                             CancellationToken cancellationToken)
         {
-            (var startDate, var startOffset) = pagingToken.Map(t => (t.Date, t.Offset)).OrElse((from.Date, 0));
+            (var startDate, var startIndex) = pagingToken.Map(t => (t.Date, t.Offset)).OrElse((from.Date, 0));
             var adjustedFrom = timeConverter.CalculateBucketStart(from, bucketSize);
             var adjustedTo = timeConverter.CalculateBucketStart(to, bucketSize);
 
             Exception innerException;
             try
             {
+                Optional<PagingToken> nextPagingToken = Optional.Empty<PagingToken>();
                 var results = new List<DataPoint>();
                 for (var iterDate = startDate; iterDate <= to.Date; iterDate = iterDate.AddDays(1))
                 {
-                    var aggregators = await QuerySegmentFile(@namespace, topic, bucketSize, adjustedFrom, adjustedTo, iterDate, cancellationToken);
-                    for(int i = startOffset; i < aggregators.Count; i++)
-                    {
-                        var aggregator = aggregators[i];
+                    (var aggregators, nextPagingToken) = await QuerySegmentFile(@namespace,
+                                                                                topic,
+                                                                                bucketSize,
+                                                                                adjustedFrom,
+                                                                                adjustedTo,
+                                                                                iterDate,
+                                                                                startIndex,
+                                                                                pageSize - results.Count,
+                                                                                cancellationToken);
+                    foreach(var aggregator in aggregators) 
+                    { 
 
                         (var topicId, var instance, var type) = await metricDefinitionCache.GetValue(aggregator.MetricDefinitionId, cancellationToken);
                         var dataPoint = aggregator.ToDataPoint(@namespace, topic, instance, type);
 
                         results.Add(dataPoint);
-
-                        if (results.Count == pageSize)
-                        {
-                            return new QueryResult(results, new PagingToken(iterDate, i + 1));
-                        }
                     }
 
-                    startOffset = 0; // Reset the startOffset, so the subsequent files are read from the start
+                    if (results.Count == pageSize)
+                    {
+                        return new QueryResult(results, nextPagingToken);
+                    }
+
+                    startIndex = 0; // Reset the startIndex, so the subsequent files are read from the start
                 }
 
-                return new QueryResult(results, null);
+                return new QueryResult(results, Optional.Empty<PagingToken>());
             }
             catch (ObjectDisposedException ex)
             {
@@ -138,7 +146,15 @@ namespace TrueOrigin.Core.DataStore
             throw new OperationFailedException($"Failed to query metric data", innerException);
         }
 
-        private async Task<IReadOnlyList<MetricBucketBuffer>> QuerySegmentFile(string @namespace, string topic, BucketSize bucketSize, DateTime from, DateTime to, DateTime segmentFileDate, CancellationToken cancellationToken)
+        private async Task<(IReadOnlyList<MetricBucketBuffer>, Optional<PagingToken>)> QuerySegmentFile(string @namespace,
+                                                                                              string topic,
+                                                                                              BucketSize bucketSize,
+                                                                                              DateTime from,
+                                                                                              DateTime to,
+                                                                                              DateTime segmentFileDate,
+                                                                                              int startIndex,
+                                                                                              int pageSize,
+                                                                                              CancellationToken cancellationToken)
         {
             IMetricReader? reader = null;
             try
@@ -146,14 +162,25 @@ namespace TrueOrigin.Core.DataStore
                 var optionalReader = await segmentFileAccessCache.TryGetReader(@namespace, topic, bucketSize, segmentFileDate, cancellationToken);
                 if (optionalReader.IsEmpty)
                 {
-                    return new MetricBucketBuffer[0];
+                    return (new MetricBucketBuffer[0], Optional.Of(new PagingToken(segmentFileDate.AddDays(1), 0)));
                 }
 
                 reader = optionalReader.Value;
 
-                var dataPoints = await reader.GetBuckets(from, to, cancellationToken);
-
-                return dataPoints;
+                (var dataPoints, var endIndex) = await reader.GetBuckets(from, to, startIndex, pageSize, cancellationToken);
+                if (reader.IsDone(endIndex))
+                {
+                    var nextDate = segmentFileDate.AddDays(1);
+                    if (nextDate > to.Date)
+                    {
+                        return (dataPoints, Optional.Empty<PagingToken>());
+                    }
+                    return (dataPoints, Optional.Of(new PagingToken(nextDate, 0)));
+                }
+                else
+                {
+                    return (dataPoints, Optional.Of(new PagingToken(segmentFileDate, endIndex)));
+                }
             }
             finally
             {
