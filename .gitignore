@@ -128,3 +128,5 @@ FakesAssemblies/
 Backlog.cs
 *.secret
 OldTestFiles
+dist
+node_modules
