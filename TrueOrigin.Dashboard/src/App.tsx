@@ -1,17 +1,32 @@
-//import { useState } from 'react'
-//import reactLogo from './assets/react.svg'
-//import viteLogo from '/vite.svg'
+import { BrowserRouter, Routes, Route, useParams, useSearchParams, Navigate } from "react-router-dom"
+import { Layout } from "./components/Layout"
+import EditorView from "./views/EditorView"
+import DashboardView from "./views/DashboardView"
 import './App.css'
-import { Button } from './components/ui/button';
 
+function AppRoutes() {
+    return (
+        <Routes>
+            <Route path="/app" element={<Layout />}>
+                <Route index element={<EditorView />} />
+                <Route path=":dashboard" element={<DashboardWrapper />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/app" />} />
+        </Routes>
+    )
+}
+
+function DashboardWrapper() {
+    const { dashboard } = useParams()
+    if (!dashboard) return null
+    return <DashboardView dashboardName={dashboard} />
+}
 
 export default function App() {
     return (
-        <>
-        <div className="p-4">
-            <Button>Click me</Button>
-        </div>
-        <div>yeee</div>
-        </>
-    );
+        <BrowserRouter>
+            <AppRoutes />
+        </BrowserRouter>
+    )
 }
+
