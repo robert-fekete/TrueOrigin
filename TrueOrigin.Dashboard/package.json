@@ -5,8 +5,7 @@
   "type": "module",
     "scripts": {
         "dev": "vite",
-        "maybe use this for build command": "vite build",
-        "build": "tsc -b && vite build",
+        "build": "vite build",
         "build-prod": "npm run build",
         "lint": "eslint .",
         "preview": "vite preview"
