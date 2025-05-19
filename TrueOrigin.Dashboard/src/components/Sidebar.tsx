@@ -1,34 +1,31 @@
-import { Link, useParams } from "react-router-dom";
-import { cn } from "../lib/utils";
+// src/components/Sidebar.tsx
+import { useParams, useSearchParams } from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
+import SidebarNav, { SidebarNavItem } from "../components/ui/SidebarNav";
 
 export function Sidebar() {
-    const { dashboard } = useParams();
+  const { dashboard } = useParams();
+  const [searchParams] = useSearchParams();
+  const variant = searchParams.get("variant") ?? "";
 
-    const currentDashboard = dashboardConfig[dashboard ?? ""];
-    const variants = currentDashboard?.variants ?? [];
+  const cfg = dashboardConfig[dashboard ?? ""];
+  const items: SidebarNavItem[] = (cfg?.variants ?? []).map((v) => ({
+    title: v,
+    href: `?variant=${v}`,
+  }));
 
-    return (
-        <div className="w-60 bg-muted p-4 border-r h-full">
-            <h2 className="text-xl font-semibold mb-4">Variants</h2>
-            {variants.length === 0 && <p className="text-muted-foreground">No variants</p>}
-            <ul className="space-y-2">
-                {variants.map((variant: string) => (
-                    <li key={variant}>
-                        <Link
-                            to={`?variant=${variant}`}
-                            className={cn(
-                                "block px-4 py-2 rounded hover:bg-accent",
-                                window.location.search.includes(variant) && "bg-accent text-accent-foreground"
-                            )}
-                        >
-                            {variant}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+  return (
+    <aside className="w-[220px] border-r bg-background p-4">
+      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">
+        Variants
+      </h2>
+      {items.length > 0 ? (
+        <SidebarNav items={items} />
+      ) : (
+        <span className="text-sm text-muted-foreground">No variants</span>
+      )}
+    </aside>
+  );
 }
 
 export default Sidebar;
