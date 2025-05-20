@@ -45,6 +45,7 @@
     <Folder Include="src\assets\" />
     <Folder Include="src\components\" />
     <Folder Include="src\components\ui\" />
+    <Folder Include="src\hooks\" />
     <Folder Include="src\lib\" />
     <Folder Include="src\config\" />
     <Folder Include="src\views\" />

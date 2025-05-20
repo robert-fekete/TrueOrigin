@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
 import { cn } from "../lib/utils";
+import { SidebarTrigger } from "./ui/sidebar";
 
 export function Header() {
   const location = useLocation();
@@ -8,7 +9,7 @@ export function Header() {
 
   return (
     <div className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-10">
-      <h1 className="text-lg font-bold">True Origin</h1>
+      <SidebarTrigger />
       <nav className="flex gap-4">
         <Link
           to="/app"

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import path from 'path'
 
 export default defineConfig(({ mode }) => {
     // Fallback to 'dist' if no env var is set
@@ -12,6 +13,11 @@ export default defineConfig(({ mode }) => {
         build: {
             outDir,
             emptyOutDir: true,
+        },
+        resolve: {
+            alias: {
+            '@': path.resolve(__dirname, './src'),
+            },
         },
     }
 })
