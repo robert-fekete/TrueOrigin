@@ -1,5 +1,5 @@
 // src/components/Sidebar.tsx
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
 import {
   Sidebar,
@@ -15,7 +15,6 @@ import {
 } from "./ui/sidebar";
 
 export function AppSidebar() {
-  const { dashboard } = useParams();
   const [searchParams] = useSearchParams();
   const currentVariant = searchParams.get("variant") ?? "";
 

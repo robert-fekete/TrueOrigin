@@ -1,38 +1,83 @@
-import { Link, useLocation } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
-import { cn } from "../lib/utils";
 import { SidebarTrigger } from "./ui/sidebar";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "./ui/separator";
+import { useEffect } from "react";
 
 export function Header() {
-  const location = useLocation();
-  const current = location.pathname.split("/").pop();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { dashboard } = useParams();
+  const currentVariant = searchParams.get("variant") ?? "";
+
+  const current = dashboard ?? "editor";
+  const isEditor = current === "editor";
+
+  useEffect(() => {
+    // Ensure URL is valid
+    if (current !== "editor" && !dashboardConfig[current]) {
+      navigate("/app");
+    }
+  }, [current, navigate]);
 
   return (
-    <div className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-10">
-      <SidebarTrigger />
-      <nav className="flex gap-4">
-        <Link
-          to="/app"
-          className={cn(
-            "text-sm font-medium",
-            current === "app" && "underline underline-offset-4"
+    <header className="flex sticky top-0 bg-background h-16 shrink-0 items-center gap-2 border-b px-4">
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mr-2 h-4" />
+      <Breadcrumb>
+        <BreadcrumbList>
+          {isEditor ? (
+            <BreadcrumbItem className="hidden md:block">
+              <BreadcrumbPage>Editor</BreadcrumbPage>
+            </BreadcrumbItem>
+          ) : (
+            <BreadcrumbItem className="hidden md:block">
+              <BreadcrumbPage>Dashboard</BreadcrumbPage>
+            </BreadcrumbItem>
           )}
-        >
-          Editor
-        </Link>
-        {Object.entries(dashboardConfig).map(([slug, { label }]) => (
-          <Link
-            key={slug}
-            to={`/app/${slug}`}
-            className={cn(
-              "text-sm font-medium",
-              current === slug && "underline underline-offset-4"
-            )}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-    </div>
+          {!isEditor &&
+            (currentVariant === "" ? (
+              <>
+                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbPage>
+                    {dashboardConfig[current].label}
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            ) : (
+              <>
+                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbLink href={`/app/${current}`}>
+                    {dashboardConfig[current].label}
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              </>
+            ))}
+          {currentVariant !== "" && (
+            <>
+              <BreadcrumbSeparator className="hidden md:block" />
+              <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbPage>{currentVariant}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </>
+          )}
+        </BreadcrumbList>
+      </Breadcrumb>
+    </header>
   );
 }
