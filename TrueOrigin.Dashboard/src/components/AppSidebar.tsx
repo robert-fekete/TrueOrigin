@@ -1,50 +1,69 @@
 // src/components/Sidebar.tsx
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "./ui/sidebar";
 
 export function AppSidebar() {
   const { dashboard } = useParams();
   const [searchParams] = useSearchParams();
-  const variant = searchParams.get("variant") ?? "";
+  const currentVariant = searchParams.get("variant") ?? "";
 
-  const cfg = dashboardConfig[dashboard ?? ""];
-  const items = (cfg?.variants ?? []).map((v) => (
-    <SidebarMenuItem key={v.title}>
-      <SidebarMenuButton asChild>
-        <a href={`?variant=${v.url}`}>
-          <span className="text-lg">{v.title}</span>
-        </a>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  ));
+  const location = useLocation();
+  const current = location.pathname.split("/").pop();
+  const isEditor = current === "app";
+
   return (
     <Sidebar>
       <SidebarHeader className="text-xl">
         <span className="text-xl font-semibold">True Origin</span>
       </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-lg">Application</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.length > 0 ? (
-                items
-              ) : (
-                <SidebarMenuItem>No variants</SidebarMenuItem>
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem key="editor">
+              <SidebarMenuButton asChild isActive={isEditor}>
+                <a href="/app">Editor</a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            {Object.entries(dashboardConfig).map(([slug, dashboard]) => (
+              <SidebarMenuItem key={dashboard.label}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={currentVariant === "" && slug === current}
+                >
+                  <a href={`/app/${slug}`} className="font-medium">
+                    {dashboard.label}
+                  </a>
+                </SidebarMenuButton>
+                {dashboard.variants?.length ? (
+                  <SidebarMenuSub>
+                    {dashboard.variants.map((variant) => (
+                      <SidebarMenuSubItem key={variant}>
+                        <SidebarMenuSubButton
+                          asChild
+                          isActive={variant == currentVariant}
+                        >
+                          <a href={`?variant=${variant}`}>{variant}</a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                ) : null}
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>
