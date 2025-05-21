@@ -18,20 +18,12 @@ import { Separator } from "./ui/separator";
 import { useEffect } from "react";
 
 export function Header() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { dashboard } = useParams();
   const currentVariant = searchParams.get("variant") ?? "";
 
   const current = dashboard ?? "editor";
   const isEditor = current === "editor";
-
-  useEffect(() => {
-    // Ensure URL is valid
-    if (current !== "editor" && !dashboardConfig[current]) {
-      navigate("/app");
-    }
-  }, [current, navigate]);
 
   return (
     <header className="flex sticky top-0 bg-background h-16 shrink-0 items-center gap-2 border-b px-4">
