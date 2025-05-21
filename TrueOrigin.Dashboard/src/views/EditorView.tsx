@@ -2,9 +2,19 @@ import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { MetricsView, MetricsViewProps } from "./MetricsView";
 import { Calendar } from "../components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../components/ui/popover";
 import { Button } from "../components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { format } from "date-fns";
 
 const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
@@ -13,10 +23,20 @@ const defaultTo = new Date().toISOString();
 export default function EditorView() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [from, setFrom] = useState<Date>(new Date(searchParams.get("from") ?? defaultFrom));
-  const [to, setTo] = useState<Date>(new Date(searchParams.get("to") ?? defaultTo));
-  const [resolution, setResolution] = useState(searchParams.get("resolution") ?? "1m");
-  const [aggregation, setAggregation] = useState(searchParams.get("aggregation") ?? "avg");
+  const [fromOpen, setFromOpen] = useState<boolean>(false);
+  const [toOpen, setToOpen] = useState<boolean>(false);
+  const [from, setFrom] = useState<Date>(
+    new Date(searchParams.get("from") ?? defaultFrom)
+  );
+  const [to, setTo] = useState<Date>(
+    new Date(searchParams.get("to") ?? defaultTo)
+  );
+  const [resolution, setResolution] = useState(
+    searchParams.get("resolution") ?? "1m"
+  );
+  const [aggregation, setAggregation] = useState(
+    searchParams.get("aggregation") ?? "avg"
+  );
 
   useEffect(() => {
     const nextParams = new URLSearchParams({
@@ -47,9 +67,12 @@ export default function EditorView() {
       <div className="flex gap-4 items-end">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium">From</label>
-          <Popover>
+          <Popover open={fromOpen} onOpenChange={setFromOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="w-[200px] justify-start text-left">
+              <Button
+                variant="outline"
+                className="w-[200px] justify-start text-left"
+              >
                 {format(from, "yyyy-MM-dd HH:mm")}
               </Button>
             </PopoverTrigger>
@@ -57,7 +80,12 @@ export default function EditorView() {
               <Calendar
                 mode="single"
                 selected={from}
-                onSelect={(date) => date && setFrom(date)}
+                onSelect={(date) => {
+                  if (date) {
+                    setFrom(date);
+                    setFromOpen(false);
+                  }
+                }}
                 initialFocus
               />
             </PopoverContent>
@@ -66,9 +94,12 @@ export default function EditorView() {
 
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium">To</label>
-          <Popover>
+          <Popover open={toOpen} onOpenChange={setToOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="w-[200px] justify-start text-left">
+              <Button
+                variant="outline"
+                className="w-[200px] justify-start text-left"
+              >
                 {format(to, "yyyy-MM-dd HH:mm")}
               </Button>
             </PopoverTrigger>
@@ -76,7 +107,12 @@ export default function EditorView() {
               <Calendar
                 mode="single"
                 selected={to}
-                onSelect={(date) => date && setTo(date)}
+                onSelect={(date) => {
+                  if (date) {
+                    setFrom(date);
+                    setToOpen(false);
+                  }
+                }}
                 initialFocus
               />
             </PopoverContent>
