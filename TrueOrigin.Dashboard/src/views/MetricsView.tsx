@@ -1,6 +1,27 @@
 import { useEffect, useState } from "react";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
-import { Card, CardContent } from "../components/ui/card";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 export interface MetricDefinition {
   namespace: string;
@@ -18,7 +39,7 @@ export interface MetricsViewProps {
 
 export interface MetricDataPoint {
   timestamp: string; // ISO string
-  value: number;
+  perf: number;
 }
 
 export class MetricsFetcher {
@@ -32,49 +53,92 @@ export class MetricsFetcher {
     // Replace this with real REST call
     return new Array(60).fill(0).map((_, i) => ({
       timestamp: new Date(params.from.getTime() + i * 60000).toISOString(),
-      value: Math.random() * 100,
+      perf: Math.random() * 100,
+      average: Math.random() * 100,
     }));
   }
 }
 
 const fetcher = new MetricsFetcher();
 
-export function MetricsView({ from, to, resolution, aggregation, metrics }: MetricsViewProps) {
-  const [data, setData] = useState<Record<string, MetricDataPoint[]>>({});
+export function MetricsView({
+  from,
+  to,
+  resolution,
+  aggregation,
+  metrics,
+}: MetricsViewProps) {
+  const [data, setData] = useState<MetricDataPoint[]>([]);
 
+  console.log(metrics);
+  const metric = metrics[0];
   useEffect(() => {
     const load = async () => {
-      const entries = await Promise.all(
-        metrics.map(async (metric) => [
-          metric.label,
-          await fetcher.fetch({ from, to, resolution, aggregation, metric }),
-        ])
-      );
-      setData(Object.fromEntries(entries));
+      const entries = await fetcher.fetch({
+        from,
+        to,
+        resolution,
+        aggregation,
+        metric,
+      });
+      setData(entries);
+      console.log(entries);
     };
     load();
   }, [from, to, resolution, aggregation, metrics]);
+
+  const chartConfig = {
+    perf: {
+      label: "Desktop",
+      color: "var(--chart-1)",
+    },
+    average: {
+      label: "Mobile",
+      color: "var(--chart-5)",
+    },
+  } satisfies ChartConfig;
 
   return (
     <Card>
       <CardContent className="p-4 h-[400px]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart>
-            <XAxis dataKey="timestamp" />
-            <YAxis />
-            <Tooltip />
-            {Object.entries(data).map(([label, points]) => (
+          <ChartContainer config={chartConfig}>
+            <LineChart
+              accessibilityLayer
+              data={data}
+              margin={{
+                left: 12,
+                right: 12,
+              }}
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="timestamp"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) => new Date(value).toLocaleDateString()}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
               <Line
-                key={label}
-                dataKey="value"
-                data={points}
-                name={label}
-                type="monotone"
-                stroke="#8884d8"
+                dataKey="perf"
+                type="linear"
+                strokeWidth={2}
+                stroke="var(--color-perf)"
                 dot={false}
               />
-            ))}
-          </LineChart>
+              <Line
+                dataKey="average"
+                type="linear"
+                strokeWidth={2}
+                stroke="var(--color-average)"
+                dot={false}
+              />
+            </LineChart>
+          </ChartContainer>
         </ResponsiveContainer>
       </CardContent>
     </Card>
