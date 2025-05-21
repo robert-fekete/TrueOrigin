@@ -100,7 +100,7 @@ export function MetricsView({
 
   return (
     <Card>
-      <CardContent className="p-4 h-[400px]">
+      <CardContent className="p-4">
         <ResponsiveContainer width="100%" height="100%">
           <ChartContainer config={chartConfig}>
             <LineChart
