@@ -10,8 +10,10 @@ using TrueOrigin.Core.DataStore.ObjectPool;
 using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Exceptions;
+using TrueOrigin.Core.Ingestion;
 using TrueOrigin.Core.MetricsClient;
 using TrueOrigin.Core.ObjectPool;
+using TrueOrigin.Core.Query;
 using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore

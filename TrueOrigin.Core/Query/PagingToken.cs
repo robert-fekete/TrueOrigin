@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 
-namespace TrueOrigin.Core
+namespace TrueOrigin.Core.Query
 {
     public class PagingToken
     {
@@ -34,8 +34,8 @@ namespace TrueOrigin.Core
             var base64 = encodedToken.Replace('_', '/').Replace('-', '+');
             var data = Convert.FromBase64String(base64);
             var json = Encoding.UTF8.GetString(data);
-            
-            using(var doc = JsonDocument.Parse(json))
+
+            using (var doc = JsonDocument.Parse(json))
             {
                 var root = doc.RootElement;
                 var date = root.GetProperty("Date").GetDateTime();

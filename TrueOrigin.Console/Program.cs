@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using TrueOrigin.Client;
 using TrueOrigin.Core;
+using TrueOrigin.Core.Ingestion;
+using TrueOrigin.Core.Query;
 
 namespace TrueOrigin.Console
 {

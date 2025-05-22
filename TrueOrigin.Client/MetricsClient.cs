@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.Threading;
 using TrueOrigin.Client.Configuration;
 using TrueOrigin.Client.Publishing;
-using TrueOrigin.Core;
+using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Client
 {

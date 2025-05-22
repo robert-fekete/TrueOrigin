@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using TrueOrigin.Core.Query;
 
 namespace TrueOrigin.Core.DataStore.Serialization
 {

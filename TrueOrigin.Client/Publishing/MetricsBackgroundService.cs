@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TrueOrigin.Client.Configuration;
 using TrueOrigin.Client.Utils;
-using TrueOrigin.Core;
+using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Client.Publishing
 {

@@ -4,6 +4,8 @@ using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.Core.DataStore.LifeCycle;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Exceptions;
+using TrueOrigin.Core.Ingestion;
+using TrueOrigin.Core.Query;
 
 namespace TrueOrigin.Core.DataStore
 {

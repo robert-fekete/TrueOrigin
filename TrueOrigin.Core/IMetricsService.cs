@@ -1,5 +1,7 @@
 ﻿using Common.Core.Utils;
 using TrueOrigin.Core.Catalog;
+using TrueOrigin.Core.Ingestion;
+using TrueOrigin.Core.Query;
 
 namespace TrueOrigin.Core
 {

@@ -1,7 +1,7 @@
 ﻿using System.Buffers.Binary;
 using System.Text;
 
-namespace TrueOrigin.Core
+namespace TrueOrigin.Core.Ingestion
 {
     public class MetricDataBuffer
     {

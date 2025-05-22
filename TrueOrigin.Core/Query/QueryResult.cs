@@ -1,6 +1,6 @@
 ﻿using Common.Core.Utils;
 
-namespace TrueOrigin.Core
+namespace TrueOrigin.Core.Query
 {
     public class QueryResult
     {

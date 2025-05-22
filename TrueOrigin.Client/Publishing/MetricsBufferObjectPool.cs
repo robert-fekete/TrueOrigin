@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using System.Collections.Generic;
 using System.Threading;
-using TrueOrigin.Core;
+using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Client.Publishing
 {

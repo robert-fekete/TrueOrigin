@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Core
+﻿namespace TrueOrigin.Core.Query
 {
     public class DataPoint
     {
@@ -24,7 +24,7 @@
         public long Max { get; }
         public long Sum { get; }
         public long Count { get; }
-        public decimal Average => ((decimal)Sum) / Count;
+        public decimal Average => (decimal)Sum / Count;
 
         public override string ToString()
         {

@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.IO;
 using TrueOrigin.Core;
+using TrueOrigin.Core.Ingestion;
 using TrueOrigin.Server.Configuration;
 
 namespace TrueOrigin.Server.Processing
