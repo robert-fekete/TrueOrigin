@@ -16,9 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
-import ApiResponse from "@/models/ApiResponse";
-import MetricsClass from "./MericsClass";
-import MetricsClient from "@/models/MetricsClient";
+import MetricsClass from "@/models/metrics/MericsClass";
+import MetricsClient from "@/models/metrics/MetricsClient";
 
 const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
 const defaultTo = new Date().toISOString();

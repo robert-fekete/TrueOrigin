@@ -1,5 +1,5 @@
-import MetricsClass from "@/views/browser/MericsClass";
-import ApiResponse from "./ApiResponse";
+import MetricsClass from "@/models/metrics/MericsClass";
+import ApiResponse from "../ApiResponse";
 
 class MetricsClient {
 
