@@ -1,33 +1,30 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { MetricsView, MetricsViewProps } from "./MetricsView";
-import { Calendar } from "../components/ui/calendar";
+import { MetricsView, MetricsViewProps } from "../MetricsView";
+import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "../components/ui/popover";
-import { Button } from "../components/ui/button";
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/ui/select";
+} from "@/components/ui/select";
 import { format } from "date-fns";
 import ApiResponse from "@/models/ApiResponse";
+import MetricsClass from "./MericsClass";
+import MetricsClient from "@/models/MetricsClient";
 
 const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
 const defaultTo = new Date().toISOString();
 
-interface MetricsClass {
-  id: number;
-  namespace: string;
-  topic: string;
-}
-
 export default function EditorView() {
+  const metricsClient = new MetricsClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [fromOpen, setFromOpen] = useState<boolean>(false);
@@ -51,15 +48,8 @@ export default function EditorView() {
   );
   console.log(metricsClass);
 
-  useEffect(() => {
-    const nextParams = new URLSearchParams({
-      from: from.toISOString(),
-      to: to.toISOString(),
-      resolution,
-      aggregation,
-    });
-    setSearchParams(nextParams);
-  }, [from, to, resolution, aggregation]);
+  useEffect(updateSearchParams, [from, to, resolution, aggregation]);
+  useEffect(fetchMetricsTopics, []);
 
   const metricProps: MetricsViewProps = {
     from,
@@ -75,36 +65,7 @@ export default function EditorView() {
     ],
   };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const fetchData = async () => {
-      try {
-        const res = await fetch("https://localhost:7177/api/metrics", {
-          signal: controller.signal,
-        });
-        const json = (await res.json()) as ApiResponse<MetricsClass[]>;
-        if (json.success) {
-          console.log(json.data);
-          setMetricsClassList(json.data);
-          if (json.data) {
-            setMetricsClassId(json.data[0].id.toString());
-          }
-        } else {
-          console.error(json.error);
-        }
-      } catch (err) {
-        if (err instanceof DOMException && err.name !== "AbortError") {
-          return;
-        }
-        console.error(err);
-      }
-    };
-
-    fetchData();
-    return () => controller.abort();
-  }, []);
-
-  return (
+  const component = (
     <div className="p-4 space-y-6">
       <div className="flex gap-4 items-end">
         <div>
@@ -172,7 +133,7 @@ export default function EditorView() {
                 selected={to}
                 onSelect={(date) => {
                   if (date) {
-                    setFrom(date);
+                    setTo(date);
                     setToOpen(false);
                   }
                 }}
@@ -213,4 +174,37 @@ export default function EditorView() {
       <MetricsView {...metricProps} />
     </div>
   );
+
+  function updateSearchParams() {
+    const nextParams = new URLSearchParams({
+      from: from.toISOString(),
+      to: to.toISOString(),
+      resolution,
+      aggregation,
+    });
+    setSearchParams(nextParams);
+  }
+
+  function fetchMetricsTopics() {
+    const controller = new AbortController();
+    const fetchData = async () => {
+      try {
+        const res = await metricsClient.FetchAllTopics(controller.signal);
+        setMetricsClassList(res);
+        if (res) {
+          setMetricsClassId(res[0].id.toString());
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name !== "AbortError") {
+          return;
+        }
+        console.error(err);
+      }
+    };
+
+    fetchData();
+    return () => controller.abort();
+  }
+
+  return component;
 }
