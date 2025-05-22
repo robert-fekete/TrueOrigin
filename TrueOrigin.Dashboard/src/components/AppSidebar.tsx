@@ -31,9 +31,14 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
+            <SidebarMenuItem key="browser">
+              <SidebarMenuButton asChild isActive={isEditor}>
+                <a href="/app/browser">Browser</a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem key="editor">
               <SidebarMenuButton asChild isActive={isEditor}>
-                <a href="/app">Editor</a>
+                <a href="/app/editor">Editor</a>
               </SidebarMenuButton>
             </SidebarMenuItem>
             {Object.entries(dashboardConfig).map(([slug, dashboard]) => (
@@ -42,7 +47,7 @@ export function AppSidebar() {
                   asChild
                   isActive={currentVariant === "" && slug === current}
                 >
-                  <a href={`/app/${slug}`} className="font-medium">
+                  <a href={`/app/dashboard/${slug}`} className="font-medium">
                     {dashboard.label}
                   </a>
                 </SidebarMenuButton>
@@ -54,7 +59,9 @@ export function AppSidebar() {
                           asChild
                           isActive={variant == currentVariant}
                         >
-                          <a href={`?variant=${variant}`}>{variant}</a>
+                          <a href={`/app/dashboard/${slug}?variant=${variant}`}>
+                            {variant}
+                          </a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
