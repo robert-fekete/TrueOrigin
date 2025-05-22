@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
-import MetricsClass from "@/models/metrics/MericsClass";
+import MericTopic from "@/models/metrics/MericTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 
 const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
@@ -40,12 +40,12 @@ export default function EditorView() {
   const [aggregation, setAggregation] = useState(
     searchParams.get("aggregation") ?? "avg"
   );
-  const [metricsClassList, setMetricsClassList] = useState<MetricsClass[]>([]);
-  const [metricsClassId, setMetricsClassId] = useState<string>("");
-  const metricsClass = metricsClassList.find(
-    (m) => m.id.toString() === metricsClassId
+  const [metricTopicList, setMetricsClassList] = useState<MericTopic[]>([]);
+  const [metricTopicId, setMetricsClassId] = useState<string>("");
+  const metricTopic = metricTopicList.find(
+    (m) => m.id.toString() === metricTopicId
   );
-  console.log(metricsClass);
+  console.log(metricTopic);
 
   useEffect(updateSearchParams, [from, to, resolution, aggregation]);
   useEffect(fetchMetricsTopics, []);
@@ -69,15 +69,12 @@ export default function EditorView() {
       <div className="flex gap-4 items-end">
         <div>
           <label className="block text-sm font-medium">Metrics class</label>
-          <Select
-            value={metricsClassId ?? ""}
-            onValueChange={setMetricsClassId}
-          >
+          <Select value={metricTopicId ?? ""} onValueChange={setMetricsClassId}>
             <SelectTrigger className="w-[300px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {metricsClassList.map((metricClass) => (
+              {metricTopicList.map((metricClass) => (
                 <SelectItem
                   key={metricClass.id}
                   value={metricClass.id.toString()}
