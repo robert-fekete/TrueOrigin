@@ -2,6 +2,7 @@ using Common.Core.Log;
 using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using System.Text.Json.Serialization;
 using TrueOrigin.Core;
 using TrueOrigin.Server.Configuration;
 using TrueOrigin.Server.Processing;
@@ -12,6 +13,7 @@ namespace TrueOrigin.Server
     {
         public static async Task Main(string[] args)
         {
+            var dashboardOrigin = "dashboard";
             var builder = WebApplication.CreateBuilder(args);
 
             //foreach (var kvp in builder.Configuration.AsEnumerable())
@@ -21,8 +23,24 @@ namespace TrueOrigin.Server
 
             // Add services to the container.
             RegisterServices(builder.Services, builder.Configuration);
+            // Add services to the container.
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: dashboardOrigin, policy =>
+                {
+                    policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://192.168.0.199:30019")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(opts =>
+                {
+                    var enumConverter = new JsonStringEnumConverter();
+                    opts.JsonSerializerOptions.Converters.Add(enumConverter);
+                });
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -37,6 +55,7 @@ namespace TrueOrigin.Server
             }
 
             app.UseHttpsRedirection();
+            app.UseCors(dashboardOrigin);
 
             app.UseAuthorization();
 
