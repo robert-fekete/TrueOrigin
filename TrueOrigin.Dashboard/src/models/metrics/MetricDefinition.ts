@@ -1,7 +1,7 @@
 
 interface MetricDefinition {
     id: number;
-    metricsClassId: number,
+    topicId: number,
     instance: string;
     type: string;
 }

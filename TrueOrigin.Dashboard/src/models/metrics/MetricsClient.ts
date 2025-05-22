@@ -1,14 +1,13 @@
-import MetricsClass from "@/models/metrics/MericsClass";
+import MericTopic from "@/models/metrics/MetricTopic";
 import ApiResponse from "../ApiResponse";
 
 class MetricsClient {
 
     apiUrl: string = `${import.meta.env.VITE_API_URL}/metrics`;
 
-    public async FetchAllTopics(signal: AbortSignal): Promise<MetricsClass[]> {
+    public async FetchAllTopics(signal: AbortSignal): Promise<MericTopic[]> {
 
-        return await this.FetchData<MetricsClass[]>(this.apiUrl, signal)
-            .then(res => res.sort(this.CompareMetricsTopics));
+        return await this.FetchData<MericTopic[]>(this.apiUrl, signal);
     }
 
     // public async AddMilestone(input: MilestoneInput): Promise<Response> {
@@ -52,7 +51,7 @@ class MetricsClient {
     // private ToCSharpTicks(ticks: number): number {
     //     return (ticks * 10000) + 621355968000000000
     // }
-    private CompareMetricsTopics(a: MetricsClass, b: MetricsClass): number {
+    private CompareMetricsTopics(a: MericTopic, b: MericTopic): number {
 
         const namespaceCompare = a.namespace.localeCompare(b.namespace);
         if (namespaceCompare !== 0) {
