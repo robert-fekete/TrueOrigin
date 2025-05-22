@@ -1,9 +1,10 @@
-﻿namespace TrueOrigin.Server.Controllers
+﻿namespace TrueOrigin.Core.Query
 {
-    public class MetricsClass
+    public class MetricTopic
     {
         public long Id { get; set; }
         public string Namespace { get; set; }
         public string Topic { get; set; }
+        public IEnumerable<MetricDefinition> Definitions { get; set; }
     }
 }

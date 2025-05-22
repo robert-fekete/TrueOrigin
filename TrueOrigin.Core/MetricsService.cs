@@ -58,9 +58,36 @@ namespace TrueOrigin.Core
             GC.SuppressFinalize(this);
         }
 
-        public async Task<IEnumerable<TopicEntry>> QueryAllTopics(CancellationToken cancellationToken)
+        public async Task<IEnumerable<MetricTopic>> QueryAllTopics(CancellationToken cancellationToken)
         {
-            return await catalogService.GetAllTopics(cancellationToken);
+            var topics = await catalogService.GetAllTopics(cancellationToken);
+            var definitions = await catalogService.GetAllMetricDefinitions(cancellationToken);
+            var definitionMap = definitions.GroupBy(d => d.TopicId)
+                                           .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Instance).ThenBy(d => d.Type));
+
+            var result = new List<MetricTopic>();
+            foreach(var topic in topics)
+            {
+                var relatedDefinitions = definitionMap.ContainsKey(topic.Id) ? definitionMap[topic.Id] : Enumerable.Empty<MetricDefinitionEntry>();
+                var definitionDtos = relatedDefinitions.Select(d => new MetricDefinition()
+                {
+                    Id = d.Id,
+                    TopicId = d.TopicId,
+                    Instance = d.Instance,
+                    Type = d.Type,
+                });
+
+                result.Add(new MetricTopic()
+                {
+                    Id = topic.Id,
+                    Namespace = topic.Namespace,
+                    Topic = topic.Topic,
+                    Definitions = definitionDtos
+                });
+            }
+
+            var sortedResult = result.OrderBy(t => t.Namespace).ThenBy(t => t.Topic);
+            return sortedResult;
         }
     }
 }
