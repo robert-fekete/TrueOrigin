@@ -7,7 +7,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import EditorView from "./views/EditorView";
+import EditorView from "./views/browser/EditorView";
 import DashboardView from "./views/DashboardView";
 import "./App.css";
 
