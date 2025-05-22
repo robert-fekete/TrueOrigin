@@ -70,7 +70,6 @@ export function MetricsView({
 }: MetricsViewProps) {
   const [data, setData] = useState<MetricDataPoint[]>([]);
 
-  console.log(metrics);
   const metric = metrics[0];
   useEffect(() => {
     const load = async () => {
@@ -82,7 +81,6 @@ export function MetricsView({
         metric,
       });
       setData(entries);
-      console.log(entries);
     };
     load();
   }, [from, to, resolution, aggregation, metrics]);

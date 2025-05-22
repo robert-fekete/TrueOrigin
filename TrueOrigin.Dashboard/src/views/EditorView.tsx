@@ -16,9 +16,16 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { format } from "date-fns";
+import ApiResponse from "@/models/ApiResponse";
 
 const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
 const defaultTo = new Date().toISOString();
+
+interface MetricsClass {
+  id: number;
+  namespace: string;
+  topic: string;
+}
 
 export default function EditorView() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,6 +44,12 @@ export default function EditorView() {
   const [aggregation, setAggregation] = useState(
     searchParams.get("aggregation") ?? "avg"
   );
+  const [metricsClassList, setMetricsClassList] = useState<MetricsClass[]>([]);
+  const [metricsClassId, setMetricsClassId] = useState<string>("");
+  const metricsClass = metricsClassList.find(
+    (m) => m.id.toString() === metricsClassId
+  );
+  console.log(metricsClass);
 
   useEffect(() => {
     const nextParams = new URLSearchParams({
@@ -62,9 +75,59 @@ export default function EditorView() {
     ],
   };
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetchData = async () => {
+      try {
+        const res = await fetch("https://localhost:7177/api/metrics", {
+          signal: controller.signal,
+        });
+        const json = (await res.json()) as ApiResponse<MetricsClass[]>;
+        if (json.success) {
+          console.log(json.data);
+          setMetricsClassList(json.data);
+          if (json.data) {
+            setMetricsClassId(json.data[0].id.toString());
+          }
+        } else {
+          console.error(json.error);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name !== "AbortError") {
+          return;
+        }
+        console.error(err);
+      }
+    };
+
+    fetchData();
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="p-4 space-y-6">
       <div className="flex gap-4 items-end">
+        <div>
+          <label className="block text-sm font-medium">Metrics class</label>
+          <Select
+            value={metricsClassId ?? ""}
+            onValueChange={setMetricsClassId}
+          >
+            <SelectTrigger className="w-[300px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {metricsClassList.map((metricClass) => (
+                <SelectItem
+                  key={metricClass.id}
+                  value={metricClass.id.toString()}
+                >
+                  {`${metricClass.namespace}\\${metricClass.topic}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium">From</label>
           <Popover open={fromOpen} onOpenChange={setFromOpen}>
