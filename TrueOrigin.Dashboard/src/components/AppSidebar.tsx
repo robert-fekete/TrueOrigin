@@ -20,7 +20,8 @@ export function AppSidebar() {
 
   const location = useLocation();
   const current = location.pathname.split("/").pop();
-  const isEditor = current === "app";
+  const isEditor = current === "editor";
+  const isBrowser = current === "browser";
 
   return (
     <Sidebar>
@@ -32,7 +33,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem key="browser">
-              <SidebarMenuButton asChild isActive={isEditor}>
+              <SidebarMenuButton asChild isActive={isBrowser}>
                 <a href="/app/browser">Browser</a>
               </SidebarMenuButton>
             </SidebarMenuItem>
