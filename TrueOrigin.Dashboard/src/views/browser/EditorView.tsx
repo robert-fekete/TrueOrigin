@@ -16,10 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
-import MericTopic from "@/models/metrics/MericTopic";
+import MericTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 
-const defaultFrom = new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(); // 2 hours ago
+const defaultFrom = new Date(
+  Date.now() - 1000 * 60 * 60 * 24 * 20
+).toISOString(); // 20 days ago
 const defaultTo = new Date().toISOString();
 
 export default function EditorView() {
@@ -35,10 +37,10 @@ export default function EditorView() {
     new Date(searchParams.get("to") ?? defaultTo)
   );
   const [resolution, setResolution] = useState(
-    searchParams.get("resolution") ?? "1m"
+    searchParams.get("resolution") ?? "1h"
   );
   const [aggregation, setAggregation] = useState(
-    searchParams.get("aggregation") ?? "avg"
+    searchParams.get("aggregation") ?? "count"
   );
   const [metricTopicList, setMetricsClassList] = useState<MericTopic[]>([]);
   const [metricTopicId, setMetricsClassId] = useState<string>("");
