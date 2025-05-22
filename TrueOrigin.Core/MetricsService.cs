@@ -1,4 +1,5 @@
 ﻿using Common.Core.Utils;
+using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.DataStore;
 
 namespace TrueOrigin.Core
@@ -8,11 +9,13 @@ namespace TrueOrigin.Core
         private readonly Array bucketSizes;
 
         private IMetricsStore metricStore;
+        private readonly ICatalogService catalogService;
         private volatile bool isDisposed = false;
 
-        public MetricsService(IMetricsStore metricsStore)
+        public MetricsService(IMetricsStore metricsStore, ICatalogService catalogService)
         {
             this.metricStore = metricsStore;
+            this.catalogService = catalogService;
             bucketSizes = Enum.GetValues(typeof(BucketSize));
         }
 
@@ -51,6 +54,11 @@ namespace TrueOrigin.Core
 
             isDisposed = true;
             GC.SuppressFinalize(this);
+        }
+
+        public async Task<IEnumerable<TopicEntry>> QueryAllTopics(CancellationToken cancellationToken)
+        {
+            return await catalogService.GetAllTopics(cancellationToken);
         }
     }
 }

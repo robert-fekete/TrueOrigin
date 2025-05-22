@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TrueOrigin.Core;
+using TrueOrigin.Core.Catalog;
 using TrueOrigin.Server.Common;
 
 namespace TrueOrigin.Server.Controllers
@@ -7,24 +9,18 @@ namespace TrueOrigin.Server.Controllers
     [Route("api/[controller]")]
     public class MetricsController : Controller
     {
-        [HttpGet]
-        public async Task<ActionResult<List<MetricsClass>>> GetMetricsClasses()
+        private readonly IMetricsService service;
+
+        public MetricsController(IMetricsService service)
         {
-            var metrics = new List<MetricsClass>()
-            {
-                new MetricsClass
-                {
-                    Id = 1,
-                    Namespace = "True Origin",
-                    Topic = "Metrics Client"
-                },
-                new MetricsClass
-                {
-                    Id = 2,
-                    Namespace = "True Origin",
-                    Topic = "Metrics Server"
-                }
-            };
+            this.service = service;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<TopicEntry>>> GetMetricsClasses(CancellationToken cancellationToken)
+        {
+            var metrics = await service.QueryAllTopics(cancellationToken);
+            
 
             return ApiResponse.Ok(metrics);
         }
