@@ -7,7 +7,7 @@ class MetricsClient {
 
     public async FetchAllTopics(signal: AbortSignal): Promise<MetricsClass[]> {
 
-        return await this.FetchData(this.apiUrl, signal)
+        return await this.FetchData<MetricsClass[]>(this.apiUrl, signal)
             .then(res => res.sort(this.CompareMetricsTopics));
     }
 
@@ -27,14 +27,14 @@ class MetricsClient {
     //     return await this.PostData(this.url, data);
     // }
 
-    private async FetchData(url: string, signal: AbortSignal): Promise<MetricsClass[]> {
+    private async FetchData<T>(url: string, signal: AbortSignal): Promise<T> {
 
         console.log(url);
         const controller = new AbortController();
         const res = await fetch("https://localhost:7177/api/metrics", {
             signal: signal,
         });
-        const json = (await res.json()) as ApiResponse<MetricsClass[]>;
+        const json = (await res.json()) as ApiResponse<T>;
         if (json.success) {
             console.log(json.data);
             return json.data;
