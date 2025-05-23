@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { MetricsView, MetricsViewProps } from "../MetricsView";
+import { MetricsView, MetricsViewProps } from "../metrics/MetricsView";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { format } from "date-fns";
-import MericTopic from "@/models/metrics/MetricTopic";
+import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 
 const defaultFrom = new Date(
@@ -42,7 +42,7 @@ export default function EditorView() {
   const [aggregation, setAggregation] = useState(
     searchParams.get("aggregation") ?? "count"
   );
-  const [metricTopicList, setMetricsClassList] = useState<MericTopic[]>([]);
+  const [metricTopicList, setMetricsClassList] = useState<MetricTopic[]>([]);
   const [metricTopicId, setMetricsClassId] = useState<string>("");
   const metricTopic = metricTopicList.find(
     (m) => m.id.toString() === metricTopicId
@@ -56,14 +56,11 @@ export default function EditorView() {
     from,
     to,
     resolution: resolution as "1m" | "1h" | "1d",
-    aggregation: aggregation as "min" | "max" | "avg",
-    metrics: [
-      {
-        namespace: "agents",
-        topic: "profit",
-        label: "Agent Profit",
-      },
-    ],
+    aggregation: aggregation as "min" | "max" | "sum" | "count" | "average",
+    metricSelection: {
+      id: Number(metricTopicId),
+      dimensionsId: undefined,
+    },
   };
 
   const component = (
@@ -164,7 +161,9 @@ export default function EditorView() {
             <SelectContent>
               <SelectItem value="min">min</SelectItem>
               <SelectItem value="max">max</SelectItem>
-              <SelectItem value="avg">avg</SelectItem>
+              <SelectItem value="count">count</SelectItem>
+              <SelectItem value="sum">sum</SelectItem>
+              <SelectItem value="average">average</SelectItem>
             </SelectContent>
           </Select>
         </div>

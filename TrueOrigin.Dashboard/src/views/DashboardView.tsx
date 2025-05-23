@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { MetricsView } from "./MetricsView";
+import { MetricsView } from "./metrics/MetricsView";
 import { dashboardConfig } from "../config/dashboards";
 import { useMemo } from "react";
 
@@ -17,7 +17,11 @@ export default function DashboardView() {
   }, [definition, variant]);
 
   if (!metrics || metrics.length === 0) {
-    return <div className="p-6 text-muted-foreground">No metrics defined for this dashboard.</div>;
+    return (
+      <div className="p-6 text-muted-foreground">
+        No metrics defined for this dashboard.
+      </div>
+    );
   }
 
   return (
