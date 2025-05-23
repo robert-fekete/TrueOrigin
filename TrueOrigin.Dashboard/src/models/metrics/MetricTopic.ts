@@ -1,10 +1,10 @@
 import MetricDefinition from "./MetricDefinition";
 
-interface MericTopic {
+interface MetricTopic {
     id: number;
     namespace: string;
     topic: string;
     definitions: MetricDefinition[];
 }
 
-export default MericTopic;
+export default MetricTopic;
