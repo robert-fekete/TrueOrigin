@@ -7,6 +7,7 @@ interface MetricData {
     min: number;
     max: number;
     sum: number;
+    average: number;
     count: number;
     timestamp: Date;
 }

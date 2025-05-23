@@ -1,11 +1,10 @@
 
 interface MetricQuery {
-    from: Date,
-    to: Date,
+    from: string,
+    to: string,
     metricDefinitionId: number,
-    dimensionsId: number | undefined,
-    resolution: string,
-    pagingToken: string | undefined
+    dimensionsId: number[] | undefined,
+    resolution: "Size1m" | "Size1h" | "Size1d"
 }
 
 export default MetricQuery;
