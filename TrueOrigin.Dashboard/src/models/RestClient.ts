@@ -74,7 +74,10 @@ class RestClient {
             if (json.success) {
                 hasMore = json.data.pagingToken !== null;
                 pagingToken = json.data.pagingToken;
-                result.push(...json.data.items);
+                result.push(...json.data.items.map((item) => ({
+                    ...item,
+                    timestamp: new Date(item.timestamp)
+                })));
             } else {
                 console.error(json.error);
                 throw new Error(json.error.message);

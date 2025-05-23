@@ -7,6 +7,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  Legend,
 } from "recharts";
 import {
   Card,
@@ -19,6 +20,8 @@ import {
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
@@ -26,6 +29,7 @@ import MetricsClient from "@/models/metrics/MetricsClient";
 import MetricSelection from "./MetricSelection";
 import MetricData from "@/models/metrics/MetricData";
 import MetricQuery from "@/models/metrics/MetricQuery";
+import { format } from "date-fns";
 
 export interface MetricsViewProps {
   from: Date;
@@ -76,18 +80,38 @@ export function MetricsView({
                 right: 12,
               }}
             >
-              <CartesianGrid vertical={false} />
+              <CartesianGrid
+                strokeDasharray="7 10"
+                strokeWidth="1.5"
+                vertical={false}
+              />
               <XAxis
-                dataKey="timestamp"
-                tickLine={false}
-                axisLine={false}
+                dataKey="milliseconds"
                 tickMargin={8}
-                tickFormatter={(value) => new Date(value).toLocaleDateString()}
+                tickFormatter={(value) => formatLabel(value)}
+                scale="time"
+                type="number"
+                domain={["auto", "auto"]}
+              />
+              <YAxis
+                domain={[(min: any) => min * 0.95, (max: any) => max * 1.05]}
+                tickCount={10}
+                scale="linear"
+                type="number"
+                tickMargin={10}
+                interval="equidistantPreserveStart"
+                tickFormatter={(value) => value.toLocaleString()}
               />
               <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent hideLabel />}
+                cursor={true}
+                content={
+                  <ChartTooltipContent
+                    labelKey="milliseconds"
+                    labelFormatter={(value) => formatLabel(value)}
+                  />
+                }
               />
+
               {Object.entries(chartConfig).map(([key, config]) => {
                 return (
                   <Line
@@ -103,6 +127,7 @@ export function MetricsView({
                   />
                 );
               })}
+              <ChartLegend content={<ChartLegendContent />} />
             </LineChart>
           </ChartContainer>
         </ResponsiveContainer>
@@ -110,9 +135,18 @@ export function MetricsView({
     </Card>
   );
 
+  function formatLabel(milliseconds: number): string {
+    const date = new Date(milliseconds);
+    if (date.getHours() == 0 && date.getMinutes() == 0) {
+      return format(date, "yyyy/MM/dd");
+    } else {
+      return format(date, "yyyy/MM/dd HH:mm");
+    }
+  }
+
   function groupData() {
     let ignore = false;
-    const grouped = new Map<Date, Record<string, any>>();
+    const grouped = new Map<number, Record<string, any>>();
     const chartConfigMap = new Map<string, Record<string, string>>();
 
     //console.log(rawData);
@@ -124,8 +158,11 @@ export function MetricsView({
       if (ignore) {
         return;
       }
-      if (!grouped.has(dataPoint.timestamp)) {
-        grouped.set(dataPoint.timestamp, { timestamp: dataPoint.timestamp });
+      if (!grouped.has(dataPoint.timestamp.getTime())) {
+        grouped.set(dataPoint.timestamp.getTime(), {
+          timestamp: dataPoint.timestamp,
+          milliseconds: dataPoint.timestamp.getTime(),
+        });
       }
       const label = `${dataPoint.instance}/${dataPoint.type}`;
       const name = slugify(label);
@@ -139,7 +176,8 @@ export function MetricsView({
           iter = iter + 1;
         }
       }
-      grouped.get(dataPoint.timestamp)![name] = dataPoint[aggregation];
+      grouped.get(dataPoint.timestamp.getTime())![name] =
+        dataPoint[aggregation];
     }
 
     if (!ignore) {
