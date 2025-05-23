@@ -182,7 +182,7 @@ export function MetricsView({
 
     if (!ignore) {
       const items = Array.from(grouped.values());
-      console.log(items);
+      // console.log(items);
       setDisplayData(items);
       //console.log(chartConfigMap);
 
@@ -194,7 +194,7 @@ export function MetricsView({
           color: value.color,
         };
       }
-      console.log(config);
+      // console.log(config);
       setChartConfig(config);
     }
 
@@ -211,7 +211,7 @@ export function MetricsView({
         //console.log(res);
         setRawData(res);
       } catch (err) {
-        if (err instanceof DOMException && err.name !== "AbortError") {
+        if (err instanceof DOMException && err.name === "AbortError") {
           return;
         }
         console.error(err);

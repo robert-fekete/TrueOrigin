@@ -5,14 +5,14 @@ class RestClient {
 
     public async FetchData<T>(url: string, signal: AbortSignal): Promise<T> {
 
-        console.log(url);
+        // console.log(url);
         const controller = new AbortController();
         const res = await fetch(url, {
             signal: signal,
         });
         const json = (await res.json()) as ApiResponse<T>;
         if (json.success) {
-            console.log(json.data);
+            // console.log(json.data);
             return json.data;
         } else {
             console.error(json.error);
@@ -30,14 +30,14 @@ class RestClient {
             }
         })
 
-        console.log(url);
+        // console.log(url);
         const controller = new AbortController();
         const res = await fetch(url.toString(), {
             signal: signal,
         });
         const json = (await res.json()) as ApiResponse<T>;
         if (json.success) {
-            console.log(json.data);
+            // console.log(json.data);
             return json.data;
         } else {
             console.error(json.error);
@@ -63,7 +63,7 @@ class RestClient {
             if (pagingToken !== null) {
                 url.searchParams.set("pagingToken", pagingToken);
             }
-            console.log(url);
+            // console.log(url);
             
             const res = await fetch(url.toString(), {
                 signal: signal,
@@ -84,7 +84,7 @@ class RestClient {
             }
         }
 
-        console.log(result);
+        // console.log(result);
         return result;
     }
 

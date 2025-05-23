@@ -25,12 +25,10 @@ export function Header() {
 
   const currentVariant = searchParams.get("variant") ?? "";
 
-  console.log(dashboard);
+  // console.log(dashboard);
   const isDashboard = !!dashboard;
-  console.log(isDashboard);
+  // console.log(isDashboard);
   const current = dashboard ?? "browser";
-  // console.log("Current " + current);
-  // const isEditor = current === "editor";
 
   const breadcrumbList = getBreadcrumbs(
     isDashboard,

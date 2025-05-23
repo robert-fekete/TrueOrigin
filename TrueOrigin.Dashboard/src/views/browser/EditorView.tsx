@@ -47,7 +47,6 @@ export default function EditorView() {
   const metricTopic = metricTopicList.find(
     (m) => m.id.toString() === metricTopicId
   );
-  console.log(metricTopic);
 
   useEffect(updateSearchParams, [from, to, resolution, aggregation]);
   useEffect(fetchMetricsTopics, []);
@@ -192,7 +191,7 @@ export default function EditorView() {
           setMetricsClassId(res[0].id.toString());
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name !== "AbortError") {
+        if (err instanceof DOMException && err.name === "AbortError") {
           return;
         }
         console.error(err);
