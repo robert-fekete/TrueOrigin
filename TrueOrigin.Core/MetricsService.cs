@@ -54,6 +54,10 @@ namespace TrueOrigin.Core
                                              CancellationToken cancellationToken)
         {
             var topic = await catalogService.GetTopic(topicId, cancellationToken);
+            if (topic is null)
+            {
+                return new QueryResult(new DataPoint[0], Optional.Empty<PagingToken>());
+            }
             var result = await metricStore.Query(topic.Namespace, topic.Topic, from, to, bucketSize, pagingToken, pageSize, cancellationToken);
             return result;
         }
