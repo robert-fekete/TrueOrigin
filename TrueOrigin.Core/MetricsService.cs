@@ -45,6 +45,19 @@ namespace TrueOrigin.Core
             return result;
         }
 
+        public async Task<QueryResult> Query(long topicId,
+                                             DateTime from,
+                                             DateTime to,
+                                             BucketSize bucketSize,
+                                             Optional<PagingToken> pagingToken,
+                                             int pageSize,
+                                             CancellationToken cancellationToken)
+        {
+            var topic = await catalogService.GetTopic(topicId, cancellationToken);
+            var result = await metricStore.Query(topic.Namespace, topic.Topic, from, to, bucketSize, pagingToken, pageSize, cancellationToken);
+            return result;
+        }
+
         public void Dispose()
         {
             if (isDisposed)

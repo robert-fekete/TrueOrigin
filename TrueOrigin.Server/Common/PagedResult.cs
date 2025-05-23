@@ -2,7 +2,7 @@
 {
     public class PagedResult<T>
     {
-        public List<T> Items { get; set; } = new();
+        public IEnumerable<T> Items { get; set; }
         public string? PagingToken { get; set; }
     }
 }
