@@ -1,13 +1,19 @@
-import MericTopic from "@/models/metrics/MetricTopic";
+import MetricTopic from "@/models/metrics/MetricTopic";
 import ApiResponse from "../ApiResponse";
+import MetricData from "@/models/metrics/MetricData";
+import MetricQuery from "./MetricQuery";
 
 class MetricsClient {
 
     apiUrl: string = `${import.meta.env.VITE_API_URL}/metrics`;
 
-    public async FetchAllTopics(signal: AbortSignal): Promise<MericTopic[]> {
+    public async FetchAllTopics(signal: AbortSignal): Promise<MetricTopic[]> {
 
-        return await this.FetchData<MericTopic[]>(this.apiUrl, signal);
+        return await this.FetchData<MetricTopic[]>(this.apiUrl, signal);
+    }
+
+    public async FetchMetrics(query: MetricQuery, signal: AbortSignal): Promise<MetricData[]> {
+        return await this.FetchDataWithQuery<MetricData[]>(`${this.apiUrl}/data`, { ...query }, signal);
     }
 
     // public async AddMilestone(input: MilestoneInput): Promise<Response> {
@@ -30,7 +36,30 @@ class MetricsClient {
 
         console.log(url);
         const controller = new AbortController();
-        const res = await fetch("https://localhost:7177/api/metrics", {
+        const res = await fetch(url, {
+            signal: signal,
+        });
+        const json = (await res.json()) as ApiResponse<T>;
+        if (json.success) {
+            console.log(json.data);
+            return json.data;
+        } else {
+            console.error(json.error);
+            throw new Error(json.error.message);
+        }
+    }
+
+    private async FetchDataWithQuery<T>(baseUrl: string, params: Record<string, any>, signal: AbortSignal): Promise<T> {
+
+        const url = new URL(baseUrl);
+
+        Object.entries(params).forEach(([key, value]) => {
+            url.searchParams.append(key, value.toString());
+        })
+
+        console.log(url);
+        const controller = new AbortController();
+        const res = await fetch(url.toString(), {
             signal: signal,
         });
         const json = (await res.json()) as ApiResponse<T>;
@@ -51,7 +80,7 @@ class MetricsClient {
     // private ToCSharpTicks(ticks: number): number {
     //     return (ticks * 10000) + 621355968000000000
     // }
-    private CompareMetricsTopics(a: MericTopic, b: MericTopic): number {
+    private CompareMetricsTopics(a: MetricTopic, b: MetricTopic): number {
 
         const namespaceCompare = a.namespace.localeCompare(b.namespace);
         if (namespaceCompare !== 0) {

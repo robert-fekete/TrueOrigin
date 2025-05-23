@@ -48,7 +48,10 @@
     <Folder Include="src\hooks\" />
     <Folder Include="src\lib\" />
     <Folder Include="src\config\" />
+    <Folder Include="src\models\" />
+    <Folder Include="src\models\metrics\" />
     <Folder Include="src\views\" />
+    <Folder Include="src\views\browser\" />
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\Layout.tsx" />
