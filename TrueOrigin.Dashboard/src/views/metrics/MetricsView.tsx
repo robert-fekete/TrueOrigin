@@ -49,8 +49,8 @@ export function MetricsView({
   metricSelection,
 }: MetricsViewProps) {
   const [rawData, setRawData] = useState<MetricData[]>([]);
-  const [displayData, setDisplayData] = useState<{}[]>([]);
-  const [chartConfig, setChartConfig] = useState<ChartConfig>({});
+  // const [displayData, setDisplayData] = useState<{}[]>([]);
+  // const [chartConfig, setChartConfig] = useState<ChartConfig>({});
 
   const query = useMemo(
     () =>
@@ -65,7 +65,7 @@ export function MetricsView({
   );
 
   useEffect(loadMetricData, [query]);
-  useEffect(groupData, [rawData, aggregation]);
+  const [displayData, chartConfig] = useMemo(groupData, [rawData, aggregation]);
 
   return (
     <Card>
@@ -144,8 +144,7 @@ export function MetricsView({
     }
   }
 
-  function groupData() {
-    let ignore = false;
+  function groupData(): [Record<string, any>[], ChartConfig] {
     const grouped = new Map<number, Record<string, any>>();
     const chartConfigMap = new Map<string, Record<string, string>>();
 
@@ -155,9 +154,7 @@ export function MetricsView({
       if (dataPoint.type === "Size") {
         continue;
       }
-      if (ignore) {
-        return;
-      }
+
       if (!grouped.has(dataPoint.timestamp.getTime())) {
         grouped.set(dataPoint.timestamp.getTime(), {
           timestamp: dataPoint.timestamp,
@@ -180,27 +177,21 @@ export function MetricsView({
         dataPoint[aggregation];
     }
 
-    if (!ignore) {
-      const items = Array.from(grouped.values());
-      // console.log(items);
-      setDisplayData(items);
-      //console.log(chartConfigMap);
+    const items = Array.from(grouped.values());
+    // console.log(items);
+    //console.log(chartConfigMap);
 
-      const config: ChartConfig = {};
+    const config: ChartConfig = {};
 
-      for (const [key, value] of chartConfigMap.entries()) {
-        config[key] = {
-          label: value.label,
-          color: value.color,
-        };
-      }
-      // console.log(config);
-      setChartConfig(config);
+    for (const [key, value] of chartConfigMap.entries()) {
+      config[key] = {
+        label: value.label,
+        color: value.color,
+      };
     }
+    // console.log(config);
 
-    return () => {
-      ignore = true;
-    };
+    return [items, config];
   }
 
   function loadMetricData() {
