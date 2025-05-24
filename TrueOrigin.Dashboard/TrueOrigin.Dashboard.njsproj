@@ -52,6 +52,7 @@
     <Folder Include="src\models\metrics\" />
     <Folder Include="src\views\" />
     <Folder Include="src\views\browser\" />
+    <Folder Include="src\views\metrics\" />
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\Layout.tsx" />
