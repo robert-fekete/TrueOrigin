@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MetricsView, MetricsViewProps } from "../metrics/MetricsView";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -18,6 +18,7 @@ import {
 import { format } from "date-fns";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
+import { MultiSelect } from "@/components/ui/multi-select";
 
 const defaultFrom = new Date(
   Date.now() - 1000 * 60 * 60 * 24 * 20
@@ -42,14 +43,22 @@ export default function EditorView() {
   const [aggregation, setAggregation] = useState(
     searchParams.get("aggregation") ?? "count"
   );
-  const [metricTopicList, setMetricsClassList] = useState<MetricTopic[]>([]);
-  const [metricTopicId, setMetricsClassId] = useState<string>("");
+  const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
+  const [metricTopicId, setMetricTopicId] = useState<string>("");
+  let [selectedDimensionIds, selectDimensionIds] = useState<string[]>([]);
   const metricTopic = metricTopicList.find(
     (m) => m.id.toString() === metricTopicId
   );
 
   useEffect(updateSearchParams, [from, to, resolution, aggregation]);
   useEffect(fetchMetricsTopics, []);
+  const allDimensions = useMemo(
+    () => metricTopic?.definitions ?? [],
+    [metricTopicId]
+  );
+  useEffect(() => {
+    selectDimensionIds(allDimensions.map((d) => d.id.toString()));
+  }, [allDimensions]);
 
   const metricProps: MetricsViewProps = {
     from,
@@ -58,7 +67,7 @@ export default function EditorView() {
     aggregation: aggregation as "min" | "max" | "sum" | "count" | "average",
     metricSelection: {
       id: Number(metricTopicId),
-      dimensionsId: undefined,
+      dimensionIds: [],
     },
   };
 
@@ -66,8 +75,8 @@ export default function EditorView() {
     <div className="p-4 space-y-6">
       <div className="flex gap-4 items-end">
         <div>
-          <label className="block text-sm font-medium">Metrics class</label>
-          <Select value={metricTopicId ?? ""} onValueChange={setMetricsClassId}>
+          <label className="block text-sm font-medium">Metric name</label>
+          <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
             <SelectTrigger className="w-[300px]">
               <SelectValue />
             </SelectTrigger>
@@ -82,6 +91,24 @@ export default function EditorView() {
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium">Dimensions</label>
+          <MultiSelect
+            values={selectedDimensionIds ?? []}
+            onValueChange={selectDimensionIds}
+            options={
+              allDimensions.map((d, idx) => ({
+                label: `instance:<${d.instance}>, type:<${d.type}>`,
+                value: d.id.toString(),
+              })) ?? []
+            }
+            placeholder="Select dimension"
+            animation={0}
+            maxCount={0}
+            hideSearch={true}
+            hideButtons={true}
+          />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium">From</label>
@@ -186,9 +213,9 @@ export default function EditorView() {
     const fetchData = async () => {
       try {
         const res = await metricsClient.FetchAllTopics(controller.signal);
-        setMetricsClassList(res);
+        setMetricTopicList(res);
         if (res) {
-          setMetricsClassId(res[0].id.toString());
+          setMetricTopicId(res[0].id.toString());
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {

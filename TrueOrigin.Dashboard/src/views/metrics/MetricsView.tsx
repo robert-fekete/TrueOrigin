@@ -49,22 +49,14 @@ export function MetricsView({
   metricSelection,
 }: MetricsViewProps) {
   const [rawData, setRawData] = useState<MetricData[]>([]);
-  // const [displayData, setDisplayData] = useState<{}[]>([]);
-  // const [chartConfig, setChartConfig] = useState<ChartConfig>({});
 
-  const query = useMemo(
-    () =>
-      ({
-        from: from.toISOString(),
-        to: to.toISOString(),
-        metricDefinitionId: metricSelection.id,
-        dimensionsId: metricSelection.dimensionsId,
-        resolution: `Size${resolution}`,
-      } as MetricQuery),
-    [from, to, metricSelection.id, metricSelection.dimensionsId, resolution]
-  );
-
-  useEffect(loadMetricData, [query]);
+  useEffect(loadMetricData, [
+    from,
+    to,
+    metricSelection.id,
+    metricSelection.dimensionIds,
+    resolution,
+  ]);
   const [displayData, chartConfig] = useMemo(groupData, [rawData, aggregation]);
 
   return (
@@ -195,6 +187,14 @@ export function MetricsView({
   }
 
   function loadMetricData() {
+    const query = {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      metricDefinitionId: metricSelection.id,
+      dimensionIds: metricSelection.dimensionIds,
+      resolution: `Size${resolution}`,
+    } as MetricQuery;
+
     const controller = new AbortController();
     const fetchData = async () => {
       try {

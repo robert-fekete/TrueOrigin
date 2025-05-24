@@ -1,6 +1,6 @@
 interface MetricSelection {
     id: number;
-    dimensionsId: number[] | undefined;
+    dimensionIds: number[];
 }
 
 export default MetricSelection

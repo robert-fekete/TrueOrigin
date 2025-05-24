@@ -3,7 +3,7 @@ interface MetricQuery {
     from: string,
     to: string,
     metricDefinitionId: number,
-    dimensionsId: number[] | undefined,
+    dimensionIds: number[],
     resolution: "Size1m" | "Size1h" | "Size1d"
 }
 
