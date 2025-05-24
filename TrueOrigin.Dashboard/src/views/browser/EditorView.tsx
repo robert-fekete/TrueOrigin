@@ -63,7 +63,7 @@ export default function EditorView() {
   const metricProps: MetricsViewProps = {
     from,
     to,
-    resolution: resolution as "1m" | "1h" | "1d",
+    resolution: resolution as "1m" | "5m" | "1h" | "12h" | "1d",
     aggregation: aggregation as "min" | "max" | "sum" | "count" | "average",
     metricSelection: {
       id: Number(metricTopicId),
@@ -172,7 +172,9 @@ export default function EditorView() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="1m">1m</SelectItem>
+              <SelectItem value="5m">5m</SelectItem>
               <SelectItem value="1h">1h</SelectItem>
+              <SelectItem value="12h">12h</SelectItem>
               <SelectItem value="1d">1d</SelectItem>
             </SelectContent>
           </Select>

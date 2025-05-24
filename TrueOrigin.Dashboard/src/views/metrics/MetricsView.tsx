@@ -34,7 +34,7 @@ import { format } from "date-fns";
 export interface MetricsViewProps {
   from: Date;
   to: Date;
-  resolution: "1m" | "1h" | "1d";
+  resolution: "1m" | "5m" | "1h" | "12h" | "1d";
   aggregation: "min" | "max" | "sum" | "count" | "average";
   metricSelection: MetricSelection;
 }
