@@ -49,11 +49,7 @@ class RestClient {
 
         const url = new URL(baseUrl);
 
-        Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined) {
-                url.searchParams.append(key, value?.toString());
-            }
-        })
+        this.addQueryParameters(params, url);
 
         const controller = new AbortController();
         let hasMore = true;
@@ -88,6 +84,21 @@ class RestClient {
         return result;
     }
 
+
+    private addQueryParameters(params: Record<string, any>, url: URL) {
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined) {
+                if (Array.isArray(value)) {
+                    value.forEach((v) => {
+                        url.searchParams.append(key, v.toString());
+                    })
+                }
+                else {
+                    url.searchParams.append(key, value.toString());
+                }
+            }
+        });
+    }
     // private async PostData(url: string, data: any): Promise<Response> {
     //     console.log(data);
     //     return await fetch(url, { method: "POST", headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });

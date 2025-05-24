@@ -143,10 +143,6 @@ export function MetricsView({
     //console.log(rawData);
     let iter = 1;
     for (const dataPoint of rawData) {
-      if (dataPoint.type === "Size") {
-        continue;
-      }
-
       if (!grouped.has(dataPoint.timestamp.getTime())) {
         grouped.set(dataPoint.timestamp.getTime(), {
           timestamp: dataPoint.timestamp,
@@ -201,6 +197,7 @@ export function MetricsView({
         const res = await metricsClient.FetchMetrics(query, controller.signal);
         //console.log(res);
         setRawData(res);
+        console.log(res);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
           return;

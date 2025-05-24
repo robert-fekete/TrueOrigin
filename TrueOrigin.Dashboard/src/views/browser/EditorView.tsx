@@ -67,7 +67,7 @@ export default function EditorView() {
     aggregation: aggregation as "min" | "max" | "sum" | "count" | "average",
     metricSelection: {
       id: Number(metricTopicId),
-      dimensionIds: [],
+      dimensionIds: selectedDimensionIds.map((id) => Number(id)),
     },
   };
 
