@@ -37,10 +37,11 @@ namespace TrueOrigin.Server.Controllers
                 var token = new PagingToken(query.PagingToken);
                 pagingToken = Optional.Of(token);
             }
+            var requiredIds = new HashSet<long>(query.DimensionIds);
             var queryResult = await service.Query(query.MetricDefinitionId, query.From, query.To, query.Resolution, pagingToken, pageSize, cancellationToken);
             var responseData = new PagedResult<DataPoint>()
             {
-                Items = queryResult.DataPoints,
+                Items = queryResult.DataPoints.Where(d => requiredIds.Contains(d.MetricDefinitionId)),
                 PagingToken = queryResult.PagingToken.Map<string?>(p => p.EncodeToken()).OrElse(null)
             };
             return ApiResponse.Ok(responseData);

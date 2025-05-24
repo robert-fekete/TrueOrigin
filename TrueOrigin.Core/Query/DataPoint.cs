@@ -2,12 +2,13 @@
 {
     public class DataPoint
     {
-        public DataPoint(string @namespace, string topic, string instance, string type, DateTime timestamp, long min, long max, long sum, long count)
+        public DataPoint(string @namespace, string topic, string instance, string type, long metricDefinitionId, DateTime timestamp, long min, long max, long sum, long count)
         {
             Namespace = @namespace;
             Topic = topic;
             Instance = instance;
             Type = type;
+            MetricDefinitionId = metricDefinitionId;
             Timestamp = timestamp;
             Min = min;
             Max = max;
@@ -19,6 +20,7 @@
         public string Topic { get; }
         public string Instance { get; }
         public string Type { get; }
+        public long MetricDefinitionId { get; }
         public DateTime Timestamp { get; }
         public long Min { get; }
         public long Max { get; }
