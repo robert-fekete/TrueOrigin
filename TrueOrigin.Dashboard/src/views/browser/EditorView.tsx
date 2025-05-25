@@ -18,7 +18,7 @@ import {
 import { format } from "date-fns";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
-import { MultiSelect } from "@/components/ui/multi-select";
+import { MultiSelect } from "@/components/ui/custom/multi-select";
 
 const defaultFrom = new Date(
   Date.now() - 1000 * 60 * 60 * 24 * 20
