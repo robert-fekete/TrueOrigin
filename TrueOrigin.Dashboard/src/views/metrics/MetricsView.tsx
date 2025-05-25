@@ -112,12 +112,18 @@ export function MetricsView({
                     key={key}
                     dataKey={key}
                     type="linear"
-                    strokeWidth={2}
+                    strokeWidth={2.5}
                     stroke={`var(--color-${key})`}
                     // stroke={`red`}
                     // strokeDasharray="7 5"
                     // strokeDasharray="1 3"
-                    dot={false}
+                    dot={{
+                      strokeWidth: 2,
+                      r: 1,
+                    }}
+                    activeDot={{
+                      strokeWidth: 0,
+                    }}
                   />
                 );
               })}
