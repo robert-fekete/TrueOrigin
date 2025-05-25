@@ -94,7 +94,6 @@ namespace TrueOrigin.Client.Publishing
                 await logger.LogTraceAsync($"Finished processing the metrics queue", cts.Token);
             }
 
-            cts?.Dispose();
             await logger.LogTraceAsync($"Object was disposed, stopping processing loop", cts.Token);
         }
 
@@ -119,6 +118,7 @@ namespace TrueOrigin.Client.Publishing
                 return; // More thread safe way of checking if dispose was already called
             }
             oldCts?.Cancel();
+            oldCts?.Dispose();
             filePublisher?.Dispose();
             worker.Join(TimeSpan.FromSeconds(1));
             workPublished.Dispose();
