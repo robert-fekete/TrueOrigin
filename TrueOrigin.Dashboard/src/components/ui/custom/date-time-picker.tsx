@@ -446,7 +446,7 @@ const TimePeriodSelect = React.forwardRef<
         >
           <SelectTrigger
             ref={ref}
-            className="focus:bg-accent focus:text-accent-foreground w-[65px]"
+            className="focus:bg-accent focus:text-accent-foreground w-[70px]"
             onKeyDown={handleKeyDown}
           >
             <SelectValue />
