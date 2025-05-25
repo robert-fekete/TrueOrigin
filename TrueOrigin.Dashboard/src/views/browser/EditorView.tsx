@@ -38,20 +38,10 @@ export default function EditorView() {
   );
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
   const [metricTopicId, setMetricTopicId] = useState<string>("");
-  let [selectedDimensionIds, selectDimensionIds] = useState<string[]>([]);
+  let [selectedDimensionIds, setSelectDimensionIds] = useState<string[]>([]);
   const metricTopic = metricTopicList.find(
     (m) => m.id.toString() === metricTopicId
   );
-
-  useEffect(updateSearchParams, [from, to, resolution, aggregation]);
-  useEffect(fetchMetricsTopics, []);
-  const allDimensions = useMemo(
-    () => metricTopic?.definitions ?? [],
-    [metricTopicId]
-  );
-  useEffect(() => {
-    selectDimensionIds(allDimensions.map((d) => d.id.toString()));
-  }, [allDimensions]);
 
   const metricProps: MetricsViewProps = {
     from,
@@ -63,6 +53,21 @@ export default function EditorView() {
       dimensionIds: selectedDimensionIds.map((id) => Number(id)),
     },
   };
+
+  const isPropsValid =
+    metricTopicId && metricTopicId !== "0" && selectedDimensionIds.length > 0;
+
+  useEffect(updateSearchParams, [from, to, resolution, aggregation]);
+  useEffect(fetchMetricsTopics, []);
+  const allDimensions = useMemo(
+    () => metricTopic?.definitions ?? [],
+    [metricTopicId]
+  );
+  useEffect(() => {
+    if (metricTopicId !== "0" && allDimensions.length > 0) {
+      setSelectDimensionIds(allDimensions.map((d) => d.id.toString()));
+    }
+  }, [allDimensions]);
 
   const component = (
     <div className="p-4 space-y-6">
@@ -89,7 +94,7 @@ export default function EditorView() {
           <label className="block text-sm font-medium">Dimensions</label>
           <MultiSelect
             values={selectedDimensionIds ?? []}
-            onValueChange={selectDimensionIds}
+            onValueChange={setSelectDimensionIds}
             options={
               allDimensions.map((d, idx) => ({
                 label: `instance:<${d.instance}>, type:<${d.type}>`,
@@ -132,7 +137,7 @@ export default function EditorView() {
           </Select>
         </div>
       </div>
-      <MetricsView {...metricProps} />
+      {isPropsValid && <MetricsView {...metricProps} />}
     </div>
   );
 
