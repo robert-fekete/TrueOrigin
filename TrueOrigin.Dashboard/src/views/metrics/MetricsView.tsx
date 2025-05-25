@@ -32,6 +32,7 @@ import MetricQuery from "@/models/metrics/MetricQuery";
 import { format } from "date-fns";
 import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation } from "@/models/metrics/Aggregation";
+import MetricDescription from "./MetricDescription";
 
 export interface MetricsViewProps {
   from: Date;
@@ -39,6 +40,7 @@ export interface MetricsViewProps {
   resolution: Resolution;
   aggregation: Aggregation;
   metricSelection: MetricSelection;
+  description?: MetricDescription;
 }
 
 const metricsClient = new MetricsClient();
@@ -49,6 +51,7 @@ export function MetricsView({
   resolution,
   aggregation,
   metricSelection,
+  description,
 }: MetricsViewProps) {
   const [rawData, setRawData] = useState<MetricData[]>([]);
 
@@ -63,6 +66,14 @@ export function MetricsView({
 
   return (
     <Card>
+      <CardHeader>
+        {description && (
+          <>
+            <CardTitle>{description.title}</CardTitle>
+            <CardDescription>{description.description}</CardDescription>
+          </>
+        )}
+      </CardHeader>
       <CardContent className="p-4">
         <ResponsiveContainer width="100%" height="100%">
           <ChartContainer config={chartConfig}>

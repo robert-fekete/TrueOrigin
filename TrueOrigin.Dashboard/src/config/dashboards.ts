@@ -36,6 +36,10 @@ export const dashboardConfig = {
           id: 2,
           dimensionIds: [6, 7, 8]
         },
+        description: {
+          title: "Object Pool",
+          description: "Main metrics related to the client object pool"
+        },
         aggregation: "sum"
       },
       {
@@ -43,12 +47,20 @@ export const dashboardConfig = {
           id: 2,
           dimensionIds: [5, 9]
         },
+        description: {
+          title: "Publishing Queue",
+          description: "Main metrics related to queue that stores the metrics in the client"
+        },
         aggregation: "sum"
       },
       {
         selection: {
           id: 2,
           dimensionIds: [3]
+        },
+        description: {
+          title: "Orphaned files",
+          description: "Shows how many files the server found orphaned on start up"
         },
         aggregation: "sum"
       },

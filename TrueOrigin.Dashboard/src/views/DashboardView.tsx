@@ -56,6 +56,7 @@ export default function DashboardView() {
             from={from}
             to={to}
             resolution={resolution as Resolution}
+            description={props.description}
           />
         ))}
       </div>
