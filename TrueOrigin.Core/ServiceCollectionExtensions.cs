@@ -38,7 +38,7 @@ namespace TrueOrigin.Core
 
             services.AddSingleton<BucketStartTimeConverter>();
             services.AddSingleton<IPathSegmentService, PathSegmentService>();
-            services.AddSingleton<PathSegmentCache>();
+            services.AddSingleton<PathSegmentCache>(new[] { typeof(IInitializable) });
             services.AddSingleton<SegmentFilePathResolver>();
             services.AddSingleton<MetricBufferPooledPolicy>();
             services.AddSingleton<IObjectPool<MetricBucketBuffer>>(sp => 
