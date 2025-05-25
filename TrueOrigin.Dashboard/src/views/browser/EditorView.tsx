@@ -1,13 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { MetricsView, MetricsViewProps } from "../metrics/MetricsView";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -15,12 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { format } from "date-fns";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 import { MultiSelect } from "@/components/ui/custom/multi-select";
-import { AllResolutions, Resolution } from "@/models/metrics/Resolution";
+import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation, AllAggregations } from "@/models/metrics/Aggregation";
+import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
 
 const defaultFrom = new Date(
   Date.now() - 1000 * 60 * 60 * 24 * 20
@@ -31,8 +24,6 @@ export default function EditorView() {
   const metricsClient = new MetricsClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [fromOpen, setFromOpen] = useState<boolean>(false);
-  const [toOpen, setToOpen] = useState<boolean>(false);
   const [from, setFrom] = useState<Date>(
     new Date(searchParams.get("from") ?? defaultFrom)
   );
@@ -79,7 +70,7 @@ export default function EditorView() {
         <div>
           <label className="block text-sm font-medium">Metric name</label>
           <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
-            <SelectTrigger className="w-[300px]">
+            <SelectTrigger className="w-[200px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -112,75 +103,16 @@ export default function EditorView() {
             hideButtons={true}
           />
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">From</label>
-          <Popover open={fromOpen} onOpenChange={setFromOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-[200px] justify-start text-left"
-              >
-                {format(from, "yyyy-MM-dd HH:mm")}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={from}
-                onSelect={(date) => {
-                  if (date) {
-                    setFrom(date);
-                    setFromOpen(false);
-                  }
-                }}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">To</label>
-          <Popover open={toOpen} onOpenChange={setToOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-[200px] justify-start text-left"
-              >
-                {format(to, "yyyy-MM-dd HH:mm")}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={to}
-                onSelect={(date) => {
-                  if (date) {
-                    setTo(date);
-                    setToOpen(false);
-                  }
-                }}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium">Resolution</label>
-          <Select value={resolution} onValueChange={setResolution}>
-            <SelectTrigger className="w-[100px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {AllResolutions.map((res) => (
-                <SelectItem value={res} key={res}>
-                  {res}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <DateAndResolutionPicker
+          from={from}
+          setFrom={setFrom}
+          to={to}
+          setTo={setTo}
+          resolution={resolution}
+          setResolution={setResolution}
+          defaultPreset="last_3_days"
+        />
 
         <div>
           <label className="block text-sm font-medium">Aggregation</label>
