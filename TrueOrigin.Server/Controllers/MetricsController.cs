@@ -1,7 +1,7 @@
 ﻿using Common.Core.Utils;
+using Common.Primitives.Log;
 using Microsoft.AspNetCore.Mvc;
 using TrueOrigin.Core;
-using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Query;
 using TrueOrigin.Server.Common;
 
@@ -12,10 +12,12 @@ namespace TrueOrigin.Server.Controllers
     public class MetricsController : Controller
     {
         private readonly IMetricsService service;
+        private readonly ILogger logger;
 
-        public MetricsController(IMetricsService service)
+        public MetricsController(IMetricsService service, ILogger logger)
         {
             this.service = service;
+            this.logger = logger;
         }
 
         [HttpGet]
@@ -30,21 +32,30 @@ namespace TrueOrigin.Server.Controllers
         [Route("data")]
         public async Task<ActionResult<PagedResult<DataPoint>>> GetMetrics([FromQuery] MetricQuery query, CancellationToken cancellationToken)
         {
-            var pageSize = 100;
-            Optional<PagingToken> pagingToken = Optional.Empty<PagingToken>();
-            if (query.PagingToken is not null)
+            try
             {
-                var token = new PagingToken(query.PagingToken);
-                pagingToken = Optional.Of(token);
+                var pageSize = 100;
+                Optional<PagingToken> pagingToken = Optional.Empty<PagingToken>();
+                if (query.PagingToken is not null)
+                {
+                    var token = new PagingToken(query.PagingToken);
+                    pagingToken = Optional.Of(token);
+                }
+                var requiredIds = new HashSet<long>(query.DimensionIds);
+
+                var queryResult = await service.Query(query.MetricDefinitionId, query.From, query.To, query.Resolution, pagingToken, pageSize, cancellationToken);
+                var responseData = new PagedResult<DataPoint>()
+                {
+                    Items = queryResult.DataPoints.Where(d => requiredIds.Contains(d.MetricDefinitionId)),
+                    PagingToken = queryResult.PagingToken.Map<string?>(p => p.EncodeToken()).OrElse(null)
+                };
+                return ApiResponse.Ok(responseData);
             }
-            var requiredIds = new HashSet<long>(query.DimensionIds);
-            var queryResult = await service.Query(query.MetricDefinitionId, query.From, query.To, query.Resolution, pagingToken, pageSize, cancellationToken);
-            var responseData = new PagedResult<DataPoint>()
+            catch(TaskCanceledException)
             {
-                Items = queryResult.DataPoints.Where(d => requiredIds.Contains(d.MetricDefinitionId)),
-                PagingToken = queryResult.PagingToken.Map<string?>(p => p.EncodeToken()).OrElse(null)
-            };
-            return ApiResponse.Ok(responseData);
+                await logger.LogWarningAsync($"Query was cancelled. React abort operation?", CancellationToken.None);
+                return ApiResponse.Fail<PagedResult<DataPoint>>("task_canceled", "Task was cancelled by the client", 499);
+            }
         }
     }
 }

@@ -68,6 +68,7 @@ namespace TrueOrigin.Server
             await ValidateInitializables(initializables, logger, CancellationToken.None);
 
             app.Run();
+            logger.LogInfo("Stopping the application");
         }
 
         static async Task ValidateInitializables(IEnumerable<IInitializable> initializables, ILogger logger, CancellationToken token)
