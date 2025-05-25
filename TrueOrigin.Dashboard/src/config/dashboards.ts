@@ -38,20 +38,20 @@ export const dashboardConfig = {
         },
         aggregation: "sum"
       },
-      // {
-      //   selection: {
-      //     id: 2,
-      //     dimensionIds: [5, 9]
-      //   },
-      //   aggregation: "sum"
-      // },
-      // {
-      //   selection: {
-      //     id: 2,
-      //     dimensionIds: [3]
-      //   },
-      //   aggregation: "sum"
-      // },
+      {
+        selection: {
+          id: 2,
+          dimensionIds: [5, 9]
+        },
+        aggregation: "sum"
+      },
+      {
+        selection: {
+          id: 2,
+          dimensionIds: [3]
+        },
+        aggregation: "sum"
+      },
     ],
   }
 } as DashboardConfigList;
