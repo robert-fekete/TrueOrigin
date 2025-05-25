@@ -15,8 +15,8 @@ export interface DateAndResolutionPickerProps {
   setFrom: (from: Date) => void;
   to: Date;
   setTo: (to: Date) => void;
-  resolution: string;
-  setResolution: (resolution: string) => void;
+  resolution: Resolution;
+  setResolution: (resolution: Resolution) => void;
   defaultPreset?: string;
 }
 
@@ -86,7 +86,7 @@ export default function DateAndResolutionPicker({
         <Select
           value={resolution}
           onValueChange={(res) => {
-            setResolution(res);
+            setResolution(res as Resolution);
             setSelectedPreset(undefined);
           }}
         >

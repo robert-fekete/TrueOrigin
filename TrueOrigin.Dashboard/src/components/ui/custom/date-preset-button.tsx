@@ -73,7 +73,7 @@ const presets: DatePreset[] = [
 interface DatePresetButtonProps {
   setFrom: (from: Date) => void;
   setTo: (to: Date) => void;
-  setResolution: (resolution: string) => void;
+  setResolution: (resolution: Resolution) => void;
   preset: string | undefined;
   setPreset: (preset: string | undefined) => void;
 }

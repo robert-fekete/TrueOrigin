@@ -30,8 +30,8 @@ export default function EditorView() {
   const [to, setTo] = useState<Date>(
     new Date(searchParams.get("to") ?? defaultTo)
   );
-  const [resolution, setResolution] = useState(
-    searchParams.get("resolution") ?? "1h"
+  const [resolution, setResolution] = useState<Resolution>(
+    (searchParams.get("resolution") as Resolution) ?? "1h"
   );
   const [aggregation, setAggregation] = useState(
     searchParams.get("aggregation") ?? "count"
@@ -57,6 +57,9 @@ export default function EditorView() {
   const isPropsValid =
     metricTopicId && metricTopicId !== "0" && selectedDimensionIds.length > 0;
 
+  if (isPropsValid) {
+    console.log(`id: ${metricTopicId}, dimensionIds: ${selectedDimensionIds}`);
+  }
   useEffect(updateSearchParams, [from, to, resolution, aggregation]);
   useEffect(fetchMetricsTopics, []);
   const allDimensions = useMemo(
