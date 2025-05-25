@@ -19,6 +19,8 @@ import { format } from "date-fns";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 import { MultiSelect } from "@/components/ui/custom/multi-select";
+import { AllResolutions, Resolution } from "@/models/metrics/Resolution";
+import { Aggregation, AllAggregations } from "@/models/metrics/Aggregation";
 
 const defaultFrom = new Date(
   Date.now() - 1000 * 60 * 60 * 24 * 20
@@ -63,8 +65,8 @@ export default function EditorView() {
   const metricProps: MetricsViewProps = {
     from,
     to,
-    resolution: resolution as "1m" | "5m" | "1h" | "12h" | "1d",
-    aggregation: aggregation as "min" | "max" | "sum" | "count" | "average",
+    resolution: resolution as Resolution,
+    aggregation: aggregation as Aggregation,
     metricSelection: {
       id: Number(metricTopicId),
       dimensionIds: selectedDimensionIds.map((id) => Number(id)),
@@ -171,11 +173,11 @@ export default function EditorView() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1m">1m</SelectItem>
-              <SelectItem value="5m">5m</SelectItem>
-              <SelectItem value="1h">1h</SelectItem>
-              <SelectItem value="12h">12h</SelectItem>
-              <SelectItem value="1d">1d</SelectItem>
+              {AllResolutions.map((res) => (
+                <SelectItem value={res} key={res}>
+                  {res}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -187,11 +189,13 @@ export default function EditorView() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="min">min</SelectItem>
-              <SelectItem value="max">max</SelectItem>
-              <SelectItem value="count">count</SelectItem>
-              <SelectItem value="sum">sum</SelectItem>
-              <SelectItem value="average">average</SelectItem>
+              <SelectContent>
+                {AllAggregations.map((agg) => (
+                  <SelectItem value={agg} key={agg}>
+                    {agg}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </SelectContent>
           </Select>
         </div>

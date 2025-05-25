@@ -30,12 +30,14 @@ import MetricSelection from "./MetricSelection";
 import MetricData from "@/models/metrics/MetricData";
 import MetricQuery from "@/models/metrics/MetricQuery";
 import { format } from "date-fns";
+import { Resolution } from "@/models/metrics/Resolution";
+import { Aggregation } from "@/models/metrics/Aggregation";
 
 export interface MetricsViewProps {
   from: Date;
   to: Date;
-  resolution: "1m" | "5m" | "1h" | "12h" | "1d";
-  aggregation: "min" | "max" | "sum" | "count" | "average";
+  resolution: Resolution;
+  aggregation: Aggregation;
   metricSelection: MetricSelection;
 }
 
