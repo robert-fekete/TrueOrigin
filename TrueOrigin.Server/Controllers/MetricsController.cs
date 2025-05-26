@@ -44,7 +44,7 @@ namespace TrueOrigin.Server.Controllers
                 var allIdsRequired = query.DimensionIds is null;
                 var requiredIds = new HashSet<long>(query.DimensionIds ?? new long[0]);
 
-                var queryResult = await service.Query(query.MetricDefinitionId, query.From, query.To, query.Resolution, pagingToken, pageSize, cancellationToken);
+                var queryResult = await service.Query(query.MetricDefinitionId, query.From.UtcDateTime, query.To.UtcDateTime, query.Resolution, pagingToken, pageSize, cancellationToken);
                 var responseData = new PagedResult<DataPoint>()
                 {
                     Items = queryResult.DataPoints.Where(d => allIdsRequired || requiredIds.Contains(d.MetricDefinitionId)),

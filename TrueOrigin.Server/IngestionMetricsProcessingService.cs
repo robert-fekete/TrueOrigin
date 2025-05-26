@@ -16,6 +16,7 @@ namespace TrueOrigin.Server
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
+            await Task.Yield(); // This is needed as the code blocks the ASP.NET startup thread until the first yield
             while (!cancellationToken.IsCancellationRequested)
             {
                 await fileProcessor.ProcessFolders(cancellationToken);

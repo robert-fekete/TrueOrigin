@@ -6,8 +6,8 @@ namespace TrueOrigin.Server.Common
     {
         public long MetricDefinitionId { get; set; }
         public long[]? DimensionIds { get; set; }
-        public DateTime From { get; set; }
-        public DateTime To { get; set; }
+        public DateTimeOffset From { get; set; }
+        public DateTimeOffset To { get; set; }
         public BucketSize Resolution { get; set; }
         public string? PagingToken { get; set; }
     }
