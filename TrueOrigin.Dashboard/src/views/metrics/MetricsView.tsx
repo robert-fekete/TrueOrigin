@@ -33,6 +33,7 @@ import { format } from "date-fns";
 import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation } from "@/models/metrics/Aggregation";
 import MetricDescription from "./MetricDescription";
+import LinePropsGenerator from "./LinePropsGenerator";
 
 export interface MetricsViewProps {
   client: MetricsClient;
@@ -76,7 +77,7 @@ export function MetricsView({
       </CardHeader>
       <CardContent className="p-4">
         <ResponsiveContainer width="100%" height="100%">
-          <ChartContainer config={chartConfig}>
+          <ChartContainer config={chartConfig as ChartConfig}>
             <LineChart
               accessibilityLayer
               data={displayData}
@@ -125,9 +126,7 @@ export function MetricsView({
                     type="linear"
                     strokeWidth={2.5}
                     stroke={`var(--color-${key})`}
-                    // stroke={`red`}
-                    // strokeDasharray="7 5"
-                    // strokeDasharray="1 3"
+                    {...config.lineProps}
                     dot={{
                       strokeWidth: 2,
                       r: 1,
@@ -155,9 +154,13 @@ export function MetricsView({
     }
   }
 
-  function groupData(): [Record<string, any>[], ChartConfig] {
+  function groupData(): [
+    Record<string, any>[],
+    Record<string, Record<string, any>>
+  ] {
     const grouped = new Map<number, Record<string, any>>();
-    const chartConfigMap = new Map<string, Record<string, string>>();
+    const chartConfig: Record<string, Record<string, any>> = {};
+    const linePropsGenerator = new LinePropsGenerator();
 
     //console.log(rawData);
     let iter = 1;
@@ -170,15 +173,11 @@ export function MetricsView({
       }
       const label = `${dataPoint.instance}/${dataPoint.type}`;
       const name = slugify(label);
-      if (!chartConfigMap.has(name)) {
-        chartConfigMap.set(name, {
+      if (chartConfig[name] === undefined) {
+        chartConfig[name] = {
           label: label,
-          color: `var(--chart-${iter})`,
-        });
-
-        if (iter < 5) {
-          iter = iter + 1;
-        }
+          lineProps: linePropsGenerator.getNextLineProps(),
+        };
       }
       grouped.get(dataPoint.timestamp.getTime())![name] =
         dataPoint[aggregation];
@@ -188,17 +187,7 @@ export function MetricsView({
     // console.log(items);
     //console.log(chartConfigMap);
 
-    const config: ChartConfig = {};
-
-    for (const [key, value] of chartConfigMap.entries()) {
-      config[key] = {
-        label: value.label,
-        color: value.color,
-      };
-    }
-    // console.log(config);
-
-    return [items, config];
+    return [items, chartConfig];
   }
 
   function loadMetricData() {
