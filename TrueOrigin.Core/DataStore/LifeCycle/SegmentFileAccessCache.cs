@@ -2,7 +2,7 @@
 using Common.Primitives.Log;
 using TrueOrigin.Core.Cache.Leasing;
 using TrueOrigin.Core.DataStore.Cache;
-using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.InternalMetrics;
 
 namespace TrueOrigin.Core.DataStore.LifeCycle
 {
@@ -68,6 +68,8 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
             {
                 throw new ObjectDisposedException(GetType().Name);
             }
+
+            metricsClient.Emit("Reader created", @namespace, topic, 1);
 
             // No need to retry this - it only returns empty if the file doesn't exist (Disposed segment file is retried in the cache)
             var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);
