@@ -15,26 +15,21 @@ import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation, AllAggregations } from "@/models/metrics/Aggregation";
 import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
 
-const defaultFrom = new Date(
-  Date.now() - 1000 * 60 * 60 * 24 * 20
-).toISOString(); // 20 days ago
-const defaultTo = new Date().toISOString();
-
 export default function EditorView() {
   const metricsClient = new MetricsClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [from, setFrom] = useState<Date>(
-    new Date(searchParams.get("from") ?? defaultFrom)
+    new Date(searchParams.get("from") ?? new Date())
   );
   const [to, setTo] = useState<Date>(
-    new Date(searchParams.get("to") ?? defaultTo)
+    new Date(searchParams.get("to") ?? new Date())
   );
   const [resolution, setResolution] = useState<Resolution>(
-    (searchParams.get("resolution") as Resolution) ?? "1h"
+    (searchParams.get("resolution") as Resolution) ?? "1m"
   );
   const [aggregation, setAggregation] = useState(
-    searchParams.get("aggregation") ?? "count"
+    searchParams.get("aggregation") ?? "sum"
   );
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
   const [metricTopicId, setMetricTopicId] = useState<string>("");
