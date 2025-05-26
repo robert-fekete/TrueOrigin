@@ -64,7 +64,7 @@ namespace TrueOrigin.Core.DataStore
             }
             catch (DataCorruptionException ex)
             {
-                await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Aggregate] Possible data corruption in segment file.", ex, cancellationToken);
                 innerException = ex;
             }
             catch (Exception ex)
@@ -128,19 +128,16 @@ namespace TrueOrigin.Core.DataStore
             catch (ObjectDisposedException ex)
             {
                 await logger.LogErrorAsync($"[Query] {ex.ObjectName} was used after being disposed. Retry should help", ex, cancellationToken);
-                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
                 innerException = ex;
             }
             catch (DataCorruptionException ex)
             {
-                await logger.LogErrorAsync($"Possible data corruption in segment file.", ex, cancellationToken);
-                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Query] Possible data corruption in segment file.", ex, cancellationToken);
                 innerException = ex;
             }
             catch (Exception ex)
             {
                 await logger.LogErrorAsync($"[Query] Unexpected excetpion", ex, cancellationToken);
-                await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
                 innerException = ex;
             }
 
