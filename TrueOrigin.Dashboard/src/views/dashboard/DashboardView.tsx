@@ -1,8 +1,8 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { MetricsView } from "./metrics/MetricsView";
-import { dashboardConfig } from "../config/dashboards";
+import { MetricsView } from "../metrics/MetricsView";
+import { dashboardConfig } from "../../config/dashboards";
 import { useEffect, useMemo, useState } from "react";
-import DateAndResolutionPicker from "./helpers/DateAndResolutionPicker";
+import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
 import { Resolution } from "@/models/metrics/Resolution";
 import MetricsClient from "@/models/metrics/MetricsClient";
 
