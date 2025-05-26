@@ -304,7 +304,7 @@ function ChartLegendContent({
                 }}
               />
             )}
-            {itemConfig?.label}
+            <span className="text-left leading-tight">{itemConfig?.label}</span>
           </div>
         );
       })}
