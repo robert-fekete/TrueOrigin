@@ -10,13 +10,12 @@ class MetricsClient {
     cache: MetricDataCache = new MetricDataCache(async (q, s) => await this.client.FetchPagedData<MetricData>(`${this.apiUrl}/data`, { ...q }, s));
     apiUrl: string = `${import.meta.env.VITE_API_URL}/metrics`;
 
-    // TODO Rename lower case
-    public async FetchAllTopics(signal: AbortSignal): Promise<MetricTopic[]> {
+    public async fetchAllTopics(signal: AbortSignal): Promise<MetricTopic[]> {
 
         return await this.client.FetchData<MetricTopic[]>(this.apiUrl, signal);
     }
 
-    public async FetchMetrics(query: MetricQuery, signal: AbortSignal): Promise<MetricData[]> {
+    public async fetchMetrics(query: MetricQuery, signal: AbortSignal): Promise<MetricData[]> {
         return await this.cache.get(query, signal);
     }
 

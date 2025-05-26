@@ -213,7 +213,7 @@ export function MetricsView({
     const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const res = await client.FetchMetrics(query, controller.signal);
+        const res = await client.fetchMetrics(query, controller.signal);
         //console.log(res);
         setRawData(res);
         console.log(res);

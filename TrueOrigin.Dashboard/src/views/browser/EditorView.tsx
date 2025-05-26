@@ -159,7 +159,7 @@ export default function EditorView() {
     const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const res = await metricsClient.FetchAllTopics(controller.signal);
+        const res = await metricsClient.fetchAllTopics(controller.signal);
         setMetricTopicList(res);
         if (res) {
           setMetricTopicId(res[0].id.toString());
