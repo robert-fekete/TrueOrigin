@@ -1,0 +1,36 @@
+﻿using Common.Primitives.Log;
+using TrueOrigin.Core.InternalMetrics;
+
+namespace TrueOrigin.Server
+{
+    public class InternalMetricsProcessingService : BackgroundService
+    {
+        private readonly MetricsProcessor metricsProcessor;
+        private readonly ILogger logger;
+
+        public InternalMetricsProcessingService(MetricsProcessor metricsProcessor, ILogger logger)
+        {
+            this.metricsProcessor = metricsProcessor;
+            this.logger = logger;
+        }
+
+        protected override async Task ExecuteAsync(CancellationToken cancellationToken)
+        {
+            await Task.Yield(); // This is needed as the code blocks the ASP.NET startup thread until the first yield
+            await logger.LogInfoAsync($"Starting internal metrics processing loop", CancellationToken.None);
+
+            var waitHandles = metricsProcessor.GetWaitHandles(cancellationToken);
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                var indexOfWaitHandleTriggered = WaitHandle.WaitAny(waitHandles);
+                if (indexOfWaitHandleTriggered == 1)
+                {
+                    await logger.LogInfoAsync($"Internal metrics processing background service was cancelled", CancellationToken.None);
+                    break;
+                }
+
+                await metricsProcessor.Process(cancellationToken);
+            }
+        }
+    }
+}

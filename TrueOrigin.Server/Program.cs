@@ -91,6 +91,7 @@ namespace TrueOrigin.Server
 
             services.AddSingleton<FileProcessor>();
             services.AddHostedService<IngestionMetricsProcessingService>();
+            services.AddHostedService<InternalMetricsProcessingService>();
         }
     }
 }
