@@ -5,7 +5,7 @@ using Moq;
 using TrueOrigin.Core.DataStore;
 using TrueOrigin.Core.DataStore.Cache;
 using TrueOrigin.Core.DataStore.LifeCycle;
-using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.InternalMetrics;
 
 namespace TrueOrigin.Core.Tests.DataStore.LifeCycle
 {

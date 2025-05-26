@@ -83,7 +83,6 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
                 return;
             }
 
-            metricsClient.Emit("Disposed", INSTANCE_NAME, DEFAULT, 1);
             Interlocked.Exchange(ref accessFactory, null!)?.Dispose();
             Interlocked.Exchange(ref cache, null!)?.Dispose();
 

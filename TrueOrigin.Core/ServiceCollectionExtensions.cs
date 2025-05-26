@@ -18,7 +18,7 @@ using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.PathResolution.Database;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.DataStore.Validation;
-using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.InternalMetrics;
 using TrueOrigin.Core.ObjectPool;
 
 namespace TrueOrigin.Core
@@ -51,7 +51,15 @@ namespace TrueOrigin.Core
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
 
-            services.AddSingleton<IMetricsClient, AggregatingMetricsClient>();
+            services.AddSingleton<MetricsProcessor>(sp =>
+            {
+                var metricsService = sp.GetRequiredService<IMetricsService>();
+                var queue = sp.GetRequiredService<MetricsQueue>();
+
+                return new MetricsProcessor(metricsService, queue);
+            });
+            services.AddSingleton<MetricsQueue>();
+            services.AddSingleton<IMetricsClient>(sp => sp.GetRequiredService<MetricsQueue>().CreateClient());
         }
 
         public static void RegisterMetricsDatabase(this IServiceCollection services, IConfigurationSection config)

@@ -11,7 +11,7 @@ using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.Core.Ingestion;
-using TrueOrigin.Core.MetricsClient;
+using TrueOrigin.Core.InternalMetrics;
 using TrueOrigin.Core.ObjectPool;
 using TrueOrigin.Core.Query;
 using TrueOrigin.IntegrationTests.Helpers;
@@ -28,7 +28,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -37,7 +37,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
                     Assert.AreEqual(0, dataPoints.Count());
-                    metricsClient.Dump();
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
@@ -58,7 +57,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -73,7 +72,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                     Assert.AreEqual(0, dataPoints.Count());
                     Assert.AreEqual(0, dataPoints.Select(d => d.Timestamp).Distinct().Count());
-                    metricsClient.Dump();
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
@@ -94,7 +92,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
                 using (sut)
                 {
 
@@ -118,7 +116,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual("default", dataPoint.Type);
                     Assert.AreEqual(1, dataPoint.Sum);
                     Assert.AreEqual(1, dataPoint.Count);
-                    metricsClient.Dump();
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
@@ -139,7 +136,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
                 using (sut)
                 {
 
@@ -184,7 +181,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual("default", dataPoint.Type);
                     Assert.AreEqual(1, dataPoint.Sum);
                     Assert.AreEqual(1, dataPoint.Count);
-                    metricsClient.Dump();
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
@@ -205,7 +201,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 var now = DateTime.UtcNow;
                 using (sut)
@@ -217,7 +213,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                 }
 
-                (sut, var metricsClient2, var objectPool2) = CreateFileMetricStore(tempFolder);
+                (sut, var objectPool2) = CreateFileMetricStore(tempFolder);
 
                 using (sut)
                 {
@@ -240,9 +236,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual("default", dataPoint.Type);
                     Assert.AreEqual(2, dataPoint.Sum);
                     Assert.AreEqual(2, dataPoint.Count);
-
-                    metricsClient.Dump();
-                    metricsClient2.Dump();
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
@@ -264,7 +257,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -313,7 +306,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -358,7 +351,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -404,7 +397,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -453,7 +446,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -501,7 +494,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -548,7 +541,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -601,7 +594,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -650,7 +643,6 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 }
 
                 Assert.AreEqual(0, objectPool.InUse);
-                metricsClient.Dump();
             }
             finally
             {
@@ -668,7 +660,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             FileMetricsStore? sut = null;
             try
             {
-                (tempFolder, sut, var metricsClient, var objectPool) = CreateFileMetricStore();
+                (tempFolder, sut, var objectPool) = CreateFileMetricStore();
 
                 using (sut)
                 {
@@ -828,16 +820,16 @@ namespace TrueOrigin.IntegrationTests.DataStore
             return dataPoints;
         }
 
-        private static (string, FileMetricsStore, AggregatingMetricsClient, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore()
+        private static (string, FileMetricsStore, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore()
         {
             var storeName = Guid.NewGuid().ToString();
             var storeFolderPath = Path.Combine(Path.GetTempPath(), storeName);
-            (var metricStore, var metricsClient, var objectPool) = CreateFileMetricStore(storeFolderPath);
+            (var metricStore, var objectPool) = CreateFileMetricStore(storeFolderPath);
 
-            return (storeFolderPath, metricStore, metricsClient, objectPool);
+            return (storeFolderPath, metricStore, objectPool);
         }
 
-        private static (FileMetricsStore, AggregatingMetricsClient, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore(string storeFolderPath)
+        private static (FileMetricsStore, ObjectPoolWrapper<MetricBucketBuffer>) CreateFileMetricStore(string storeFolderPath)
         {
             var config = new MetricsStoreConfiguration
             {
@@ -851,15 +843,15 @@ namespace TrueOrigin.IntegrationTests.DataStore
             var fileFactory = new SegmentFileFactory(pathResolver, objectPool, logger.Object);
             var fileCache = new SegmentFileCache(fileFactory, logger.Object);
             var accessFactory = new SegmentFileAccessFactory(fileCache, objectPool, logger.Object);
-            var metricsClient = new AggregatingMetricsClient();
-            var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient, logger.Object);
+            var metricsClient = new Mock<IMetricsClient>();
+            var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient.Object, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
             var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
             var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
 
-            return (store, metricsClient, objectPool);
+            return (store, objectPool);
         }
 
         private static (string, Mock<ISegmentFileAccessCache>, FileMetricsStore) CreateFileMetricStoreWithError()
