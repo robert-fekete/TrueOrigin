@@ -90,7 +90,7 @@ namespace TrueOrigin.Server
             services.RegisterMetricsServices(configuration.GetSection("MetricsConfig"));
 
             services.AddSingleton<FileProcessor>();
-            services.AddHostedService<MetricsProcessingService>();
+            services.AddHostedService<IngestionMetricsProcessingService>();
         }
     }
 }

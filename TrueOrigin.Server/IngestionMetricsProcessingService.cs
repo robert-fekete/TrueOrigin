@@ -3,12 +3,12 @@ using TrueOrigin.Server.Processing;
 
 namespace TrueOrigin.Server
 {
-    public class MetricsProcessingService : BackgroundService
+    public class IngestionMetricsProcessingService : BackgroundService
     {
         private readonly MetricsConfig config;
         private readonly FileProcessor fileProcessor;
 
-        public MetricsProcessingService(MetricsConfig config, FileProcessor fileProcessor)
+        public IngestionMetricsProcessingService(MetricsConfig config, FileProcessor fileProcessor)
         {
             this.config = config;
             this.fileProcessor = fileProcessor;
