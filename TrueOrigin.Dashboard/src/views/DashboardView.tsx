@@ -1,9 +1,12 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { MetricsView } from "./metrics/MetricsView";
 import { dashboardConfig } from "../config/dashboards";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DateAndResolutionPicker from "./helpers/DateAndResolutionPicker";
 import { Resolution } from "@/models/metrics/Resolution";
+import MetricsClient from "@/models/metrics/MetricsClient";
+
+const metricsClient = new MetricsClient();
 
 export default function DashboardView() {
   const { dashboard } = useParams();
@@ -21,6 +24,13 @@ export default function DashboardView() {
   //     ? definition.variantOverrides[variant].metrics
   //     : definition.metrics;
   // }, [definition, variant]);
+
+  useEffect(() => {
+    return () => {
+      metricsClient.clearCache();
+    };
+  }, []);
+
   const metrics = useMemo(() => {
     if (!definition) return [];
     return definition.metrics;
@@ -51,11 +61,12 @@ export default function DashboardView() {
         {metrics.map((props, i) => (
           <MetricsView
             key={i}
-            metricSelection={props.selection}
-            aggregation={props.aggregation}
+            client={metricsClient}
             from={from}
             to={to}
+            metricSelection={props.selection}
             resolution={resolution as Resolution}
+            aggregation={props.aggregation}
             description={props.description}
           />
         ))}

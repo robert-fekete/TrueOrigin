@@ -35,6 +35,7 @@ import { Aggregation } from "@/models/metrics/Aggregation";
 import MetricDescription from "./MetricDescription";
 
 export interface MetricsViewProps {
+  client: MetricsClient;
   from: Date;
   to: Date;
   resolution: Resolution;
@@ -43,9 +44,8 @@ export interface MetricsViewProps {
   description?: MetricDescription;
 }
 
-const metricsClient = new MetricsClient();
-
 export function MetricsView({
+  client,
   from,
   to,
   resolution,
@@ -213,7 +213,7 @@ export function MetricsView({
     const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const res = await metricsClient.FetchMetrics(query, controller.signal);
+        const res = await client.FetchMetrics(query, controller.signal);
         //console.log(res);
         setRawData(res);
         console.log(res);

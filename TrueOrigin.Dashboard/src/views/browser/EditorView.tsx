@@ -44,6 +44,7 @@ export default function EditorView() {
   );
 
   const metricProps: MetricsViewProps = {
+    client: metricsClient,
     from,
     to,
     resolution: resolution as Resolution,
