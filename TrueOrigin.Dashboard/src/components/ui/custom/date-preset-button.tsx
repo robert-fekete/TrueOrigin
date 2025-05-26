@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandGroup, CommandItem } from "@/components/ui/command";
 import { Filter } from "lucide-react";
 import { Resolution } from "@/models/metrics/Resolution";
@@ -24,14 +20,14 @@ const presets: DatePreset[] = [
     label: "Today",
     resolution: "1m",
     icon: "T",
-    range: createFromToSetters(0),
+    range: createFromToSetters(1),
   },
   {
     key: "yesterday",
     label: "Yesterday",
     resolution: "1m",
     icon: "1d",
-    range: createFromToSetters(1),
+    range: createFromToSetters(2),
   },
   {
     key: "last_3_days",
@@ -133,11 +129,7 @@ export function DatePresetButton({
               <CommandItem
                 key={preset.key}
                 onSelect={() => applyPreset(preset.key)}
-                className={cn(
-                  "cursor-pointer",
-                  preset.key == selectedPreset &&
-                    "bg-accent text-accent-foreground"
-                )}
+                className={cn("cursor-pointer", preset.key == selectedPreset && "bg-accent text-accent-foreground")}
               >
                 {preset.label}
               </CommandItem>
@@ -157,7 +149,7 @@ function createFromToSetters(offset: number): () => { from: Date; to: Date } {
     to.setHours(23, 59, 0, 0);
 
     const from = new Date(to);
-    from.setDate(to.getDate() - offset);
+    from.setDate(to.getDate() - offset + 1);
     from.setHours(0, 0, 0, 0);
 
     return { from, to };
