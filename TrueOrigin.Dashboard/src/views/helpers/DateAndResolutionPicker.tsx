@@ -17,7 +17,8 @@ export interface DateAndResolutionPickerProps {
   setTo: (to: Date) => void;
   resolution: Resolution;
   setResolution: (resolution: Resolution) => void;
-  defaultPreset?: string;
+  selectedPreset: string | undefined;
+  setSelectedPreset: (preset: string | undefined) => void;
 }
 
 export default function DateAndResolutionPicker({
@@ -27,12 +28,9 @@ export default function DateAndResolutionPicker({
   setTo,
   resolution,
   setResolution,
-  defaultPreset,
+  selectedPreset,
+  setSelectedPreset,
 }: DateAndResolutionPickerProps) {
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
-    defaultPreset
-  );
-
   const component = (
     <div className="flex gap-4 items-end">
       <div className="flex flex-col gap-1">

@@ -17,6 +17,10 @@ export default function DashboardView() {
   const [to, setTo] = useState<Date>(new Date());
   const [resolution, setResolution] = useState<Resolution>("1h");
 
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
+    "last_1_month"
+  );
+
   const definition = dashboardConfig[dashboard ?? ""];
   // const metrics = useMemo(() => {
   //   if (!definition) return [];
@@ -54,7 +58,8 @@ export default function DashboardView() {
           setTo={setTo}
           resolution={resolution}
           setResolution={setResolution}
-          defaultPreset="last_1_week"
+          selectedPreset={selectedPreset}
+          setSelectedPreset={setSelectedPreset}
         />
       </div>
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -63,7 +68,10 @@ export default function DashboardView() {
             key={i}
             client={metricsClient}
             from={from}
+            setFrom={setFrom}
             to={to}
+            setTo={setTo}
+            resetPreset={() => setSelectedPreset(undefined)}
             metricSelection={props.selection}
             resolution={resolution as Resolution}
             aggregation={props.aggregation}

@@ -1,22 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  Legend,
-} from "recharts";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, CartesianGrid, ReferenceArea } from "recharts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartConfig,
   ChartContainer,
@@ -38,7 +22,10 @@ import LinePropsGenerator from "./LinePropsGenerator";
 export interface MetricsViewProps {
   client: MetricsClient;
   from: Date;
+  setFrom?: (from: Date) => void;
   to: Date;
+  setTo?: (to: Date) => void;
+  resetPreset?: () => void;
   resolution: Resolution;
   aggregation: Aggregation;
   metricSelection: MetricSelection;
@@ -48,25 +35,30 @@ export interface MetricsViewProps {
 export function MetricsView({
   client,
   from,
+  setFrom,
   to,
+  setTo,
+  resetPreset,
   resolution,
   aggregation,
   metricSelection,
   description,
 }: MetricsViewProps) {
+  const positionDelta = 25;
   const [rawData, setRawData] = useState<MetricData[]>([]);
 
-  useEffect(loadMetricData, [
-    from,
-    to,
-    metricSelection.id,
-    metricSelection.dimensionIds,
-    resolution,
-  ]);
+  const [previousLeftPos, setPreviousLeftPos] = useState<number | null>(null);
+  const [refArea, setRefArea] = useState<{
+    left: number | null;
+    right: number | null;
+  }>({ left: null, right: null });
+  const isDragging = useRef(false);
+
+  useEffect(loadMetricData, [from, to, metricSelection.id, metricSelection.dimensionIds, resolution]);
   const [displayData, chartConfig] = useMemo(groupData, [rawData, aggregation]);
 
   return (
-    <Card>
+    <Card onMouseUp={cancelSelection}>
       <CardHeader>
         {description && (
           <>
@@ -79,12 +71,9 @@ export function MetricsView({
         <ResponsiveContainer
           width="100%"
           // height="100%"
-          className="flex flex-grow flex-col"
+          className="flex flex-grow flex-col  select-none"
         >
-          <ChartContainer
-            config={chartConfig as ChartConfig}
-            className="max-h-[72.3vh]"
-          >
+          <ChartContainer config={chartConfig as ChartConfig} className="max-h-[72.3vh]">
             <LineChart
               accessibilityLayer
               data={displayData}
@@ -92,12 +81,11 @@ export function MetricsView({
                 left: 12,
                 right: 12,
               }}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUp}
             >
-              <CartesianGrid
-                strokeDasharray="7 10"
-                strokeWidth="1.5"
-                vertical={false}
-              />
+              <CartesianGrid strokeDasharray="7 10" strokeWidth="1.5" vertical={false} />
               <XAxis
                 dataKey="milliseconds"
                 tickMargin={8}
@@ -117,12 +105,7 @@ export function MetricsView({
               />
               <ChartTooltip
                 cursor={true}
-                content={
-                  <ChartTooltipContent
-                    labelKey="milliseconds"
-                    labelFormatter={(value) => formatLabel(value)}
-                  />
-                }
+                content={<ChartTooltipContent labelKey="milliseconds" labelFormatter={(value) => formatLabel(value)} />}
               />
 
               {Object.entries(chartConfig).map(([key, config]) => {
@@ -144,6 +127,10 @@ export function MetricsView({
                   />
                 );
               })}
+
+              {refArea.left !== null && refArea.right !== null && (
+                <ReferenceArea x1={refArea.left} x2={refArea.right} strokeOpacity={0.3} />
+              )}
               <ChartLegend content={<ChartLegendContent />} />
             </LineChart>
           </ChartContainer>
@@ -151,6 +138,61 @@ export function MetricsView({
       </CardContent>
     </Card>
   );
+
+  function handleMouseDown(e: any) {
+    setPreviousLeftPos(e.chartX);
+    if (e && e.activeLabel) {
+      setRefArea({ left: e.activeLabel, right: null });
+      isDragging.current = true;
+    }
+  }
+
+  function handleMouseMove(e: any) {
+    if (previousLeftPos && Math.abs(e.chartX - previousLeftPos) < positionDelta) {
+      return;
+    }
+
+    if (isDragging.current && e && e.activeLabel) {
+      setRefArea((prev) => ({ left: prev.left, right: e.activeLabel }));
+    }
+  }
+
+  function handleMouseUp(e: any) {
+    if (previousLeftPos && Math.abs(e.chartX - previousLeftPos) < positionDelta) {
+      return;
+    }
+
+    setPreviousLeftPos(null);
+
+    if (
+      !isDragging.current ||
+      refArea.left === null ||
+      refArea.right === null
+      // || refArea.right <= refArea.left
+    ) {
+      isDragging.current = false;
+      setRefArea({ left: null, right: null });
+      return;
+    }
+
+    const left = Math.min(refArea.left, refArea.right);
+    const right = Math.max(refArea.left, refArea.right);
+    console.log([left, right]);
+
+    if (setFrom && setTo && resetPreset) {
+      setFrom(new Date(left));
+      setTo(new Date(right));
+      resetPreset();
+    }
+
+    isDragging.current = false;
+    setRefArea({ left: null, right: null });
+  }
+
+  function cancelSelection() {
+    isDragging.current = false;
+    setRefArea({ left: null, right: null });
+  }
 
   function formatLabel(milliseconds: number): string {
     const date = new Date(milliseconds);
@@ -161,10 +203,7 @@ export function MetricsView({
     }
   }
 
-  function groupData(): [
-    Record<string, any>[],
-    Record<string, Record<string, any>>
-  ] {
+  function groupData(): [Record<string, any>[], Record<string, Record<string, any>>] {
     const grouped = new Map<number, Record<string, any>>();
     const chartConfig: Record<string, Record<string, any>> = {};
     const linePropsGenerator = new LinePropsGenerator();
@@ -186,8 +225,7 @@ export function MetricsView({
           lineProps: linePropsGenerator.getNextLineProps(),
         };
       }
-      grouped.get(dataPoint.timestamp.getTime())![name] =
-        dataPoint[aggregation];
+      grouped.get(dataPoint.timestamp.getTime())![name] = dataPoint[aggregation];
     }
 
     const items = Array.from(grouped.values());

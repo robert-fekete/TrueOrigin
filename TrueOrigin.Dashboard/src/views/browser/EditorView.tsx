@@ -17,6 +17,11 @@ import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
 
 export default function EditorView() {
   const metricsClient = new MetricsClient();
+
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
+    "last_3_days"
+  );
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [from, setFrom] = useState<Date>(
@@ -115,7 +120,8 @@ export default function EditorView() {
           setTo={setTo}
           resolution={resolution}
           setResolution={setResolution}
-          defaultPreset="last_3_days"
+          selectedPreset={selectedPreset}
+          setSelectedPreset={setSelectedPreset}
         />
 
         <div>
@@ -136,7 +142,14 @@ export default function EditorView() {
           </Select>
         </div>
       </div>
-      {isPropsValid && <MetricsView {...metricProps} />}
+      {isPropsValid && (
+        <MetricsView
+          setFrom={setFrom}
+          setTo={setTo}
+          resetPreset={() => setSelectedPreset(undefined)}
+          {...metricProps}
+        />
+      )}
     </div>
   );
 
