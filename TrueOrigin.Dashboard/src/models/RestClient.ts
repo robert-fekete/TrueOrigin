@@ -3,7 +3,7 @@ import PagedResult from "./PagedResult";
 
 class RestClient {
 
-    public async FetchData<T>(url: string, signal: AbortSignal): Promise<T> {
+    public async fetchData<T>(url: string, signal: AbortSignal): Promise<T> {
 
         // console.log(url);
         const controller = new AbortController();
@@ -20,7 +20,7 @@ class RestClient {
         }
     }
 
-    public async FetchDataWithQuery<T>(baseUrl: string, params: Record<string, any>, signal: AbortSignal): Promise<T> {
+    public async fetchDataWithQuery<T>(baseUrl: string, params: Record<string, any>, signal: AbortSignal): Promise<T> {
 
         const url = new URL(baseUrl);
 
@@ -45,7 +45,7 @@ class RestClient {
         }
     }
 
-    public async FetchPagedData<T>(baseUrl: string, params: Record<string, any>, signal: AbortSignal): Promise<T[]> {
+    public async fetchPagedData<T>(baseUrl: string, params: Record<string, any>, signal: AbortSignal): Promise<T[]> {
 
         const url = new URL(baseUrl);
 
