@@ -42,7 +42,7 @@ export default function EditorView() {
   if (isPropsValid) {
     console.log(`id: ${metricTopicId}, dimensionIds: ${selectedDimensionIds}`);
   }
-  useEffect(updateSearchParams, [from, to, resolution, aggregation]);
+  useEffect(updateSearchParams, [from, to, resolution, aggregation, metricTopicId]);
   useEffect(fetchMetricsTopics, []);
   const allDimensions = useMemo(() => metricTopic?.definitions ?? [], [metricTopicId]);
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function EditorView() {
         <div>
           <label className="block text-sm font-medium">Metric name</label>
           <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-[250px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -134,6 +134,7 @@ export default function EditorView() {
       to: to.toISOString(),
       resolution,
       aggregation,
+      metricTopicId,
     });
     setSearchParams(nextParams);
   }
@@ -145,7 +146,8 @@ export default function EditorView() {
         const res = await metricsClient.fetchAllTopics(controller.signal);
         setMetricTopicList(res);
         if (res) {
-          setMetricTopicId(res[0].id.toString());
+          const searchParamId = searchParams.get("metricTopicId");
+          setMetricTopicId(!searchParamId ? res[0].id.toString() : searchParamId);
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
