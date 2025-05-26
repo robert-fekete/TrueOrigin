@@ -74,7 +74,7 @@ export default function EditorView() {
   }, [allDimensions]);
 
   const component = (
-    <div className="p-4 h-screen max-h-[70vh]">
+    <div className="p-4  space-y-6">
       <div className="flex gap-4 items-end">
         <div>
           <label className="block text-sm font-medium">Metric name</label>
@@ -141,9 +141,7 @@ export default function EditorView() {
           </Select>
         </div>
       </div>
-      <div className="flex h-screen flex-col max-h-[75vh]">
-        {isPropsValid && <MetricsView {...metricProps} />}
-      </div>
+      {isPropsValid && <MetricsView {...metricProps} />}
     </div>
   );
 

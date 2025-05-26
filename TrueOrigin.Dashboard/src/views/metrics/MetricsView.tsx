@@ -66,7 +66,7 @@ export function MetricsView({
   const [displayData, chartConfig] = useMemo(groupData, [rawData, aggregation]);
 
   return (
-    <Card className="flex flex-grow flex-col m max-h-[100vh]">
+    <Card>
       <CardHeader>
         {description && (
           <>
@@ -75,15 +75,15 @@ export function MetricsView({
           </>
         )}
       </CardHeader>
-      <CardContent className="p-4 flex flex-grow flex-col max-h-[100vh]">
+      <CardContent className="p-4">
         <ResponsiveContainer
           width="100%"
           // height="100%"
-          className="flex flex-grow flex-col max-h-[100vh]"
+          className="flex flex-grow flex-col"
         >
           <ChartContainer
             config={chartConfig as ChartConfig}
-            className="max-h-[75vh]"
+            className="max-h-[72.3vh]"
           >
             <LineChart
               accessibilityLayer
