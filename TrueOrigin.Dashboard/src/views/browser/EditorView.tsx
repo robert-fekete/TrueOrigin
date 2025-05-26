@@ -1,13 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { MetricsView, MetricsViewProps } from "../metrics/MetricsView";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 import { MultiSelect } from "@/components/ui/custom/multi-select";
@@ -18,30 +12,18 @@ import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
 export default function EditorView() {
   const metricsClient = new MetricsClient();
 
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
-    "last_3_days"
-  );
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>("last_3_days");
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [from, setFrom] = useState<Date>(
-    new Date(searchParams.get("from") ?? new Date())
-  );
-  const [to, setTo] = useState<Date>(
-    new Date(searchParams.get("to") ?? new Date())
-  );
-  const [resolution, setResolution] = useState<Resolution>(
-    (searchParams.get("resolution") as Resolution) ?? "1m"
-  );
-  const [aggregation, setAggregation] = useState(
-    searchParams.get("aggregation") ?? "sum"
-  );
+  const [from, setFrom] = useState<Date>(new Date(searchParams.get("from") ?? new Date()));
+  const [to, setTo] = useState<Date>(new Date(searchParams.get("to") ?? new Date()));
+  const [resolution, setResolution] = useState<Resolution>((searchParams.get("resolution") as Resolution) ?? "1m");
+  const [aggregation, setAggregation] = useState(searchParams.get("aggregation") ?? "sum");
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
   const [metricTopicId, setMetricTopicId] = useState<string>("");
   let [selectedDimensionIds, setSelectDimensionIds] = useState<string[]>([]);
-  const metricTopic = metricTopicList.find(
-    (m) => m.id.toString() === metricTopicId
-  );
+  const metricTopic = metricTopicList.find((m) => m.id.toString() === metricTopicId);
 
   const metricProps: MetricsViewProps = {
     client: metricsClient,
@@ -55,18 +37,14 @@ export default function EditorView() {
     },
   };
 
-  const isPropsValid =
-    metricTopicId && metricTopicId !== "0" && selectedDimensionIds.length > 0;
+  const isPropsValid = metricTopicId && metricTopicId !== "0" && selectedDimensionIds.length > 0;
 
   if (isPropsValid) {
     console.log(`id: ${metricTopicId}, dimensionIds: ${selectedDimensionIds}`);
   }
   useEffect(updateSearchParams, [from, to, resolution, aggregation]);
   useEffect(fetchMetricsTopics, []);
-  const allDimensions = useMemo(
-    () => metricTopic?.definitions ?? [],
-    [metricTopicId]
-  );
+  const allDimensions = useMemo(() => metricTopic?.definitions ?? [], [metricTopicId]);
   useEffect(() => {
     if (metricTopicId !== "0" && allDimensions.length > 0) {
       setSelectDimensionIds(allDimensions.map((d) => d.id.toString()));
@@ -74,7 +52,7 @@ export default function EditorView() {
   }, [allDimensions]);
 
   const component = (
-    <div className="p-4  space-y-6">
+    <div className="p-4 space-y-6 select-none">
       <div className="flex gap-4 items-end">
         <div>
           <label className="block text-sm font-medium">Metric name</label>
@@ -84,10 +62,7 @@ export default function EditorView() {
             </SelectTrigger>
             <SelectContent>
               {metricTopicList.map((metricClass) => (
-                <SelectItem
-                  key={metricClass.id}
-                  value={metricClass.id.toString()}
-                >
+                <SelectItem key={metricClass.id} value={metricClass.id.toString()}>
                   {`${metricClass.namespace}\\${metricClass.topic}`}
                 </SelectItem>
               ))}

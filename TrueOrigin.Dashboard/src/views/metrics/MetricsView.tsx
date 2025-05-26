@@ -71,7 +71,7 @@ export function MetricsView({
         <ResponsiveContainer
           width="100%"
           // height="100%"
-          className="flex flex-grow flex-col  select-none"
+          className="flex flex-grow flex-col select-none"
         >
           <ChartContainer config={chartConfig as ChartConfig} className="max-h-[72.3vh]">
             <LineChart

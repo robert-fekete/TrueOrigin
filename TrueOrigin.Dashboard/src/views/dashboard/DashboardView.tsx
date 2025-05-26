@@ -17,9 +17,7 @@ export default function DashboardView() {
   const [to, setTo] = useState<Date>(new Date());
   const [resolution, setResolution] = useState<Resolution>("1h");
 
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
-    "last_1_month"
-  );
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>("last_1_month");
 
   const definition = dashboardConfig[dashboard ?? ""];
   // const metrics = useMemo(() => {
@@ -41,16 +39,12 @@ export default function DashboardView() {
   }, [definition, variant]);
 
   if (!metrics || metrics.length === 0) {
-    return (
-      <div className="p-6 text-muted-foreground">
-        No metrics defined for this dashboard.
-      </div>
-    );
+    return <div className="p-6 text-muted-foreground">No metrics defined for this dashboard.</div>;
   }
 
   return (
     <>
-      <div className="p-4 space-y-6">
+      <div className="p-4 space-y-6 select-none">
         <DateAndResolutionPicker
           from={from}
           setFrom={setFrom}

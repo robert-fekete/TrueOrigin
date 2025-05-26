@@ -24,7 +24,7 @@ export function AppSidebar() {
   const isBrowser = current === "browser";
 
   return (
-    <Sidebar>
+    <Sidebar className="select-none">
       <SidebarHeader className="text-xl">
         <span className="text-xl font-semibold">True Origin</span>
       </SidebarHeader>
@@ -44,10 +44,7 @@ export function AppSidebar() {
             </SidebarMenuItem>
             {Object.entries(dashboardConfig).map(([slug, dashboard]) => (
               <SidebarMenuItem key={dashboard.label}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={currentVariant === "" && slug === current}
-                >
+                <SidebarMenuButton asChild isActive={currentVariant === "" && slug === current}>
                   <a href={`/app/dashboard/${slug}`} className="font-medium">
                     {dashboard.label}
                   </a>
@@ -56,13 +53,8 @@ export function AppSidebar() {
                   <SidebarMenuSub>
                     {dashboard.variants.map((variant) => (
                       <SidebarMenuSubItem key={variant}>
-                        <SidebarMenuSubButton
-                          asChild
-                          isActive={variant == currentVariant}
-                        >
-                          <a href={`/app/dashboard/${slug}?variant=${variant}`}>
-                            {variant}
-                          </a>
+                        <SidebarMenuSubButton asChild isActive={variant == currentVariant}>
+                          <a href={`/app/dashboard/${slug}?variant=${variant}`}>{variant}</a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}

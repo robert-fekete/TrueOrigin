@@ -1,9 +1,4 @@
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { dashboardConfig } from "../config/dashboards";
 import { SidebarTrigger } from "./ui/sidebar";
 import {
@@ -30,25 +25,17 @@ export function Header() {
   // console.log(isDashboard);
   const current = dashboard ?? "browser";
 
-  const breadcrumbList = getBreadcrumbs(
-    isDashboard,
-    currentVariant,
-    pathNames[pathNames.length - 1]
-  );
+  const breadcrumbList = getBreadcrumbs(isDashboard, currentVariant, pathNames[pathNames.length - 1]);
 
   return (
-    <header className="flex sticky top-0 bg-background h-16 shrink-0 items-center gap-2 border-b px-4">
+    <header className="flex sticky top-0 bg-background h-16 shrink-0 items-center gap-2 border-b px-4 select-none">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-2 h-4" />
       <Breadcrumb>{breadcrumbList}</Breadcrumb>
     </header>
   );
 
-  function getBreadcrumbs(
-    isDashboard: boolean,
-    currentVariant: string,
-    lastSegment: string
-  ) {
+  function getBreadcrumbs(isDashboard: boolean, currentVariant: string, lastSegment: string) {
     if (isDashboard) {
       if (!currentVariant) {
         return (
@@ -70,9 +57,7 @@ export function Header() {
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href={`/app/dashboard/${current}`}>
-                {dashboardConfig[current].label}
-              </BreadcrumbLink>
+              <BreadcrumbLink href={`/app/dashboard/${current}`}>{dashboardConfig[current].label}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem className="hidden md:block">
