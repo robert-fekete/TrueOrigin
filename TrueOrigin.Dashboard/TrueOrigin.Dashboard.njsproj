@@ -45,6 +45,7 @@
     <Folder Include="src\assets\" />
     <Folder Include="src\components\" />
     <Folder Include="src\components\ui\" />
+    <Folder Include="src\components\ui\custom\" />
     <Folder Include="src\hooks\" />
     <Folder Include="src\lib\" />
     <Folder Include="src\config\" />
@@ -52,6 +53,8 @@
     <Folder Include="src\models\metrics\" />
     <Folder Include="src\views\" />
     <Folder Include="src\views\browser\" />
+    <Folder Include="src\views\dashboard\" />
+    <Folder Include="src\views\helpers\" />
     <Folder Include="src\views\metrics\" />
   </ItemGroup>
   <ItemGroup>
