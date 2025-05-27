@@ -74,7 +74,7 @@ namespace TrueOrigin.Server.Processing
 
                             metricData.Deserialize(dataBuffer);
                             await logger.LogTraceAsync($"Deserialized data point: {metricData}", cancellationToken);
-                            await metricsService.Insert(metricData, cancellationToken);
+                            await metricsService.Insert(metricData.Data, cancellationToken);
                         }
                     }
                     await logger.LogDebugAsync($"Finished processing file {filePath}", cancellationToken);

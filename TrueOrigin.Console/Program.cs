@@ -67,13 +67,13 @@ namespace TrueOrigin.Console
             for (; counter < maxCount; counter++)
             {
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
-                await service.Insert(data, CancellationToken.None);
+                await service.Insert(data.Data, CancellationToken.None);
                 data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
-                await service.Insert(data, CancellationToken.None);
+                await service.Insert(data.Data, CancellationToken.None);
                 data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
-                await service.Insert(data, CancellationToken.None);
+                await service.Insert(data.Data, CancellationToken.None);
                 data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
-                await service.Insert(data, CancellationToken.None);
+                await service.Insert(data.Data, CancellationToken.None);
             }
 
             System.Console.WriteLine($"{counter} metrics were emitted");

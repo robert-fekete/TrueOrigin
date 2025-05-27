@@ -20,7 +20,7 @@ namespace TrueOrigin.Client.Publishing
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
-        private readonly MetricDataBuffer orphanedFilesMetric = new ();
+        private readonly MetricData orphanedFilesMetric;
 
         private FileStream? stream;
         private string inProgressFilePath = string.Empty;
@@ -34,10 +34,10 @@ namespace TrueOrigin.Client.Publishing
             this.config = config;
             this.logger = logger;
 
-            orphanedFilesMetric.Reset(config.DefaultNamespace, "True Origin", "Client File Publisher", "Orphaned files", DateTime.UtcNow, 0);
+            orphanedFilesMetric = new(DateTime.UtcNow, 0, config.DefaultNamespace, "True Origin", ("instance", "Client File Publisher"), ("type", "Orphaned files"));
         }
 
-        public async Task Publish(MetricDataBuffer metricsData, CancellationToken cancellationToken)
+        public async Task Publish(MetricData metricsData, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {

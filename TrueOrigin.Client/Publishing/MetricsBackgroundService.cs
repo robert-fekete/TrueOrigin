@@ -2,7 +2,6 @@
 using Common.Primitives.Log;
 using System;
 using System.Collections.Concurrent;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using TrueOrigin.Client.Configuration;
@@ -77,16 +76,16 @@ namespace TrueOrigin.Client.Publishing
                 {
                     queueSizeEmitter.EmitIfNeeded();
 
-                    if (queue.TryDequeue(out var dataPoint))
+                    if (queue.TryDequeue(out var buffer))
                     {
                         try
                         {
-                            await filePublisher.Publish(dataPoint, cts.Token);
+                            await filePublisher.Publish(buffer.Data, cts.Token);
                             Interlocked.Increment(ref writeSpeedMetric);
                         }
                         finally
                         {
-                            objectPool.Return(dataPoint);
+                            objectPool.Return(buffer);
                         }
                     }
                 }

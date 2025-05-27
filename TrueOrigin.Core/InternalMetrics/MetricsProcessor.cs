@@ -38,7 +38,7 @@ namespace TrueOrigin.Core.InternalMetrics
             (var key, var value) = entry;
 
             metricsBucketBuffer.Reset(INTERNAL_NAMESPACE, key.Topic, key.Instance, key.Type, DateTime.UtcNow, value);
-            await service.Insert(metricsBucketBuffer, cancellationToken);
+            await service.Insert(metricsBucketBuffer.Data, cancellationToken);
 
             // TODO enable aggregating
             //if (!metrics.ContainsKey(key))
