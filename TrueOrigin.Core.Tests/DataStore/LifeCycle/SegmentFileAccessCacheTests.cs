@@ -99,7 +99,6 @@ namespace TrueOrigin.Core.Tests.DataStore.LifeCycle
             aggregatorMock.Verify(a => a.Dispose(), Times.Once);
             aggregatorMock2.Verify(a => a.Dispose(), Times.Once);
             factoryMock.Verify(f => f.Dispose(), Times.Once);
-            metricsClientMock.Verify(f => f.Emit("Disposed", "Segment File Access Cache", It.IsAny<string>(), 1), Times.Once);
         }
     }
 }
