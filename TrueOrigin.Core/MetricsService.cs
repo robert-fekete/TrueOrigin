@@ -21,7 +21,7 @@ namespace TrueOrigin.Core
             bucketSizes = Enum.GetValues(typeof(BucketSize));
         }
 
-        public async Task Insert(MetricDataBuffer data, CancellationToken cancellationToken)
+        public async Task Insert(IMetricData data, CancellationToken cancellationToken)
         {
             foreach (BucketSize bucketSize in bucketSizes)
             {

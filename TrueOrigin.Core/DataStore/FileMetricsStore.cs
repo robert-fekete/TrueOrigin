@@ -36,7 +36,7 @@ namespace TrueOrigin.Core.DataStore
             this.logger = logger;
         }
 
-        public async Task Aggregate(MetricDataBuffer data, BucketSize bucketSize, CancellationToken cancellationToken)
+        public async Task Aggregate(IMetricData data, BucketSize bucketSize, CancellationToken cancellationToken)
         {
             Exception innerException;
             try
@@ -50,7 +50,7 @@ namespace TrueOrigin.Core.DataStore
                     await aggregator.InitAsync(cancellationToken);
 
                     var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
-                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Instance, data.Type, cancellationToken);
+                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Dimensions[0].Value, data.Dimensions[1].Value, cancellationToken);
                     var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
                     await aggregator.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
