@@ -20,6 +20,10 @@
     <ItemGroup>
       <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="TrueOrigin.IntegrationTests" />
+    </ItemGroup>
     
     <PropertyGroup>
         <Authors>robert-fekete</Authors>

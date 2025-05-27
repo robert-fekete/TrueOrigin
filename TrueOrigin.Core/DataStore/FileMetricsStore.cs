@@ -50,7 +50,10 @@ namespace TrueOrigin.Core.DataStore
                     await aggregator.InitAsync(cancellationToken);
 
                     var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
-                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, data.Dimensions.Split(";")[0].Split(":")[1], data.Dimensions.Split(";")[1].Split(":")[1], cancellationToken);
+                    var parts = data.Dimensions.Split(";");
+                    var instance = data.Dimensions.Length > 0 ? parts[0].Split(":")[1] : "default";
+                    var type = parts.Length > 1 ? parts[^1].Split(":")[1] : "default";
+                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, instance, type, cancellationToken);
                     var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
                     await aggregator.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);

@@ -149,7 +149,7 @@ namespace TrueOrigin.Core.Ingestion
 
         public override string ToString()
         {
-            return $"[{timestamp}] {@namespace}/{topic} {string.Join(";", dimensions.Take(dimensionsLength).Select(p => $"{p.Item1}:{p.Item2}"))}: {value}";
+            return $"[{timestamp}] {@namespace}/{topic} {string.Join(";", dimensions?.Take(dimensionsLength).Select(p => $"{p.Item1}:{p.Item2}") ?? new string[0])}: {value}";
         }
     }
 }
