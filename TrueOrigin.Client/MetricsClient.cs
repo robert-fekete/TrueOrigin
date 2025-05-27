@@ -25,17 +25,58 @@ namespace TrueOrigin.Client
             this.objectPool = objectPool;
         }
 
-        public void Emit(string @namespace, string topic, string instance, string type, long value)
+        public void Emit(long value, string topic)
         {
-            var builder = objectPool.Rent();
-            builder.Reset(DateTime.UtcNow, value, @namespace, topic, ("instance", instance), ("type", type));
-            queue.Enqueue(builder);
-            workPublished.Set();
+            Emit(value, config.DefaultNamespace, topic);
         }
 
-        public void Emit(string topic, string instance, string type, long value)
+        public void Emit(long value, string @namespace, string topic)
         {
-            Emit(config.DefaultNamespace, topic, instance, type, value);
+            var builder = objectPool.Rent();
+            builder.Reset(DateTime.UtcNow, value, @namespace, topic);
+            Send(builder);
+        }
+
+        public void Emit(long value, string topic, (string Label, string Value) dimension)
+        {
+            Emit(value, config.DefaultNamespace, topic, dimension);
+        }
+
+        public void Emit(long value, string @namespace, string topic, (string Label, string Value) dimension)
+        {
+            var builder = objectPool.Rent();
+            builder.Reset(DateTime.UtcNow, value, @namespace, topic, dimension);
+            Send(builder);
+        }
+
+        public void Emit(long value, string topic, (string Label, string Value) dimension1, (string Label, string Value) dimension2)
+        {
+            Emit(value, config.DefaultNamespace, topic, dimension1, dimension2);
+        }
+
+        public void Emit(long value, string @namespace, string topic, (string Label, string Value) dimension1, (string Label, string Value) dimension2)
+        {
+            var builder = objectPool.Rent();
+            builder.Reset(DateTime.UtcNow, value, @namespace, topic, dimension1, dimension2);
+            Send(builder);
+        }
+
+        public void Emit(long value, string topic, (string Label, string Value) dimension1, (string Label, string Value) dimension2, (string Label, string Value) dimension3)
+        {
+            Emit(value, config.DefaultNamespace, topic, dimension1, dimension2, dimension3);
+        }
+
+        public void Emit(long value, string @namespace, string topic, (string Label, string Value) dimension1, (string Label, string Value) dimension2, (string Label, string Value) dimension3)
+        {
+            var builder = objectPool.Rent();
+            builder.Reset(DateTime.UtcNow, value, @namespace, topic, dimension1, dimension2, dimension3);
+            Send(builder);
+        }
+
+        private void Send(MetricDataBuilder builder)
+        {
+            queue.Enqueue(builder);
+            workPublished.Set();
         }
     }
 }

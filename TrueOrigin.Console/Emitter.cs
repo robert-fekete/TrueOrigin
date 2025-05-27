@@ -29,7 +29,7 @@ namespace TrueOrigin.Console
             {
                 for (int i = 0; i < emitBeforeSleep; i++)
                 {
-                    client.Emit("Test metrics", name, "default", DateTime.UtcNow.Minute);
+                    client.Emit(DateTime.UtcNow.Minute, "TestNS", "Random metrics", ("thread", name));
                 }
                 Thread.Sleep(100);
             }

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace TrueOrigin.Client.Utils
 {
@@ -8,8 +7,7 @@ namespace TrueOrigin.Client.Utils
     {
         private readonly IMetricsClient client;
         private readonly TimeSpan interval;
-        private readonly Dictionary<(string, string, string, string), Func<long>> fullyQualifiedMetrics = new();
-        private readonly Dictionary<(string, string, string), Func<long>> partialMetrics = new();
+        private readonly List<(Func<long>, string, string, (string, string)[])> metrics = new();
 
         private DateTime nextReportingTime = DateTime.MinValue;
 
@@ -19,14 +17,9 @@ namespace TrueOrigin.Client.Utils
             this.interval = interval;
         }
 
-        public void Register(string @namespace, string topic, string instance, string type, Func<long> valueCallback)
+        public void Register(Func<long> valueCallback, string @namespace, string topic, params (string, string)[] dimensions)
         {
-            fullyQualifiedMetrics[(@namespace, topic, instance, type)] = valueCallback;
-        }
-
-        public void Register(string topic, string instance, string type, Func<long> valueCallback)
-        {
-            partialMetrics[(topic, instance, type)] = valueCallback;
+            metrics.Add((valueCallback, @namespace, topic, dimensions));
         }
 
         public void EmitIfNeeded()
@@ -37,26 +30,30 @@ namespace TrueOrigin.Client.Utils
             }
 
             EmitFullyQualifiedMetrics();
-            EmitPartialMetrics();
 
             Set();
         }
 
         private void EmitFullyQualifiedMetrics()
         {
-            foreach (var key in fullyQualifiedMetrics.Keys)
+            foreach ((var callback, var @namespace, var topic, var dimensions) in metrics)
             {
-                (var @namespace, var topic, var instance, var type) = key;
-                client.Emit(@namespace, topic, instance, type, fullyQualifiedMetrics[key].Invoke());
-            }
-        }
-
-        private void EmitPartialMetrics()
-        {
-            foreach (var key in partialMetrics.Keys)
-            {
-                (var topic, var instance, var type) = key;
-                client.Emit(topic, instance, type, partialMetrics[key].Invoke());
+                if (dimensions.Length == 0)
+                {
+                    client.Emit(callback.Invoke(), @namespace, topic);
+                }
+                else if (dimensions.Length == 1)
+                {
+                    client.Emit(callback.Invoke(), @namespace, topic, dimensions[0]);
+                }
+                else if (dimensions.Length == 2)
+                {
+                    client.Emit(callback.Invoke(), @namespace, topic, dimensions[0], dimensions[1]);
+                }
+                else
+                {
+                    client.Emit(callback.Invoke(), @namespace, topic, dimensions[0], dimensions[1], dimensions[2]);
+                }
             }
         }
 
