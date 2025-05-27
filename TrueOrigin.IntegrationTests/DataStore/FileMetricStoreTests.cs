@@ -112,8 +112,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     var dataPoint = dataPoints.First();
-                    Assert.AreEqual("Queue Size", dataPoint.Instance);
-                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual("instance:Queue Size;type:default", dataPoint.Dimensions);
                     Assert.AreEqual(1, dataPoint.Sum);
                     Assert.AreEqual(1, dataPoint.Count);
                 }
@@ -177,8 +176,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual(6, dataPoints.Count());
                     Assert.AreEqual(6, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     var dataPoint = dataPoints.First();
-                    Assert.AreEqual("Queue Size", dataPoint.Instance);
-                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual("instance:Queue Size;type:default", dataPoint.Dimensions);
                     Assert.AreEqual(1, dataPoint.Sum);
                     Assert.AreEqual(1, dataPoint.Count);
                 }
@@ -232,8 +230,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                     Assert.AreEqual(1, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count());
                     var dataPoint = dataPoints.First();
-                    Assert.AreEqual("Queue Size", dataPoint.Instance);
-                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual("instance:Queue Size;type:default", dataPoint.Dimensions);
                     Assert.AreEqual(2, dataPoint.Sum);
                     Assert.AreEqual(2, dataPoint.Count);
                 }
@@ -280,10 +277,9 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                     Assert.AreEqual(2, dataPoints.Count());
                     Assert.AreEqual(1, dataPoints.Select(d => d.Timestamp).Distinct().Count()); // Same timestamp, different instance
-                    Assert.AreEqual(2, dataPoints.Select(d => d.Instance).Distinct().Count()); // Same timestamp, different instance
+                    Assert.AreEqual(2, dataPoints.Select(d => d.Dimensions).Distinct().Count()); // Same timestamp, different instance
                     var dataPoint = dataPoints.First();
-                    Assert.AreEqual("Queue Size", dataPoint.Instance);
-                    Assert.AreEqual("default", dataPoint.Type);
+                    Assert.AreEqual("instance:Queue Size;type:default", dataPoint.Dimensions);
                     Assert.AreEqual(6, dataPoint.Sum);
                     Assert.AreEqual(2, dataPoint.Count);
                 }
@@ -847,7 +843,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient.Object, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
-            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var metricDefCache = new DimensionsCache(catalogService, logger.Object);
             var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
 
@@ -870,7 +866,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
             accessCache.Setup(c => c.TryGetReader(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<BucketSize>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Throws(() => new ObjectDisposedException("Error oh-oh"));
             var topicCache = new TopicCache(catalogService, logger.Object);
-            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var metricDefCache = new DimensionsCache(catalogService, logger.Object);
             var fileSealer = new SegmentFileSealer(accessCache.Object, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache.Object, fileSealer, new BucketStartTimeConverter(), logger.Object);
 

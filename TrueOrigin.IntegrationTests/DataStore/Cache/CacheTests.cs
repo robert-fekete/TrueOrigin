@@ -120,7 +120,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task TopicCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheInstanceIsUsed()
+        public async Task TopicCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheDimensionsIsUsed()
         {
             var tempFolder = string.Empty;
             TopicCache? sut = null;
@@ -150,17 +150,17 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task MetricDefinitionCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
+        public async Task DimensionsCache_GetId_ShouldReturnSameId_WhenCalledTwiceWithSameValues()
         {
             var tempFolder = string.Empty;
-            MetricDefinitionCache? sut = null;
+            DimensionsCache? sut = null;
             try
             {
-                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
-                var id = await sut.GetId(1, "Test Instance 1", "Test type 1", CancellationToken.None);
-                var id2 = await sut.GetId(1, "Test Instance 1", "Test type 1", CancellationToken.None);
+                var id = await sut.GetId(1, "Test Dimensions 1", CancellationToken.None);
+                var id2 = await sut.GetId(1, "Test Dimensions 1", CancellationToken.None);
 
                 Assert.AreEqual(id, id2, "Fetching ID with same parameters returned different results");
             }
@@ -174,24 +174,22 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task MetricDefinitionCache_GetValue_ShouldReturnSameValues_WhenCalledAfterGetId()
+        public async Task DimensionsCache_GetValue_ShouldReturnSameValues_WhenCalledAfterGetId()
         {
             var tempFolder = string.Empty;
-            MetricDefinitionCache? sut = null;
+            DimensionsCache? sut = null;
             try
             {
-                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
                 var testTopicId = 1;
-                var testInstance = "Test instance 1";
-                var testType = "Test type 1";
-                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
-                (var actualTopicId, var actualInstance, var actualType) = await sut.GetValue(id, CancellationToken.None);
+                var testDimensions = "Test dimensions 1";
+                var id = await sut.GetId(testTopicId, testDimensions, CancellationToken.None);
+                (var actualTopicId, var actualDimensions) = await sut.GetValue(id, CancellationToken.None);
 
                 Assert.AreEqual(actualTopicId, testTopicId);
-                Assert.AreEqual(testInstance, actualInstance);
-                Assert.AreEqual(testType, actualType);
+                Assert.AreEqual(testDimensions, actualDimensions);
             }
             finally
             {
@@ -203,25 +201,23 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task MetricDefinitionCache_GetValue_ShouldReturnSameValues_WhenCalledTwiceWithSameId()
+        public async Task DimensionsCache_GetValue_ShouldReturnSameValues_WhenCalledTwiceWithSameId()
         {
             var tempFolder = string.Empty;
-            MetricDefinitionCache? sut = null;
+            DimensionsCache? sut = null;
             try
             {
-                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
                 var testTopicId = 1;
-                var testInstance = "Test instance 1";
-                var testType = "Test type 1";
-                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
-                (var topicId1, var instance1, var type1) = await sut.GetValue(id, CancellationToken.None);
-                (var topicId2, var instance2, var type2) = await sut.GetValue(id, CancellationToken.None);
+                var testDimensions = "Test dimensions 1";
+                var id = await sut.GetId(testTopicId, testDimensions, CancellationToken.None);
+                (var topicId1, var dimensions1) = await sut.GetValue(id, CancellationToken.None);
+                (var topicId2, var dimensions2) = await sut.GetValue(id, CancellationToken.None);
 
                 Assert.AreEqual(topicId1, topicId2);
-                Assert.AreEqual(instance1, instance2);
-                Assert.AreEqual(type1, type2);
+                Assert.AreEqual(dimensions1, dimensions2);
             }
             finally
             {
@@ -233,13 +229,13 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task MetricDefinitionCache_GetValue_ShouldThrowException_WhenIdNotFound()
+        public async Task DimensionsCache_GetValue_ShouldThrowException_WhenIdNotFound()
         {
             var tempFolder = string.Empty;
-            MetricDefinitionCache? sut = null;
+            DimensionsCache? sut = null;
             try
             {
-                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
                 await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
@@ -257,29 +253,27 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         }
 
         [TestMethod]
-        public async Task MetricDefinitionCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheInstanceIsUsed()
+        public async Task DimensionsCache_GetValue_ShouldReturnCorrectValues_WhenNewCacheDimensionsIsUsed()
         {
             var tempFolder = string.Empty;
-            MetricDefinitionCache? sut = null;
+            DimensionsCache? sut = null;
             try
             {
-                (tempFolder, sut, var initializables) = CreateMetricDefinitionCache();
+                (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
                 var testTopicId = 1;
-                var testInstance = "Test instance 1";
-                var testType = "Test type 1";
+                var testDimensions = "Test dimensions 1";
 
-                var id = await sut.GetId(testTopicId, testInstance, testType, CancellationToken.None);
+                var id = await sut.GetId(testTopicId, testDimensions, CancellationToken.None);
 
-                var sut2 = CreateMetricDefinitionCache(tempFolder);
+                var sut2 = CreateDimensionsCache(tempFolder);
                 var initializable = sut2 as IInitializable;
                 await initializable.InitAsync(CancellationToken.None);
 
-                (var actualTopicId, var actualInstance, var actualType) = await sut2.GetValue(id, CancellationToken.None);
+                (var actualTopicId, var actualDimensions) = await sut2.GetValue(id, CancellationToken.None);
                 Assert.AreEqual(actualTopicId, testTopicId);
-                Assert.AreEqual(testInstance, actualInstance);
-                Assert.AreEqual(testType, actualType);
+                Assert.AreEqual(testDimensions, actualDimensions);
             }
             finally
             {
@@ -324,7 +318,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
 
             var serviceProvider = services.BuildServiceProvider();
             var topicDbComponent = serviceProvider.GetRequiredService<TopicDatabaseComponent>();
-            var metricDefDbComponent = serviceProvider.GetRequiredService<MetricDefinitionDatabaseComponent>();
+            var metricDefDbComponent = serviceProvider.GetRequiredService<DimensionsComponent>();
             var initializables = serviceProvider.GetRequiredService<IEnumerable<IInitializable>>();
 
             return (new CatalogService(topicDbComponent, metricDefDbComponent), logger.Object, initializables);
@@ -349,23 +343,23 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
             return topicCache;
         }
 
-        private static (string, MetricDefinitionCache, IEnumerable<IInitializable>) CreateMetricDefinitionCache()
+        private static (string, DimensionsCache, IEnumerable<IInitializable>) CreateDimensionsCache()
         {
             var dbPath = CreateDatabasePath();
             var folderPath = Path.GetDirectoryName(dbPath)!;
             (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
-            var metricDefinitionCache = new MetricDefinitionCache(catalogService, logger);
+            var dimensionsCache = new DimensionsCache(catalogService, logger);
 
-            return (folderPath, metricDefinitionCache, initializables);
+            return (folderPath, dimensionsCache, initializables);
         }
 
-        private static MetricDefinitionCache CreateMetricDefinitionCache(string folderPath)
+        private static DimensionsCache CreateDimensionsCache(string folderPath)
         {
             var dbPath = Path.Combine(folderPath, "catalog.db");
             (var catalogService, var logger, var initializables) = CreateCatalogService(dbPath);
-            var metricDefinitionCache = new MetricDefinitionCache(catalogService, logger);
+            var dimensionsCache = new DimensionsCache(catalogService, logger);
 
-            return metricDefinitionCache;
+            return dimensionsCache;
         }
     }
 }

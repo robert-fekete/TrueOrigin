@@ -5,18 +5,18 @@ namespace TrueOrigin.IntegrationTests.Helpers
     internal class InMemoryCatalogService : ICatalogService
     {
         private readonly Dictionary<(string, string), TopicEntry> topics = new();
-        private readonly Dictionary<(long, string, string), MetricDefinitionEntry> metridDefinitions = new();
+        private readonly Dictionary<(long, string), DimensionsEntry> dimensions = new();
 
         private long id = 0;
-        public Task<MetricDefinitionEntry> CreateMetricDefinition(long topicId, string instance, string type, CancellationToken cancellationToken)
+        public Task<DimensionsEntry> CreateDimensions(long topicId, string dimensions, CancellationToken cancellationToken)
         {
-            var key = (topicId, instance, type);
-            if (!metridDefinitions.ContainsKey(key))
+            var key = (topicId, dimensions);
+            if (!this.dimensions.ContainsKey(key))
             {
-                metridDefinitions[key] = new MetricDefinitionEntry(id++, topicId, instance, type);
+                this.dimensions[key] = new DimensionsEntry(id++, topicId, dimensions);
             }
 
-            return Task.FromResult(metridDefinitions[key]);
+            return Task.FromResult(this.dimensions[key]);
         }
 
         public Task<TopicEntry> CreateTopic(string @namespace, string topic, CancellationToken cancellationToken)
@@ -30,9 +30,9 @@ namespace TrueOrigin.IntegrationTests.Helpers
             return Task.FromResult(topics[key]);
         }
 
-        public Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
+        public Task<IEnumerable<DimensionsEntry>> GetAllDimensions(CancellationToken cancellationToken)
         {
-            return Task.FromResult<IEnumerable<MetricDefinitionEntry>>(metridDefinitions.Values);
+            return Task.FromResult<IEnumerable<DimensionsEntry>>(dimensions.Values);
         }
 
         public Task<IEnumerable<TopicEntry>> GetAllTopics(CancellationToken cancellationToken)
@@ -40,9 +40,9 @@ namespace TrueOrigin.IntegrationTests.Helpers
             return Task.FromResult<IEnumerable<TopicEntry>>(topics.Values);
         }
 
-        public Task<MetricDefinitionEntry?> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        public Task<DimensionsEntry?> GetDimensions(long id, CancellationToken cancellationToken)
         {
-            return Task.FromResult(metridDefinitions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
+            return Task.FromResult(dimensions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
         }
 
         public Task<TopicEntry?> GetTopic(long id, CancellationToken cancellationToken)

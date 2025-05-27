@@ -156,7 +156,7 @@ namespace TrueOrigin.IntegrationTests.Service
             var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient.Object, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
-            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var metricDefCache = new DimensionsCache(catalogService, logger.Object);
             var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
             var service = new MetricsService(store, catalogService);

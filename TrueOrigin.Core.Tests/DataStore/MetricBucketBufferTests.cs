@@ -23,7 +23,7 @@ namespace TrueOrigin.Core.Tests.DataStore
             restored.Deserialize(data);
 
             Assert.AreEqual(timestamp, restored.BucketStartTimestamp);
-            Assert.AreEqual(12345, restored.MetricDefinitionId);
+            Assert.AreEqual(12345, restored.DimensionsId);
             Assert.AreEqual(10, GetPrivateField(restored, "min"));
             Assert.AreEqual(30, GetPrivateField(restored, "max"));
             Assert.AreEqual(60, GetPrivateField(restored, "sum"));
@@ -48,7 +48,7 @@ namespace TrueOrigin.Core.Tests.DataStore
             restored2.Deserialize(data);
 
             Assert.AreEqual(restored1.BucketStartTimestamp, restored2.BucketStartTimestamp);
-            Assert.AreEqual(restored1.MetricDefinitionId, restored2.MetricDefinitionId);
+            Assert.AreEqual(restored1.DimensionsId, restored2.DimensionsId);
             Assert.AreEqual(GetPrivateField(restored1, "min"), GetPrivateField(restored2, "min"));
             Assert.AreEqual(GetPrivateField(restored1, "max"), GetPrivateField(restored2, "max"));
             Assert.AreEqual(GetPrivateField(restored1, "sum"), GetPrivateField(restored2, "sum"));
@@ -143,7 +143,7 @@ namespace TrueOrigin.Core.Tests.DataStore
             Assert.AreEqual(777, GetPrivateField(restored, "sum"));
             Assert.AreEqual(1, GetPrivateField(restored, "count"));
             Assert.AreEqual(now, restored.BucketStartTimestamp);
-            Assert.AreEqual(10101, restored.MetricDefinitionId);
+            Assert.AreEqual(10101, restored.DimensionsId);
         }
 
         private long GetPrivateField(MetricBucketBuffer buffer, string fieldName)

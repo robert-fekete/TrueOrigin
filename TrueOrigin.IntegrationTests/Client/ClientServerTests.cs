@@ -43,8 +43,7 @@ namespace TrueOrigin.IntegrationTests.Client
                 // Assert
                 Assert.AreEqual("Test Namespace", data.DataPoints.First().Namespace);
                 Assert.AreEqual("Queue Size", data.DataPoints.First().Topic);
-                Assert.AreEqual("Client", data.DataPoints.First().Instance);
-                Assert.AreEqual("test", data.DataPoints.First().Type);
+                Assert.AreEqual("owner:Client;action:test", data.DataPoints.First().Dimensions);
                 Assert.IsTrue(expectedBucketStart - data.DataPoints.First().Timestamp <= TimeSpan.FromMinutes(1), $"Incorrect timestamp. Expected: {expectedBucketStart}, Actual: {data.DataPoints.First().Timestamp}");
                 Assert.AreEqual(10, data.DataPoints.First().Sum);
             }, now.AddHours(1));
@@ -72,26 +71,22 @@ namespace TrueOrigin.IntegrationTests.Client
                 // Assert
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
-                Assert.AreEqual("default", points[0].Instance);
-                Assert.AreEqual("default", points[0].Type);
+                Assert.AreEqual("", points[0].Dimensions);
                 Assert.AreEqual(10, points[0].Sum);
 
                 Assert.AreEqual("Test Namespace", points[1].Namespace);
                 Assert.AreEqual("Queue Size", points[1].Topic);
-                Assert.AreEqual("Client2", points[1].Instance);
-                Assert.AreEqual("default", points[1].Type);
+                Assert.AreEqual("owner:Client2", points[1].Dimensions);
                 Assert.AreEqual(20, points[1].Sum);
 
                 Assert.AreEqual("Test Namespace", points[2].Namespace);
                 Assert.AreEqual("Queue Size", points[2].Topic);
-                Assert.AreEqual("Client3", points[2].Instance);
-                Assert.AreEqual("test3", points[2].Type);
+                Assert.AreEqual("owner:Client3;action:test3", points[2].Dimensions);
                 Assert.AreEqual(40, points[2].Sum);
 
                 Assert.AreEqual("Test Namespace", points[3].Namespace);
                 Assert.AreEqual("Queue Size", points[3].Topic);
-                Assert.AreEqual("Client4", points[3].Instance);
-                Assert.AreEqual("type4", points[3].Type);
+                Assert.AreEqual("owner:Client4;action:test4;type:type4", points[3].Dimensions);
                 Assert.AreEqual(80, points[3].Sum);
             }, now.AddHours(1));
         }
@@ -118,26 +113,22 @@ namespace TrueOrigin.IntegrationTests.Client
                 // Assert
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
-                Assert.AreEqual("default", points[0].Instance);
-                Assert.AreEqual("default", points[0].Type);
+                Assert.AreEqual("", points[0].Dimensions);
                 Assert.AreEqual(10, points[0].Sum);
 
                 Assert.AreEqual("Test Namespace", points[1].Namespace);
                 Assert.AreEqual("Queue Size", points[1].Topic);
-                Assert.AreEqual("Client2", points[1].Instance);
-                Assert.AreEqual("default", points[1].Type);
+                Assert.AreEqual("owner:Client2", points[1].Dimensions);
                 Assert.AreEqual(20, points[1].Sum);
 
                 Assert.AreEqual("Test Namespace", points[2].Namespace);
                 Assert.AreEqual("Queue Size", points[2].Topic);
-                Assert.AreEqual("Client3", points[2].Instance);
-                Assert.AreEqual("test3", points[2].Type);
+                Assert.AreEqual("owner:Client3;action:test3", points[2].Dimensions);
                 Assert.AreEqual(40, points[2].Sum);
 
                 Assert.AreEqual("Test Namespace", points[3].Namespace);
                 Assert.AreEqual("Queue Size", points[3].Topic);
-                Assert.AreEqual("Client4", points[3].Instance);
-                Assert.AreEqual("type4", points[3].Type);
+                Assert.AreEqual("owner:Client4;action:test4;type:type4", points[3].Dimensions);
                 Assert.AreEqual(80, points[3].Sum);
             }, now.AddHours(1));
         }
@@ -220,7 +211,7 @@ namespace TrueOrigin.IntegrationTests.Client
             var accessCache = new SegmentFileAccessCache(accessFactory, metricsClient.Object, logger.Object);
             var catalogService = new InMemoryCatalogService();
             var topicCache = new TopicCache(catalogService, logger.Object);
-            var metricDefCache = new MetricDefinitionCache(catalogService, logger.Object);
+            var metricDefCache = new DimensionsCache(catalogService, logger.Object);
             var fileSealer = new SegmentFileSealer(accessCache, logger.Object);
             var store = new FileMetricsStore(topicCache, metricDefCache, accessCache, fileSealer, new BucketStartTimeConverter(), logger.Object);
             var service = new MetricsService(store, catalogService);

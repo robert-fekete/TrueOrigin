@@ -411,7 +411,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
         }
 
         [TestMethod]
-        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInvalidMetricDefinitionId()
+        public void CorruptedFile_ShouldThrow_WhenSealedData_HasInvalidDimensionId()
         {
             var filePath = Path.Combine(AppContext.BaseDirectory, "TestData", "Corrupted_sealed_data_negative_metric_definition_id.bin");
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
@@ -421,7 +421,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
-                var expectedPrefix = "Metric definition id in record at 144";
+                var expectedPrefix = "Metric dimensions id in record at 144";
                 Assert.AreEqual(expectedPrefix, ex.Reason.Substring(0, expectedPrefix.Length));
             });
         }
