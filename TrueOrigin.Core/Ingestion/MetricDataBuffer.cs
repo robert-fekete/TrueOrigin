@@ -1,51 +1,35 @@
-﻿using System.Buffers.Binary;
+﻿using System;
+using System.Buffers;
+using System.Buffers.Binary;
 using System.Text;
 
 namespace TrueOrigin.Core.Ingestion
 {
     public class MetricDataBuffer
     {
-        public string Namespace { get; private set; }
-        public string Topic { get; private set; }
-        public string Instance { get; private set; }
-        public string Type { get; private set; }
-        public DateTime Timestamp { get; private set; }
-        public long Value { get; private set; }
+        private readonly ArrayPool<(string, string)> arrayPool = ArrayPool<(string, string)>.Shared;
+
+        public MetricDataBuffer()
+        {
+            Data = new();
+        }
+
+        public MetricData Data { get; }
 
         public void Reset(string @namespace, string topic, string instance, string type, DateTime timestamp, long value)
         {
-            Namespace = @namespace;
-            Topic = topic;
-            Instance = instance;
-            Type = type;
-            Timestamp = timestamp;
-            Value = value;
-        }
-
-        public void Reset(DateTime timestamp, long value)
-        {
-            Timestamp = timestamp;
-            Value = value;
-        }
-
-        public int Serialize(byte[] buffer)
-        {
-            var estimatedSize = EstimateSize();
-            if (buffer.Length < estimatedSize)
+            if (Data.Dimensions is not null)
             {
-                throw new ArgumentException($"Buffer size {buffer.Length} is too small. {estimatedSize} bytes are needed");
+                arrayPool.Return(Data.Dimensions);
             }
-            Span<byte> span = buffer;
-            var offset = 0;
-            offset = WriteString(offset, span, Namespace);
-            offset = WriteString(offset, span, Topic);
-            offset = WriteString(offset, span, Instance);
-            offset = WriteString(offset, span, Type);
-            offset = WriteLong(offset, span, Timestamp.Ticks);
-            offset = WriteLong(offset, span, Value);
-            //Console.WriteLine(BitConverter.ToString(buffer[..estimatedSize].ToArray()));
+            Data.Dimensions = arrayPool.Rent(2);
+            Data.Dimensions[0] = ("instance", instance);
+            Data.Dimensions[1] = ("type", type);
 
-            return offset;
+            Data.Namespace = @namespace;
+            Data.Topic = topic;
+            Data.Timestamp = timestamp;
+            Data.Value = value;
         }
 
         public void Deserialize(ReadOnlySpan<byte> buffer)
@@ -53,13 +37,29 @@ namespace TrueOrigin.Core.Ingestion
             // Size was already read by the caller code
             var offset = 0;
             //Console.WriteLine(BitConverter.ToString(buffer[..70].ToArray()));
-            (Namespace, offset) = ReadString(offset, buffer);
-            (Topic, offset) = ReadString(offset, buffer);
-            (Instance, offset) = ReadString(offset, buffer);
-            (Type, offset) = ReadString(offset, buffer);
+            (Data.Namespace, offset) = ReadString(offset, buffer);
+            (Data.Topic, offset) = ReadString(offset, buffer);
+            (Data.Dimensions, offset) = ReadTupleArray(offset, buffer);
             (var ticks, offset) = ReadLong(offset, buffer);
-            Timestamp = new DateTime(ticks, DateTimeKind.Utc);
-            (Value, offset) = ReadLong(offset, buffer);
+            Data.Timestamp = new DateTime(ticks, DateTimeKind.Utc);
+            (Data.Value, offset) = ReadLong(offset, buffer);
+        }
+
+        private ((string, string)[], int) ReadTupleArray(int startOffset, ReadOnlySpan<byte> buffer)
+        {
+            var offset = startOffset;
+            var length = BinaryPrimitives.ReadInt32BigEndian(buffer.Slice(offset));
+            offset += 4;
+            var arr = arrayPool.Rent(length);
+            for(int i = 0; i < length; i++)
+            {
+                (var label, offset) = ReadString(offset, buffer);
+                (var value, offset) = ReadString(offset, buffer);
+
+                arr[i] = (label, value);
+            }
+
+            return (arr, offset);
         }
 
         private (string, int) ReadString(int offset, ReadOnlySpan<byte> span)
@@ -70,35 +70,15 @@ namespace TrueOrigin.Core.Ingestion
             return (value, offset + 4 + length);
         }
 
-        private int WriteString(int offset, Span<byte> span, string value)
-        {
-            var count = Encoding.UTF8.GetBytes(value, span.Slice(offset + 4));
-            BinaryPrimitives.WriteInt32BigEndian(span.Slice(offset), count);
-
-            return offset + count + 4;
-        }
-
         public (long, int) ReadLong(int offset, ReadOnlySpan<byte> span)
         {
             var value = BinaryPrimitives.ReadInt64BigEndian(span.Slice(offset));
             return (value, offset + 8);
         }
 
-        private int WriteLong(int offset, Span<byte> span, long value)
-        {
-            BinaryPrimitives.WriteInt64BigEndian(span.Slice(offset), value);
-
-            return offset + 8;
-        }
-
-        private int EstimateSize()
-        {
-            return Namespace.Length + Topic.Length + Instance.Length + Type.Length + 4 * 4 + 2 * 8;
-        }
-
         public override string ToString()
         {
-            return $"[{Timestamp}] {Namespace}/{Topic}/{Instance}/{Type}: {Value}";
+            return Data.ToString();
         }
     }
 }
