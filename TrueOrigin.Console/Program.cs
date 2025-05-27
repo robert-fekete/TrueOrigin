@@ -56,7 +56,6 @@ namespace TrueOrigin.Console
             //Thread.Sleep(60 * 1000);
 
             var now = DateTime.UtcNow;
-            var data = new MetricDataBuffer();
             var stopWatch = new Stopwatch();
             stopWatch.Start();
             var time = TimeSpan.FromSeconds(150);
@@ -66,14 +65,14 @@ namespace TrueOrigin.Console
             System.Console.WriteLine($"Start emitting metrics");
             for (; counter < maxCount; counter++)
             {
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
-                await service.Insert(data.Data, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(counter * 10), 1);
-                await service.Insert(data.Data, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
-                await service.Insert(data.Data, CancellationToken.None);
-                data.Reset("TestNS", "Metrics Client", "Queue Height", "default", now.AddMinutes(counter * 10), 2);
-                await service.Insert(data.Data, CancellationToken.None);
+                var data = new TestMetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                await service.Insert(data, CancellationToken.None);
+                data = new TestMetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                await service.Insert(data, CancellationToken.None);
+                data = new TestMetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                await service.Insert(data, CancellationToken.None);
+                data = new TestMetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                await service.Insert(data, CancellationToken.None);
             }
 
             System.Console.WriteLine($"{counter} metrics were emitted");

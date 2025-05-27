@@ -13,25 +13,26 @@ namespace TrueOrigin.Core.Ingestion.Tests
             var expectedValue = 123;
             var expectedNamespace = "TestNS";
             var expectedName = "Trading";
-            var expectedDimensions = new[]
+            var dimensions = new[]
             {
                 ("agent", "TSLA"),
                 ("action", "Buy")
             };
-            var data = new MetricData(now, expectedValue, expectedNamespace, expectedName, expectedDimensions);
+            var expectedDimensions = string.Join(";", dimensions.Select(p => $"{p.Item1}:{p.Item2}"));
+            var dataBuffer = new MetricDataBuilder();
+            dataBuffer.Reset(now, expectedValue, expectedNamespace, expectedName, dimensions[0], dimensions[1]);
             var buffer = new byte[2048];
 
-            var size = data.Serialize(buffer);
+            var size = dataBuffer.Serialize(buffer);
 
-            var dataBuffer = new MetricDataBuffer();
-            dataBuffer.Deserialize(buffer.AsSpan(0, size));
-            var actualData = dataBuffer.Data;
+            var actualData = new MetricData();
+            actualData.Deserialize(buffer.AsSpan(0, size));
 
             Assert.AreEqual(now, actualData.Timestamp);
             Assert.AreEqual(expectedValue, actualData.Value);
             Assert.AreEqual(expectedNamespace, actualData.Namespace);
             Assert.AreEqual(expectedName, actualData.Topic);
-            AssertUtils.AreEqual(expectedDimensions.AsSpan(0, 2), actualData.Dimensions);
+            Assert.AreEqual(expectedDimensions, actualData.Dimensions);
         }
     }
 }

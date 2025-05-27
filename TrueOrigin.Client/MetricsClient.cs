@@ -10,14 +10,14 @@ namespace TrueOrigin.Client
     internal class MetricsClient : IMetricsClient
     {
         private readonly MetricsConfig config;
-        private readonly ConcurrentQueue<MetricDataBuffer> queue;
+        private readonly ConcurrentQueue<MetricDataBuilder> queue;
         private readonly AutoResetEvent workPublished;
-        private readonly MetricsBufferObjectPool objectPool;
+        private readonly MetricsBuilderObjectPool objectPool;
 
         public MetricsClient(MetricsConfig config,
-                             ConcurrentQueue<MetricDataBuffer> queue,
+                             ConcurrentQueue<MetricDataBuilder> queue,
                              AutoResetEvent workPublished,
-                             MetricsBufferObjectPool objectPool)
+                             MetricsBuilderObjectPool objectPool)
         {
             this.config = config;
             this.queue = queue;
@@ -27,9 +27,9 @@ namespace TrueOrigin.Client
 
         public void Emit(string @namespace, string topic, string instance, string type, long value)
         {
-            var dataPoint = objectPool.Rent();
-            dataPoint.Reset(@namespace, topic, instance, type, DateTime.UtcNow, value);
-            queue.Enqueue(dataPoint);
+            var builder = objectPool.Rent();
+            builder.Reset(DateTime.UtcNow, value, @namespace, topic, ("instance", instance), ("type", type));
+            queue.Enqueue(builder);
             workPublished.Set();
         }
 

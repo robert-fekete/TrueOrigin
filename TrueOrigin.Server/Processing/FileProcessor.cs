@@ -14,7 +14,7 @@ namespace TrueOrigin.Server.Processing
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
-        private readonly MetricDataBuffer metricData = new();
+        private readonly MetricData metricData = new();
 
         public FileProcessor(MetricsConfig config, IMetricsService metricsService, ILogger logger)
         {
@@ -74,7 +74,7 @@ namespace TrueOrigin.Server.Processing
 
                             metricData.Deserialize(dataBuffer);
                             await logger.LogTraceAsync($"Deserialized data point: {metricData}", cancellationToken);
-                            await metricsService.Insert(metricData.Data, cancellationToken);
+                            await metricsService.Insert(metricData, cancellationToken);
                         }
                     }
                     await logger.LogDebugAsync($"Finished processing file {filePath}", cancellationToken);

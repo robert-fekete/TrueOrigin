@@ -5,24 +5,24 @@ using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Client.Publishing
 {
-    internal class MetricsBufferObjectPool
+    internal class MetricsBuilderObjectPool
     {
         private const int STARTING_CAPACITY = 1000;
         private const int INCREMENT = 1000;
-        private readonly Stack<MetricDataBuffer> pool = new();
+        private readonly Stack<MetricDataBuilder> pool = new();
         private readonly object poolLock = new();
         private readonly ILogger logger;
         private volatile int size = 0;
         private volatile int returned = 0;
         private volatile int rented = 0;
 
-        public MetricsBufferObjectPool(ILogger logger)
+        public MetricsBuilderObjectPool(ILogger logger)
         {
             Populate(STARTING_CAPACITY);
             this.logger = logger;
         }
 
-        public MetricDataBuffer Rent()
+        public MetricDataBuilder Rent()
         {
             Interlocked.Increment(ref rented);
             lock (poolLock)
@@ -36,7 +36,7 @@ namespace TrueOrigin.Client.Publishing
             }
         }
 
-        public void Return(MetricDataBuffer dataPoint)
+        public void Return(MetricDataBuilder dataPoint)
         {
             Interlocked.Increment(ref returned);
             lock (poolLock)

@@ -12,9 +12,9 @@ namespace TrueOrigin.Client.Publishing
 {
     internal class MetricsBackgroundService : IInitializable, IDisposable
     {
-        private readonly MetricsBufferObjectPool objectPool;
+        private readonly MetricsBuilderObjectPool objectPool;
         private readonly ILogger logger;
-        private readonly ConcurrentQueue<MetricDataBuffer> queue = new();
+        private readonly ConcurrentQueue<MetricDataBuilder> queue = new();
         private readonly AutoResetEvent workPublished = new(false);
         private readonly Thread worker;
         private readonly MetricsConfig config;
@@ -27,7 +27,7 @@ namespace TrueOrigin.Client.Publishing
 
         public MetricsBackgroundService(MetricsConfig config,
                                         FilePublisher filePublisher,
-                                        MetricsBufferObjectPool objectPool,
+                                        MetricsBuilderObjectPool objectPool,
                                         ILogger logger)
         {
             worker = new Thread(ProcessQueue)
@@ -76,16 +76,16 @@ namespace TrueOrigin.Client.Publishing
                 {
                     queueSizeEmitter.EmitIfNeeded();
 
-                    if (queue.TryDequeue(out var buffer))
+                    if (queue.TryDequeue(out var metricsData))
                     {
                         try
                         {
-                            await filePublisher.Publish(buffer.Data, cts.Token);
+                            await filePublisher.Publish(metricsData, cts.Token);
                             Interlocked.Increment(ref writeSpeedMetric);
                         }
                         finally
                         {
-                            objectPool.Return(buffer);
+                            objectPool.Return(metricsData);
                         }
                     }
                 }

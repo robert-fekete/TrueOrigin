@@ -62,11 +62,11 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
@@ -97,15 +97,15 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 {
 
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
@@ -141,27 +141,27 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 {
 
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(1).AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(1).AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(1).AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(1).AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(2).AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(2).AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(2).AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(2).AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(2).AddMinutes(20), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(2).AddMinutes(20), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints = new List<DataPoint>();
                     var result = await sut.Query("TestNS", "Metrics Client", now.AddMinutes(-1), now.AddDays(3), BucketSize.Size1m, Optional.Empty<PagingToken>(), 2, CancellationToken.None);
@@ -206,26 +206,26 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 var now = DateTime.UtcNow;
                 using (sut)
                 {
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                 }
 
                 (sut, var objectPool2) = CreateFileMetricStore(tempFolder);
 
                 using (sut)
                 {
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Should load the last aggregator and reuse it
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
@@ -262,19 +262,19 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 2);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Different", "Aggregator", now.AddMinutes(0), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(0), 4);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 1, "TestNS", "Metrics Client", "instance:Different;type:Aggregator");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(0), 4, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), now.AddMinutes(1), BucketSize.Size1m, 100, CancellationToken.None);
 
@@ -311,20 +311,20 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = new DateTime(2025, 05, 09, 10, 00, 00, DateTimeKind.Utc);
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // We need some math magic as the last entry of the file always stays in the Last Bucket and can't be read at the moment
                     var expectedAmount = 90;
                     for (int i = 0; i < expectedAmount; i++)
                     {
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(now.AddMinutes(i * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                     }
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(expectedAmount * 10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(expectedAmount * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var to = now.AddMinutes(expectedAmount * 10);
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", now.AddMinutes(-1), to, BucketSize.Size1m, 100, CancellationToken.None);
@@ -356,20 +356,20 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = new DateTime(2025, 05, 09, 22, 00, 00, DateTimeKind.Utc);
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // We need to make sure entries from next day are entered
                     var oneHourAfterMidnight = new DateTime(2025, 05, 10, 01, 00, 00);
                     for (var i = now; i < oneHourAfterMidnight; i = i.AddMinutes(10))
                     {
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", i, 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(i, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                     }
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", oneHourAfterMidnight, 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(oneHourAfterMidnight, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var expectedAmount = 18;
                     var to = oneHourAfterMidnight;
@@ -402,19 +402,19 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     var totalAmount = 50;
                     for (int i = 0; i < totalAmount; i++)
                     {
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(now.AddMinutes(i * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                     }
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes((totalAmount + 10) * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
                     var from = minuteBucket.AddMinutes(2 * 10);
@@ -451,19 +451,19 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = new DateTime(2025, 05, 10, 10, 00, 00, DateTimeKind.Utc);
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     var totalAmount = 5;
                     for (int i = 0; i < totalAmount; i++)
                     {
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(i), 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1d, CancellationToken.None);
+                        data = new TestMetricData(now.AddDays(i), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1d, CancellationToken.None);
                     }
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddDays(totalAmount), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1d, CancellationToken.None);
+                    data = new TestMetricData(now.AddDays(totalAmount), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1d, CancellationToken.None);
 
                     var from = now.AddMinutes(-1);
                     var to = now.AddDays(totalAmount - 1).AddMinutes(1);
@@ -499,19 +499,19 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     var totalAmount = 50;
                     for (int i = 0; i < totalAmount; i++)
                     {
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(i * 10), 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(now.AddMinutes(i * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
                     }
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes((totalAmount + 10) * 10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes((totalAmount + 10) * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
                     var from = minuteBucket.AddDays(-5);
@@ -546,23 +546,23 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 2);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 3);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 4);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 5);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 3, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 4, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 5, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, 2, CancellationToken.None);
@@ -599,15 +599,15 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
                     var dataPoints = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket, BucketSize.Size1m, 100, CancellationToken.None);
@@ -623,12 +623,12 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 5, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(20), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var dataPoints2 = await Query(sut, "TestNS", "Metrics Client", minuteBucket, minuteBucket.AddMinutes(10), BucketSize.Size1m, 100, CancellationToken.None);
 
@@ -665,18 +665,18 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 using (sut)
                 {
                     var now = DateTime.UtcNow;
-                    var data = new MetricDataBuffer();
+                    TestMetricData data;
                     var startReading = new ManualResetEventSlim();
                     var finishedWriting = new ManualResetEventSlim();
 
 
                     // Last metric is always in the Last Bucket, so it's not queryable
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                    data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 1);
-                    await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                    data = new TestMetricData(now.AddMinutes(10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                    await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                     var minuteBucket = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 00);
 
@@ -700,12 +700,12 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
 
                         // Last metric is always in the Last Bucket, so it's not queryable
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(10), 5);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(now.AddMinutes(10), 5, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                         // Emitting a second metric, so the first gets out of the Last Bucket and is returned in below query
-                        data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now.AddMinutes(20), 1);
-                        await sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None);
+                        data = new TestMetricData(now.AddMinutes(20), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                        await sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None);
 
                         finishedWriting.Set();
                     });
@@ -748,11 +748,11 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 (tempFolder, var catalogService, sut) = CreateFileMetricStoreWithError();
 
                 var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                TestMetricData data;
 
-                data.Reset("TestNS", "Metrics Client", "Queue Size", "default", now, 1);
+                data = new TestMetricData(now, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
 
-                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Aggregate(data.Data, BucketSize.Size1m, CancellationToken.None), ex =>
+                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None), ex =>
                 {
                     var expectedPrefix = "Failed to aggregate metric data";
                     Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));
@@ -781,7 +781,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
                 (tempFolder, var catalogService, sut) = CreateFileMetricStoreWithError();
 
                 var now = DateTime.UtcNow;
-                var data = new MetricDataBuffer();
+                TestMetricData data;
 
                 var bucketSize = BucketSize.Size1m;
                 var ct = CancellationToken.None;

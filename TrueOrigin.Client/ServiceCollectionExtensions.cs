@@ -14,7 +14,7 @@ namespace TrueOrigin.Client
         {
             services.RegisterConfig<MetricsConfig>(config);
             services.AddSingleton<FilePublisher>();
-            services.AddSingleton<MetricsBufferObjectPool>();
+            services.AddSingleton<MetricsBuilderObjectPool>();
             services.AddSingleton<IInitializable, IDisposable, MetricsBackgroundService>();
             services.AddTransient<IMetricsClient>(sp => sp.GetRequiredService<MetricsBackgroundService>().CreateClient());
         }
