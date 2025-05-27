@@ -4,7 +4,7 @@
     {
         string Namespace { get; }
         string Topic { get; }
-        (string Label, string Value)[] Dimensions { get; }
+        ReadOnlySpan<(string Label, string Value)> Dimensions { get; }
         DateTime Timestamp { get; }
         long Value { get; }
     }

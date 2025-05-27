@@ -12,14 +12,17 @@ namespace TrueOrigin.Core.Ingestion
         {
             Namespace = @namespace;
             Topic = topic;
-            Dimensions = dimensions;
+            this.DimensionsArray = dimensions;
+            DimensionsLength = dimensions.Length;
             Timestamp = timestamp;
             Value = value;
         }
 
         public string Namespace { get; set; }
         public string Topic { get; set; }
-        public (string, string)[] Dimensions { get; set; }
+        public (string, string)[] DimensionsArray { get; set; }
+        public int DimensionsLength { get; set; }
+        public ReadOnlySpan<(string, string)> Dimensions => DimensionsArray.AsSpan(0, DimensionsLength);
         public DateTime Timestamp { get; set; }
         public long Value { get; set; }
 
@@ -48,7 +51,7 @@ namespace TrueOrigin.Core.Ingestion
             return offset;
         }
 
-        private int WriteTupleArray(int startOffset, Span<byte> span, (string, string)[] values)
+        private int WriteTupleArray(int startOffset, Span<byte> span, ReadOnlySpan<(string, string)> values)
         {
             var offset = startOffset;
             BinaryPrimitives.WriteInt32BigEndian(span.Slice(offset), values.Length);
@@ -79,12 +82,19 @@ namespace TrueOrigin.Core.Ingestion
 
         private int EstimateSize()
         {
-            return Namespace.Length + Topic.Length + 2 * 4 + Dimensions.Sum(p => p.Item1.Length + p.Item2.Length + 2 * 4) + 4 + 2 * 8;
+            var arraySize = 4;
+            foreach((var label, var value) in Dimensions) 
+            {
+                arraySize += label.Length;
+                arraySize += value.Length;
+                arraySize += 4;
+            }
+            return Namespace.Length + Topic.Length + 2 * 4 + arraySize + 2 * 8;
         }
 
         public override string ToString()
         {
-            return $"[{Timestamp}] {Namespace}/{Topic} {string.Join(";", Dimensions.Select(p => $"{p.Item1}:{p.Item2}"))}: {Value}";
+            return $"[{Timestamp}] {Namespace}/{Topic} {string.Join(";", Dimensions.ToArray().Select(p => $"{p.Item1}:{p.Item2}"))}: {Value}";
         }
     }
 }

@@ -1,7 +1,17 @@
-﻿namespace TrueOrigin.IntegrationTests.Helpers
+﻿using System.Linq;
+
+namespace TrueOrigin.IntegrationTests.Helpers
 {
     public class AssertUtils
     {
+        public static void AreEqual<T>(ReadOnlySpan<T> span1, ReadOnlySpan<T> span2)
+        {
+            if (!span1.SequenceEqual(span2))
+            {
+                Assert.Fail($"Spans not equal. span1: [{string.Join(',', span1.ToArray())}], span2: [{string.Join(",", span2.ToArray())}]");
+            }
+        }
+
         public static void ThrowsException<T>(Action action, Action<T> matcher)
         {
             try
