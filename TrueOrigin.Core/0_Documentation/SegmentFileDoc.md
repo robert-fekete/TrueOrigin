@@ -19,7 +19,7 @@
 
 ## Record format
 - Bucket start (8 bytes): Ticks of the timestamp for the bucket start
-- Metric Definition ID (8 bytes): ID of the instance/type metric definition
+- Metric Dimensions ID (8 bytes): ID of the dimensions of the metric
 - Min (8 bytes): Min value in the given bucket
 - Max (8 bytes): Max value in the given buccket
 - Sum (8 bytes): Sum of all values in the given bucket

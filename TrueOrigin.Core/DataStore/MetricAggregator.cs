@@ -38,7 +38,7 @@ namespace TrueOrigin.Core.DataStore
             isInitialized = true;
         }
 
-        public async Task Aggregate(DateTime bucketStart, long metricDefinitionId, long value, CancellationToken cancellationToken)
+        public async Task Aggregate(DateTime bucketStart, long dimensionsId, long value, CancellationToken cancellationToken)
         {
             if (isDisposed)
             {
@@ -69,7 +69,7 @@ namespace TrueOrigin.Core.DataStore
             }
 
 
-            (var bucket, var position) = await GetOrCreateBucket(bucketStart, metricDefinitionId, cancellationToken);
+            (var bucket, var position) = await GetOrCreateBucket(bucketStart, dimensionsId, cancellationToken);
             bucket.Aggregate(value);
 
             await writer.WriteBucket(bucket, position, cancellationToken);
@@ -86,18 +86,18 @@ namespace TrueOrigin.Core.DataStore
             await writer.Seal(cancellationToken);
         }
 
-        private async Task<(MetricBucketBuffer, long)> GetOrCreateBucket(DateTime bucketStart, long metricDefinitionId, CancellationToken cancellationToken)
+        private async Task<(MetricBucketBuffer, long)> GetOrCreateBucket(DateTime bucketStart, long dimensionsId, CancellationToken cancellationToken)
         {
             foreach (var entry in buckets)
             {
-                if (entry.Bucket.MetricDefinitionId == metricDefinitionId)
+                if (entry.Bucket.DimensionsId == dimensionsId)
                 {
                     return entry;
                 }
             }
 
             var newBucket = bucketPool.Get();
-            newBucket.Reset(bucketStart, metricDefinitionId);
+            newBucket.Reset(bucketStart, dimensionsId);
             var newPosition = await writer.AppendBucket(newBucket, cancellationToken);
 
             buckets.Add((newBucket, newPosition));

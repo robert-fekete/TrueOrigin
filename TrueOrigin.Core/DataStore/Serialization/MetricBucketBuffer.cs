@@ -18,7 +18,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
         }
 
         public DateTime BucketStartTimestamp { get; private set; }
-        public long MetricDefinitionId { get; private set; }
+        public long DimensionsId { get; private set; }
 
         public void Aggregate(long value)
         {
@@ -34,7 +34,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
             (offset, var ticks) = ReadLong(offset, buffer);
             BucketStartTimestamp = new DateTime(ticks, DateTimeKind.Utc);
 
-            (offset, MetricDefinitionId) = ReadLong(offset, buffer);
+            (offset, DimensionsId) = ReadLong(offset, buffer);
             (offset, min) = ReadLong(offset, buffer);
             (offset, max) = ReadLong(offset, buffer);
             (offset, sum) = ReadLong(offset, buffer);
@@ -45,22 +45,22 @@ namespace TrueOrigin.Core.DataStore.Serialization
         {
             var offset = 0;
             offset = WriteLong(offset, dataBuffer, BucketStartTimestamp.Ticks);
-            offset = WriteLong(offset, dataBuffer, MetricDefinitionId);
+            offset = WriteLong(offset, dataBuffer, DimensionsId);
             offset = WriteLong(offset, dataBuffer, min);
             offset = WriteLong(offset, dataBuffer, max);
             offset = WriteLong(offset, dataBuffer, sum);
             offset = WriteLong(offset, dataBuffer, count);
         }
 
-        public DataPoint ToDataPoint(string @namespace, string topic, string instance, string type)
+        public DataPoint ToDataPoint(string @namespace, string topic, string dimensions)
         {
-            return new DataPoint(@namespace, topic, instance, type, MetricDefinitionId, BucketStartTimestamp, min, max, sum, count);
+            return new DataPoint(@namespace, topic, dimensions, DimensionsId, BucketStartTimestamp, min, max, sum, count);
         }
 
         public void Reset(DateTime bucketStartTimestamp, long metricDefinitionId)
         {
             BucketStartTimestamp = bucketStartTimestamp;
-            MetricDefinitionId = metricDefinitionId;
+            DimensionsId = metricDefinitionId;
             ResetValues();
         }
 
@@ -86,7 +86,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
 
         public override string ToString()
         {
-            return $"{BucketStartTimestamp}@ID{MetricDefinitionId}: {min}/{max}/{sum}/{count}";
+            return $"{BucketStartTimestamp}@ID{DimensionsId}: {min}/{max}/{sum}/{count}";
         }
     }
 }

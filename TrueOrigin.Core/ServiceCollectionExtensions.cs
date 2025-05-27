@@ -34,7 +34,7 @@ namespace TrueOrigin.Core
             services.AddSingleton<ICatalogService, CatalogService>();
 
             services.AddSingleton<TopicCache>(new[] {typeof(IInitializable)});
-            services.AddSingleton<MetricDefinitionCache>(new[] {typeof(IInitializable)});
+            services.AddSingleton<DimensionsCache>(new[] {typeof(IInitializable)});
 
             services.AddSingleton<BucketStartTimeConverter>();
             services.AddSingleton<IPathSegmentService, PathSegmentService>();
@@ -70,11 +70,11 @@ namespace TrueOrigin.Core
 
             services.AddSingleton<Catalog.Database.QueryFactory>();
             services.AddSingleton<TopicDatabaseComponent>();
-            services.AddSingleton<MetricDefinitionDatabaseComponent>();
+            services.AddSingleton<DimensionsComponent>();
             services.AddSingleton<TopicSerializer>();
-            services.AddSingleton<MetricDefinitionSerializer>();
+            services.AddSingleton<DImensionsSerializer>();
             services.AddSingleton<TopicTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
-            services.AddSingleton<MetricDefinitionTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
+            services.AddSingleton<DimensionsTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
 
             services.RegisterDatabaseComponent<MetricsDb, PathSegmentEntry, PathSegmentSerializer, PathSegmentTableDefinition>();
         }

@@ -12,7 +12,7 @@ namespace TrueOrigin.Core.DataStore
     internal class FileMetricsStore : IMetricsStore
     {
         private readonly TopicCache topicCache;
-        private readonly MetricDefinitionCache metricDefinitionCache;
+        private readonly DimensionsCache dimensionsCache;
         private readonly ISegmentFileSealer fileSealer;
         private readonly BucketStartTimeConverter timeConverter;
         private readonly ILogger logger;
@@ -22,14 +22,14 @@ namespace TrueOrigin.Core.DataStore
         private volatile bool isDisposed = false;
 
         public FileMetricsStore(TopicCache topicCache,
-                                MetricDefinitionCache metricDefinitionCache,
+                                DimensionsCache dimensionsCache,
                                 ISegmentFileAccessCache segmentFileAccessCache,
                                 ISegmentFileSealer fileSealer,
                                 BucketStartTimeConverter timeConverter,
                                 ILogger logger)
         {
             this.topicCache = topicCache;
-            this.metricDefinitionCache = metricDefinitionCache;
+            this.dimensionsCache = dimensionsCache;
             this.segmentFileAccessCache = segmentFileAccessCache;
             this.fileSealer = fileSealer;
             this.timeConverter = timeConverter;
@@ -50,13 +50,10 @@ namespace TrueOrigin.Core.DataStore
                     await aggregator.InitAsync(cancellationToken);
 
                     var topicId = await topicCache.GetId(data.Namespace, data.Topic, cancellationToken);
-                    var parts = data.Dimensions.Split(";");
-                    var instance = data.Dimensions.Length > 0 ? parts[0].Split(":")[1] : "default";
-                    var type = parts.Length > 1 ? parts[^1].Split(":")[1] : "default";
-                    var metricDefinitionId = await metricDefinitionCache.GetId(topicId, instance, type, cancellationToken);
+                    var dimensionsId = await dimensionsCache.GetId(topicId, data.Dimensions, cancellationToken);
                     var bucketStart = timeConverter.CalculateBucketStart(data.Timestamp, bucketSize);
 
-                    await aggregator.Aggregate(bucketStart, metricDefinitionId, data.Value, cancellationToken);
+                    await aggregator.Aggregate(bucketStart, dimensionsId, data.Value, cancellationToken);
                     return;
                 }
             }
@@ -112,8 +109,8 @@ namespace TrueOrigin.Core.DataStore
                     foreach(var aggregator in aggregators) 
                     { 
 
-                        (var topicId, var instance, var type) = await metricDefinitionCache.GetValue(aggregator.MetricDefinitionId, cancellationToken);
-                        var dataPoint = aggregator.ToDataPoint(@namespace, topic, instance, type);
+                        (var topicId, var dimensions) = await dimensionsCache.GetValue(aggregator.DimensionsId, cancellationToken);
+                        var dataPoint = aggregator.ToDataPoint(@namespace, topic, dimensions);
 
                         results.Add(dataPoint);
                     }

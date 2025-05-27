@@ -5,6 +5,6 @@
         public long Id { get; set; }
         public string Namespace { get; set; }
         public string Topic { get; set; }
-        public IEnumerable<MetricDefinition> Definitions { get; set; }
+        public IEnumerable<MetricDimensions> Dimensions { get; set; }
     }
 }

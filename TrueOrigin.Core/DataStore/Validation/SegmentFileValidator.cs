@@ -211,7 +211,7 @@ namespace TrueOrigin.Core.DataStore.Validation
             (offset, var metricDefinitionId) = ReadLong(offset, recordBytes);
             if (metricDefinitionId < 0)
             {
-                throw CreateException(filePart, $"Metric definition id in record at {recordOffset} is incorrect: {metricDefinitionId}");
+                throw CreateException(filePart, $"Metric dimensions id in record at {recordOffset} is incorrect: {metricDefinitionId}");
             }
             (offset, var min) = ReadLong(offset, recordBytes);
             (offset, var max) = ReadLong(offset, recordBytes);

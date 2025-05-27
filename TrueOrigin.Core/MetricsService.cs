@@ -78,20 +78,19 @@ namespace TrueOrigin.Core
         public async Task<IEnumerable<MetricTopic>> QueryAllTopics(CancellationToken cancellationToken)
         {
             var topics = await catalogService.GetAllTopics(cancellationToken);
-            var definitions = await catalogService.GetAllMetricDefinitions(cancellationToken);
-            var definitionMap = definitions.GroupBy(d => d.TopicId)
-                                           .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Instance).ThenBy(d => d.Type));
+            var dimensions = await catalogService.GetAllDimensions(cancellationToken);
+            var dimensionsMap = dimensions.GroupBy(d => d.TopicId)
+                                           .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Dimensions));
 
             var result = new List<MetricTopic>();
             foreach(var topic in topics)
             {
-                var relatedDefinitions = definitionMap.ContainsKey(topic.Id) ? definitionMap[topic.Id] : Enumerable.Empty<MetricDefinitionEntry>();
-                var definitionDtos = relatedDefinitions.Select(d => new MetricDefinition()
+                var relatedDimensions = dimensionsMap.ContainsKey(topic.Id) ? dimensionsMap[topic.Id] : Enumerable.Empty<DimensionsEntry>();
+                var dimensionsDtos = relatedDimensions.Select(d => new MetricDimensions()
                 {
                     Id = d.Id,
                     TopicId = d.TopicId,
-                    Instance = d.Instance,
-                    Type = d.Type,
+                    Dimensions = d.Dimensions
                 });
 
                 result.Add(new MetricTopic()
@@ -99,7 +98,7 @@ namespace TrueOrigin.Core
                     Id = topic.Id,
                     Namespace = topic.Namespace,
                     Topic = topic.Topic,
-                    Definitions = definitionDtos
+                    Dimensions = dimensionsDtos
                 });
             }
 
