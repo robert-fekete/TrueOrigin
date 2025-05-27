@@ -53,7 +53,6 @@ namespace TrueOrigin.Core.Tests.DataStore.LifeCycle
             var aggregator2 = await cache.GetOrCreateAggregator("ns", "topic", BucketSize.Size1m, date, CancellationToken.None);
 
             aggregatorMock.Verify(a => a.Dispose(), Times.Never);
-            metricsClientMock.Verify(f => f.Emit(It.IsAny<string>(), "Cache Entry clean up", It.IsAny<string>(), 1), Times.Never);
         }
 
         [TestMethod]

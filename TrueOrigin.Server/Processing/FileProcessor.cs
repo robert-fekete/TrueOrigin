@@ -11,15 +11,17 @@ namespace TrueOrigin.Server.Processing
     {
         private readonly MetricsConfig config;
         private readonly IMetricsService metricsService;
+        private readonly MetricDataDeserializer deserializer;
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly byte[] sizeBuffer = new byte[4];
         private readonly MetricData metricData = new();
 
-        public FileProcessor(MetricsConfig config, IMetricsService metricsService, ILogger logger)
+        public FileProcessor(MetricsConfig config, IMetricsService metricsService, MetricDataDeserializer deserializer, ILogger logger)
         {
             this.config = config;
             this.metricsService = metricsService;
+            this.deserializer = deserializer;
             this.logger = logger;
         }
 
@@ -72,7 +74,7 @@ namespace TrueOrigin.Server.Processing
                                 throw new InvalidOperationException($"{bytesRead} was read instead of {size}, something is wrong");
                             }
 
-                            metricData.Deserialize(dataBuffer);
+                            deserializer.Deserialize(dataBuffer, metricData);
                             await logger.LogTraceAsync($"Deserialized data point: {metricData}", cancellationToken);
                             await metricsService.Insert(metricData, cancellationToken);
                         }

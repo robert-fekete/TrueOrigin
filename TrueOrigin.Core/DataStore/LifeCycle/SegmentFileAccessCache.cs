@@ -69,7 +69,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
                 throw new ObjectDisposedException(GetType().Name);
             }
 
-            metricsClient.Emit("Reader created", @namespace, topic, 1);
+            metricsClient.Emit(1, "Reader created", $"namespace:{@namespace};topic:{topic}");
 
             // No need to retry this - it only returns empty if the file doesn't exist (Disposed segment file is retried in the cache)
             var key = new SegmentFileKey(@namespace, topic, bucketSize, segmentFileDate);

@@ -9,7 +9,7 @@ namespace TrueOrigin.Core.InternalMetrics
 
         private readonly IMetricsService service;
         private readonly MetricsQueue queue;
-        private readonly MetricDataBuffer metricsBucketBuffer = new ();
+        private readonly MetricData metricDataBuffer = new ();
 
         private readonly Dictionary<MetricsKey, Entry> metrics = new();
 
@@ -37,8 +37,8 @@ namespace TrueOrigin.Core.InternalMetrics
         {
             (var key, var value) = entry;
 
-            metricsBucketBuffer.Reset(INTERNAL_NAMESPACE, key.Topic, key.Instance, key.Type, DateTime.UtcNow, value);
-            await service.Insert(metricsBucketBuffer.Data, cancellationToken);
+            metricDataBuffer.Reset(DateTime.UtcNow, value, INTERNAL_NAMESPACE, key.Topic, key.Dimensions);
+            await service.Insert(metricDataBuffer, cancellationToken);
 
             // TODO enable aggregating
             //if (!metrics.ContainsKey(key))

@@ -26,7 +26,8 @@ namespace TrueOrigin.Core.Ingestion.Tests
             var size = dataBuffer.Serialize(buffer);
 
             var actualData = new MetricData();
-            actualData.Deserialize(buffer.AsSpan(0, size));
+            var deserializer = new MetricDataDeserializer();
+            deserializer.Deserialize(buffer.AsSpan(0, size), actualData);
 
             Assert.AreEqual(now, actualData.Timestamp);
             Assert.AreEqual(expectedValue, actualData.Value);

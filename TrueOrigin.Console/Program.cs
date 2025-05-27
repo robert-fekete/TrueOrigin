@@ -65,13 +65,13 @@ namespace TrueOrigin.Console
             System.Console.WriteLine($"Start emitting metrics");
             for (; counter < maxCount; counter++)
             {
-                var data = new TestMetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                var data = new MetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
                 await service.Insert(data, CancellationToken.None);
-                data = new TestMetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                data = new MetricData(now.AddMinutes(counter * 10), 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
                 await service.Insert(data, CancellationToken.None);
-                data = new TestMetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                data = new MetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
                 await service.Insert(data, CancellationToken.None);
-                data = new TestMetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
+                data = new MetricData(now.AddMinutes(counter * 10), 2, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
                 await service.Insert(data, CancellationToken.None);
             }
 

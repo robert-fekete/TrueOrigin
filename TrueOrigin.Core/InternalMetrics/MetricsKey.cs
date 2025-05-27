@@ -1,5 +1,14 @@
 ﻿namespace TrueOrigin.Core.InternalMetrics
 {
-    internal record MetricsKey(string Topic, string Instance, string Type)
-    { }
+    internal struct MetricsKey
+    {
+        public MetricsKey(string topic, string dimensions)
+        {
+            Topic = topic;
+            Dimensions = dimensions;
+        }
+
+        public string Topic { get; }
+        public string Dimensions { get; }
+    }
 }

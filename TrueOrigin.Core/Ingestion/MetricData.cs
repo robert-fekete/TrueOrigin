@@ -1,41 +1,31 @@
-﻿using System.Buffers.Binary;
-using System.Text;
-
-namespace TrueOrigin.Core.Ingestion
+﻿namespace TrueOrigin.Core.Ingestion
 {
     public class MetricData : IMetricData
     {
-        public string Namespace { get; set; }
-        public string Topic { get; set; }
-        public string Dimensions { get; set; }
-        public DateTime Timestamp { get; set; }
-        public long Value { get; set; }
+        public MetricData() { }
 
-        public void Deserialize(ReadOnlySpan<byte> buffer)
+        public MetricData(DateTime timestamp, long value, string @namespace, string topic, string dimensions)
         {
-            // Size was already read by the caller code
-            var offset = 0;
-            //Console.WriteLine(BitConverter.ToString(buffer[..70].ToArray()));
-            (Namespace, offset) = ReadString(offset, buffer);
-            (Topic, offset) = ReadString(offset, buffer);
-            (Dimensions, offset) = ReadString(offset, buffer);
-            (var ticks, offset) = ReadLong(offset, buffer);
-            Timestamp = new DateTime(ticks, DateTimeKind.Utc);
-            (Value, offset) = ReadLong(offset, buffer);
+            Namespace = @namespace;
+            Topic = topic;
+            Dimensions = dimensions;
+            Timestamp = timestamp;
+            Value = value;
         }
 
-        private (string, int) ReadString(int offset, ReadOnlySpan<byte> span)
-        {
-            var length = BinaryPrimitives.ReadInt32BigEndian(span.Slice(offset));
-            var value = Encoding.UTF8.GetString(span.Slice(offset + 4, length));
+        public string Namespace { get; private set; }
+        public string Topic { get; private set; }
+        public string Dimensions { get; private set; }
+        public DateTime Timestamp { get; private set; }
+        public long Value { get; private set; }
 
-            return (value, offset + 4 + length);
-        }
-
-        public (long, int) ReadLong(int offset, ReadOnlySpan<byte> span)
+        public void Reset(DateTime timestamp, long value, string @namespace, string topic, string dimensions)
         {
-            var value = BinaryPrimitives.ReadInt64BigEndian(span.Slice(offset));
-            return (value, offset + 8);
+            Timestamp = timestamp;
+            Value = value;
+            Namespace = @namespace;
+            Topic = topic;
+            Dimensions = dimensions;
         }
 
         public override string ToString()

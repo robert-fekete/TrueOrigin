@@ -17,7 +17,7 @@ using TrueOrigin.Core.DataStore.ObjectPool;
 using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.PathResolution.Database;
 using TrueOrigin.Core.DataStore.Serialization;
-using TrueOrigin.Core.DataStore.Validation;
+using TrueOrigin.Core.Ingestion;
 using TrueOrigin.Core.InternalMetrics;
 using TrueOrigin.Core.ObjectPool;
 
@@ -50,6 +50,8 @@ namespace TrueOrigin.Core
             services.AddSingleton<ISegmentFileAccessCache, SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
+
+            services.AddSingleton<MetricDataDeserializer>();
 
             services.AddSingleton<MetricsProcessor>(sp =>
             {

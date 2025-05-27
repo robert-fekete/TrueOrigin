@@ -13,38 +13,12 @@ namespace TrueOrigin.Core.InternalMetrics
             this.workPublishedEvent = workPublishedEvent;
         }
 
-        //public void Emit(string topic, long value, params (string Label, string Value)[] Dimensions)
-        //{
-        //    var builder = new List<string>();
-        //    foreach((var label, var dim) in Dimensions)
-        //    {
-        //        builder.Append($"{label}:{dim}");
-        //    }
-
-        //    var dimensions = string.Join(";", builder);
-        //    Emit(topic, value, dimensions);
-        //}
-
-        public void Emit(string topic, string instance, string type, long value)
+        public void Emit(long value, string topic, string dimensions)
         {
-            // TODO Get key from object pool
-            var key = new MetricsKey(topic, instance, type);
+            var key = new MetricsKey(topic, dimensions);
             queue.Enqueue((key, value));
 
             workPublishedEvent.Set();
         }
-
-        //public void Emit(string topic, long value, string dimensions)
-        //{
-        //    var key = new MetricsKey(topic, dimensions);
-        //    queue.Enqueue((key, value));
-
-        //    workPublishedEvent.Set();
-        //}
-
-        //public void EmitWithRetention(string topic, long value, string dimensions)
-        //{
-        //    Emit(topic, value, string.Intern(dimensions));
-        //}
     }
 }
