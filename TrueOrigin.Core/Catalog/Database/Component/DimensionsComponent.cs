@@ -8,19 +8,19 @@ using TrueOrigin.Core.Database;
 
 namespace TrueOrigin.Core.Catalog.Database.Component
 {
-    internal class MetricDefinitionDatabaseComponent
+    internal class DimensionsComponent
     {
         private readonly IDatabaseExecutor<MetricsDb> databaseExecutor;
         private readonly QueryFactory queryFactory;
-        private readonly MetricDefinitionSerializer serializer;
-        private readonly MetricDefinitionTableDefinition tableDefinition;
+        private readonly DImensionsSerializer serializer;
+        private readonly DimensionsTableDefinition tableDefinition;
         private readonly ILogger logger;
 
-        public MetricDefinitionDatabaseComponent(IDatabaseExecutor<MetricsDb> databaseExecutor,
-                                                 QueryFactory queryFactory,
-                                                 MetricDefinitionSerializer serializer,
-                                                 MetricDefinitionTableDefinition tableDefinition,
-                                                 ILogger logger)
+        public DimensionsComponent(IDatabaseExecutor<MetricsDb> databaseExecutor,
+                                   QueryFactory queryFactory,
+                                   DImensionsSerializer serializer,
+                                   DimensionsTableDefinition tableDefinition,
+                                   ILogger logger)
         {
             this.databaseExecutor = databaseExecutor;
             this.queryFactory = queryFactory;
@@ -29,43 +29,43 @@ namespace TrueOrigin.Core.Catalog.Database.Component
             this.logger = logger;
         }
 
-        internal async Task<MetricDefinitionEntry> CreateMetricDefinition(long topicId, string instance, string type, CancellationToken cancellationToken)
+        internal async Task<DimensionsEntry> CreateDimensions(long topicId, string dimensions, CancellationToken cancellationToken)
         {
             return await databaseExecutor.RunWithTransaction(async op =>
             {
-                var query = queryFactory.CreateInsertMetricDefinitionQuery(tableDefinition);
-                var parameters = serializer.GetInsertParameters(topicId, instance, type);
+                var query = queryFactory.CreateInsertDimensionsQuery(tableDefinition);
+                var parameters = serializer.GetInsertParameters(topicId, dimensions);
                 var createdEntries = await op.ExecuteReaderAsync(query, parameters, serializer.GetTopic, cancellationToken);
 
                 if (createdEntries.Count == 0)
                 {
-                    throw new DatabaseException($"Metric definition {(topicId, instance, type)} couldn't be created in the DB");
+                    throw new DatabaseException($"Metric dimensions {(topicId, dimensions)} couldn't be created in the DB");
                 }
                 if (createdEntries.Count > 1)
                 {
-                    await logger.LogWarningAsync($"Multiple DB metric definition entries were created for ({(topicId, instance, type)})", cancellationToken);
+                    await logger.LogWarningAsync($"Multiple DB metric dimensions entries were created for ({(topicId, dimensions)})", cancellationToken);
                 }
 
                 return createdEntries.First();
             }, cancellationToken);
         }
 
-        internal async Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
+        internal async Task<IEnumerable<DimensionsEntry>> GetAllDimensions(CancellationToken cancellationToken)
         {
             return await databaseExecutor.RunWithTransaction(async op =>
             {
-                var query = queryFactory.CreateQueryAllMetricDefinitionsQuery(tableDefinition);
+                var query = queryFactory.CreateQueryAllDimensionsQuery(tableDefinition);
                 var entries = await op.ExecuteReaderAsync(query, serializer.GetTopic, cancellationToken);
 
                 return entries;
             }, cancellationToken);
         }
 
-        internal async Task<IEnumerable<MetricDefinitionEntry>> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        internal async Task<IEnumerable<DimensionsEntry>> GetDimensions(long id, CancellationToken cancellationToken)
         {
             return await databaseExecutor.RunWithTransaction(async op =>
             {
-                var query = queryFactory.CreateQuerySingleMetricDefinitionQuery(tableDefinition);
+                var query = queryFactory.CreateQuerySingleDimensionsQuery(tableDefinition);
                 var parameters = new[]
                 {
                     new SQLiteParameter("@ID", id),

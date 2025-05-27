@@ -6,7 +6,7 @@ namespace TrueOrigin.Core.Catalog.Database
 {
     internal class QueryFactory
     {
-        internal string CreateInsertMetricDefinitionQuery(ITableDefinition<MetricsDb> tableDefinition)
+        internal string CreateInsertDimensionsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericInsertItemQuery(tableDefinition);
         }
@@ -16,12 +16,12 @@ namespace TrueOrigin.Core.Catalog.Database
             return CreateGenericInsertItemQuery(tableDefinition);
         }
 
-        internal string CreateQueryAllMetricDefinitionsQuery(ITableDefinition<MetricsDb> tableDefinition)
+        internal string CreateQueryAllDimensionsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQueryAllItemsQuery(tableDefinition);
         }
 
-        internal string CreateQuerySingleMetricDefinitionQuery(ITableDefinition<MetricsDb> tableDefinition)
+        internal string CreateQuerySingleDimensionsQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             return CreateGenericQuerySingleItemQuery(tableDefinition);
         }

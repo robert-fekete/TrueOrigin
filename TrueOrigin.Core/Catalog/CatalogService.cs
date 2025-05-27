@@ -5,12 +5,12 @@ namespace TrueOrigin.Core.Catalog
     internal class CatalogService : ICatalogService
     {
         private readonly TopicDatabaseComponent topicDatabaseComponent;
-        private readonly MetricDefinitionDatabaseComponent metricDefinitionComponent;
+        private readonly DimensionsComponent dimensionsComponent;
 
-        public CatalogService(TopicDatabaseComponent topicDatabaseComponent, MetricDefinitionDatabaseComponent metricDefinitionComponent)
+        public CatalogService(TopicDatabaseComponent topicDatabaseComponent, DimensionsComponent dimensionsComponent)
         {
             this.topicDatabaseComponent = topicDatabaseComponent;
-            this.metricDefinitionComponent = metricDefinitionComponent;
+            this.dimensionsComponent = dimensionsComponent;
         }
 
         public async Task<IEnumerable<TopicEntry>> GetAllTopics(CancellationToken cancellationToken)
@@ -24,14 +24,14 @@ namespace TrueOrigin.Core.Catalog
             return items.FirstOrDefault();
         }
 
-        public async Task<IEnumerable<MetricDefinitionEntry>> GetAllMetricDefinitions(CancellationToken cancellationToken)
+        public async Task<IEnumerable<DimensionsEntry>> GetAllDimensions(CancellationToken cancellationToken)
         {
-            return await metricDefinitionComponent.GetAllMetricDefinitions(cancellationToken);
+            return await dimensionsComponent.GetAllDimensions(cancellationToken);
         }
 
-        public async Task<MetricDefinitionEntry?> GetMetricDefinition(long id, CancellationToken cancellationToken)
+        public async Task<DimensionsEntry?> GetDimensions(long id, CancellationToken cancellationToken)
         {
-            var items = await metricDefinitionComponent.GetMetricDefinition(id, cancellationToken);
+            var items = await dimensionsComponent.GetDimensions(id, cancellationToken);
             return items.FirstOrDefault();
         }
 
@@ -40,9 +40,9 @@ namespace TrueOrigin.Core.Catalog
             return await topicDatabaseComponent.CreateTopic(@namespace, topic, cancellationToken);
         }
 
-        public async Task<MetricDefinitionEntry> CreateMetricDefinition(long topicId, string instance, string type, CancellationToken cancellationToken)
+        public async Task<DimensionsEntry> CreateDimensions(long topicId, string dimensions, CancellationToken cancellationToken)
         {
-            return await metricDefinitionComponent.CreateMetricDefinition(topicId, instance, type, cancellationToken);
+            return await dimensionsComponent.CreateDimensions(topicId, dimensions, cancellationToken);
         }
     }
 }
