@@ -217,7 +217,7 @@ export function MetricsView({
           milliseconds: dataPoint.timestamp.getTime(),
         });
       }
-      const label = `${dataPoint.instance}/${dataPoint.type}`;
+      const label = dataPoint.dimensions;
       const name = slugify(label);
       if (chartConfig[name] === undefined) {
         chartConfig[name] = {

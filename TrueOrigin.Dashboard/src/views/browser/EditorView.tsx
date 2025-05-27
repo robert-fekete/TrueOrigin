@@ -44,7 +44,7 @@ export default function EditorView() {
   }
   useEffect(updateSearchParams, [from, to, resolution, aggregation, metricTopicId]);
   useEffect(fetchMetricsTopics, []);
-  const allDimensions = useMemo(() => metricTopic?.definitions ?? [], [metricTopicId]);
+  const allDimensions = useMemo(() => metricTopic?.dimensions ?? [], [metricTopicId]);
   useEffect(() => {
     if (metricTopicId !== "0" && allDimensions.length > 0) {
       setSelectDimensionIds(allDimensions.map((d) => d.id.toString()));
@@ -76,7 +76,7 @@ export default function EditorView() {
             onValueChange={setSelectDimensionIds}
             options={
               allDimensions.map((d, idx) => ({
-                label: `instance:<${d.instance}>, type:<${d.type}>`,
+                label: d.dimensions,
                 value: d.id.toString(),
               })) ?? []
             }

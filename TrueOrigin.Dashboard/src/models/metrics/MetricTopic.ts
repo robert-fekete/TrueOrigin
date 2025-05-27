@@ -1,10 +1,10 @@
-import MetricDefinition from "./MetricDefinition";
+import MetricDimensions from "./MetricDimensions";
 
 interface MetricTopic {
     id: number;
     namespace: string;
     topic: string;
-    definitions: MetricDefinition[];
+    dimensions: MetricDimensions[];
 }
 
 export default MetricTopic;

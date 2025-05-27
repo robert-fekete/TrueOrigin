@@ -2,9 +2,8 @@
 interface MetricData {
     namespace: string;
     topic: string;
-    instance: string;
-    type: string;
-    metricDefinitionId: number,
+    dimensions: string;
+    dimensionsId: number,
     min: number;
     max: number;
     sum: number;

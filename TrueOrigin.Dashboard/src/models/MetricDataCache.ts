@@ -17,7 +17,7 @@ export default class MetricDataCache {
     }
 
     const result = await this.cache.get(cacheKey)!
-    return result.filter(d => query.dimensionIds?.includes(d.metricDefinitionId));
+    return result.filter(d => query.dimensionIds?.includes(d.dimensionsId));
   }
 
   invalidate(query: MetricQuery) {
@@ -30,6 +30,6 @@ export default class MetricDataCache {
   }
 
   buildKey(query: MetricQuery): string {
-    return `${query.metricDefinitionId}|${query.resolution}|${query.from}|${query.to}`;
+    return `${query.dimensionIds}|${query.resolution}|${query.from}|${query.to}`;
   }
 }
