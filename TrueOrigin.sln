@@ -2,10 +2,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33723.286
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Benchmark", "TrueOrigin.Benchmark\TrueOrigin.Benchmark.csproj", "{13C53AB0-B6DF-480D-A1DC-11E86668E78B}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Demo", "TrueOrigin.Demo\TrueOrigin.Demo.csproj", "{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Core", "TrueOrigin.Core\TrueOrigin.Core.csproj", "{74A41BA3-A01B-49BB-8076-16B827A1D85A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Console", "TrueOrigin.Console\TrueOrigin.Console.csproj", "{71799013-DB2A-4F83-8E34-DD628D0F0B5E}"
@@ -30,14 +26,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{13C53AB0-B6DF-480D-A1DC-11E86668E78B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{13C53AB0-B6DF-480D-A1DC-11E86668E78B}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{13C53AB0-B6DF-480D-A1DC-11E86668E78B}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{13C53AB0-B6DF-480D-A1DC-11E86668E78B}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8E1AD94E-86FC-4FF0-8720-2EF9D0D00988}.Release|Any CPU.Build.0 = Release|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Release|Any CPU.ActiveCfg = Release|Any CPU
