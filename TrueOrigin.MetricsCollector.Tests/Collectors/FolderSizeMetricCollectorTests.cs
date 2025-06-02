@@ -36,7 +36,7 @@ namespace TrueOrigin.MetricsCollector.Collectors.Tests
 
             Assert.AreEqual(1, metrics.Count());
             var actualMetric = metrics.First();
-            Assert.AreEqual(29L, actualMetric.Value);
+            Assert.AreEqual(30L, actualMetric.Value);
             Assert.AreEqual("TestNamespace", actualMetric.Namespace);
             Assert.AreEqual("My Folder size", actualMetric.Topic);
             Assert.AreEqual("my dimension:Test 1", actualMetric.Dimensions);

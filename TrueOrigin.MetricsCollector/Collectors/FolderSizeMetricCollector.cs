@@ -34,7 +34,7 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 {
                     await logger.LogInfoAsync($"Checking folder size for '{instance.Dimension}'...", cancellationToken);
                     var valueKB = await CollectFolderSize(instance.Value, cancellationToken);
-                    var valueMB = valueKB / 1024;
+                    var valueMB = (long)Math.Round(valueKB / 1024.0);
                     metrics.Add(new MetricData(DateTime.UtcNow, valueMB, metricDescription.Namespace, metricDescription.Name, $"{dimension}:{instance.Dimension}"));
                 }
                 catch(Exception ex)

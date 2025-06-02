@@ -36,7 +36,7 @@ namespace TrueOrigin.MetricsCollector.Factory
 
         private ICollector CreateFreeDiskSpaceCollector(CollectorConfiguration config)
         {
-            return new FreeDiskSpaceCollector();
+            return new FreeDiskSpaceCollector(config.MetricDescription, config.Instances, shellCommand, logger);
         }
     }
 }
