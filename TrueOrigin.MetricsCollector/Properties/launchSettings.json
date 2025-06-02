@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TrueOrigin.MetricsCollector": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "NETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

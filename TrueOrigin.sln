@@ -2,6 +2,8 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33723.286
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.MetricsCollector", "TrueOrigin.MetricsCollector\TrueOrigin.MetricsCollector.csproj", "{1D59BFD8-D1E3-4E92-B863-643C2D1B3DC9}"
+EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Core", "TrueOrigin.Core\TrueOrigin.Core.csproj", "{74A41BA3-A01B-49BB-8076-16B827A1D85A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Console", "TrueOrigin.Console\TrueOrigin.Console.csproj", "{71799013-DB2A-4F83-8E34-DD628D0F0B5E}"
@@ -20,12 +22,18 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.IntegrationTests
 EndProject
 Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "TrueOrigin.Dashboard", "TrueOrigin.Dashboard\TrueOrigin.Dashboard.njsproj", "{4770E16E-BA21-4506-BC1F-2528A46621DF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.MetricsCollector.Tests", "TrueOrigin.MetricsCollector.Tests\TrueOrigin.MetricsCollector.Tests.csproj", "{9972CE31-A468-4E84-90A1-158CB2160909}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1D59BFD8-D1E3-4E92-B863-643C2D1B3DC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D59BFD8-D1E3-4E92-B863-643C2D1B3DC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D59BFD8-D1E3-4E92-B863-643C2D1B3DC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D59BFD8-D1E3-4E92-B863-643C2D1B3DC9}.Release|Any CPU.Build.0 = Release|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{74A41BA3-A01B-49BB-8076-16B827A1D85A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -62,6 +70,10 @@ Global
 		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9972CE31-A468-4E84-90A1-158CB2160909}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9972CE31-A468-4E84-90A1-158CB2160909}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9972CE31-A468-4E84-90A1-158CB2160909}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9972CE31-A468-4E84-90A1-158CB2160909}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
