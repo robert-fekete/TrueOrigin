@@ -24,6 +24,8 @@ namespace TrueOrigin.MetricsCollector.Factory
                     return CreateFreeDiskSpaceCollector(config);
                 case CollectorType.FolderSize:
                     return CreateFolderSizeCollector(config);
+                case CollectorType.LogFileError:
+                    return CreateLogFileErrorCollector(config);
                 default:
                     throw new InvalidOperationException($"Invalid collector type: {config.Type}");
             }
@@ -37,6 +39,11 @@ namespace TrueOrigin.MetricsCollector.Factory
         private ICollector CreateFreeDiskSpaceCollector(CollectorConfiguration config)
         {
             return new FreeDiskSpaceCollector(config.MetricDescription, config.Instances, shellCommand, logger);
+        }
+
+        private ICollector CreateLogFileErrorCollector(CollectorConfiguration config)
+        {
+            return new LogFileErrorCollector(config.MetricDescription, config.Instances, logger);
         }
     }
 }

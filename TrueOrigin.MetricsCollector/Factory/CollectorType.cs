@@ -3,6 +3,7 @@
     internal enum CollectorType
     {
         FolderSize,
-        FreeDiskSpace
+        FreeDiskSpace,
+        LogFileError
     }
 }
