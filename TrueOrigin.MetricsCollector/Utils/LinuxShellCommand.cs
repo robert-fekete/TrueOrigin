@@ -41,6 +41,11 @@ namespace TrueOrigin.MetricsCollector.Utils
 
         public string TransformPathToLinux(string windowsPath)
         {
+            if (!platformChecker.IsWindows())
+            {
+                return windowsPath;
+            }
+
             var parts = windowsPath.Split(":");
             var partition = parts[0];
             var path = parts[1].Replace('\\', '/');
