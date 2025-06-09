@@ -12,6 +12,7 @@ namespace TrueOrigin.Client.Publishing
 {
     internal class FilePublisher : IInitializable, IDisposable
     {
+        private readonly byte[] HEADER = new byte[] { 8, 0, 0, 0, 0, 0, 0, 0 };
         private static readonly string IN_PROGRESS_EXTENSION = ".inprogress";
         private static readonly string READY_EXTENSION = ".ready";
         private static readonly string CRASH_EXTENSION = "_crash.ready";
@@ -101,6 +102,7 @@ namespace TrueOrigin.Client.Publishing
 
             inProgressFilePath = CreateFilePath(utcNow);
             stream = new FileStream(inProgressFilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+            await stream.WriteAsync(HEADER, cancellationToken);
         }
 
         private bool IsRotationNeeded(DateTime utcNow)

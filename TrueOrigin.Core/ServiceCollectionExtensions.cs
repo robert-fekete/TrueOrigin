@@ -51,6 +51,7 @@ namespace TrueOrigin.Core
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
 
+            services.AddSingleton<FileProcessor>();
             services.AddSingleton<MetricDataDeserializer>();
 
             services.AddSingleton<MetricsProcessor>(sp =>

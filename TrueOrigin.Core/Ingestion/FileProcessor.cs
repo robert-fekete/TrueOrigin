@@ -12,7 +12,6 @@ namespace TrueOrigin.Core.Ingestion
         private readonly MetricDataDeserializer deserializer;
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
-        private readonly byte[] sizeBuffer = new byte[4];
         private readonly MetricData metricData = new();
 
         public FileProcessor(ServerConfig config, IMetricsService metricsService, MetricDataDeserializer deserializer, ILogger logger)
@@ -39,37 +38,17 @@ namespace TrueOrigin.Core.Ingestion
                 await logger.LogDebugAsync($"Starting processing file {filePath}", cancellationToken);
                 try
                 {
-                    // TODO Track the position in the file and store it in a separate file (.progress or something)
-                    // When starting processing the file, check if it has a progress file and continue from there
-                    // to avoid duplicating data in case the process crashed in the middle of reading and processing
-                    // a file
-                    using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    using (var reader = new IngestionFileReader(filePath, logger))
                     {
                         var bytesRead = 0;
                         var endReached = false;
                         while (!endReached)
                         {
-                            bytesRead = await stream.ReadAsync(sizeBuffer, 0, 4, cancellationToken);
-                            if (bytesRead == 0)
+                            (bytesRead, endReached) = await reader.ReadRecord(dataBuffer, cancellationToken);
+                            if (endReached)
                             {
-                                endReached = true;
+                                await logger.LogDebugAsync($"Reached the end of the ingestion file {filePath}", cancellationToken);
                                 break;
-                            }
-                            else if (bytesRead != 4)
-                            {
-                                throw new InvalidOperationException($"{bytesRead} was read instead of 4, something is wrong");
-                            }
-
-                            int size = BinaryPrimitives.ReadInt32BigEndian(sizeBuffer);
-                            bytesRead = await stream.ReadAsync(dataBuffer, 0, size, cancellationToken);
-                            if (bytesRead == 0)
-                            {
-                                endReached = true;
-                                break;
-                            }
-                            else if (bytesRead != size)
-                            {
-                                throw new InvalidOperationException($"{bytesRead} was read instead of {size}, something is wrong");
                             }
 
                             deserializer.Deserialize(dataBuffer, metricData);

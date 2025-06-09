@@ -68,6 +68,8 @@ namespace TrueOrigin.IntegrationTests.Client
                 var data = await metricsService.Query("Test Namespace", "Queue Size", now.AddMinutes(-50), now.AddMinutes(5), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
                 var points = data.DataPoints.ToArray();
                 // Assert
+                Assert.AreEqual(4, points.Length);
+
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
                 Assert.AreEqual("", points[0].Dimensions);
@@ -110,6 +112,8 @@ namespace TrueOrigin.IntegrationTests.Client
                 var data = await metricsService.Query("Test Namespace", "Queue Size", now.AddMinutes(-50), now.AddMinutes(5), BucketSize.Size1m, Optional.Empty<PagingToken>(), 100, CancellationToken.None);
                 var points = data.DataPoints.ToArray();
                 // Assert
+                Assert.AreEqual(4, points.Length);
+
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
                 Assert.AreEqual("", points[0].Dimensions);
