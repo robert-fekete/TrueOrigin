@@ -54,13 +54,7 @@ namespace TrueOrigin.Core
             services.AddSingleton<FileProcessor>();
             services.AddSingleton<MetricDataDeserializer>();
 
-            services.AddSingleton<MetricsProcessor>(sp =>
-            {
-                var metricsService = sp.GetRequiredService<IMetricsService>();
-                var queue = sp.GetRequiredService<MetricsQueue>();
-
-                return new MetricsProcessor(metricsService, queue);
-            });
+            services.AddSingleton<MetricsProcessor>();
             services.AddSingleton<MetricsQueue>();
             services.AddSingleton<IMetricsClient>(sp => sp.GetRequiredService<MetricsQueue>().CreateClient());
         }
@@ -78,6 +72,12 @@ namespace TrueOrigin.Core
             services.AddSingleton<DimensionsTableDefinition>(new[] { typeof(ITableDefinition<MetricsDb>) });
 
             services.RegisterDatabaseComponent<MetricsDb, PathSegmentEntry, PathSegmentSerializer, PathSegmentTableDefinition>();
+        }
+
+        public static void RegisterMetricsProcessingServices(this IServiceCollection services)
+        {
+            services.AddHostedService<IngestionMetricsProcessingService>();
+            services.AddHostedService<InternalMetricsProcessingService>();
         }
     }
 }

@@ -301,6 +301,7 @@ namespace TrueOrigin.IntegrationTests.Client
         private static FileProcessor CreateProcessor(IMetricsService service, string busPath, bool withError)
         {
             var logger = new Mock<ILogger>();
+            var metricsClient = new Mock<IMetricsClient>();
             if (withError)
             {
                 logger.Setup(l => l.LogTraceAsync(It.Is<string>(s => s.StartsWith("Emitted data point")), It.IsAny<CancellationToken>())).Throws<IOException>();
@@ -311,7 +312,7 @@ namespace TrueOrigin.IntegrationTests.Client
                 ProcessingLoopSleepTime = TimeSpan.FromMilliseconds(100),
             };
             var deserializer = new MetricDataDeserializer();
-            var processor = new FileProcessor(config, service, deserializer, logger.Object);
+            var processor = new FileProcessor(config, service, deserializer, metricsClient.Object, logger.Object);
 
             return processor;
         }

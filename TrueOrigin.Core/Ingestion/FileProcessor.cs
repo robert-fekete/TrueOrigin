@@ -1,24 +1,30 @@
 ﻿using Common.Primitives.Log;
-using System.Buffers.Binary;
 using System.IO;
 using TrueOrigin.Core.Configuration;
+using TrueOrigin.Core.InternalMetrics;
 
 namespace TrueOrigin.Core.Ingestion
 {
-    public class FileProcessor
+    internal class FileProcessor
     {
         private readonly ServerConfig config;
         private readonly IMetricsService metricsService;
         private readonly MetricDataDeserializer deserializer;
+        private readonly IMetricsClient metricsClient;
         private readonly ILogger logger;
         private readonly byte[] dataBuffer = new byte[4096];
         private readonly MetricData metricData = new();
 
-        public FileProcessor(ServerConfig config, IMetricsService metricsService, MetricDataDeserializer deserializer, ILogger logger)
+        public FileProcessor(ServerConfig config,
+                             IMetricsService metricsService,
+                             MetricDataDeserializer deserializer,
+                             IMetricsClient metricsClient,
+                             ILogger logger)
         {
             this.config = config;
             this.metricsService = metricsService;
             this.deserializer = deserializer;
+            this.metricsClient = metricsClient;
             this.logger = logger;
         }
 
@@ -28,6 +34,8 @@ namespace TrueOrigin.Core.Ingestion
             {
                 await logger.LogTraceAsync("Processing folders...", cancellationToken);
                 await ProcessFolder(folder, cancellationToken);
+
+                metricsClient.Emit(1, "Ingestion Folder Processing", "");
             }
         }
 

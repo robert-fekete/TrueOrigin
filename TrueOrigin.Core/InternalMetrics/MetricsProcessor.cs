@@ -2,7 +2,7 @@
 
 namespace TrueOrigin.Core.InternalMetrics
 {
-    public class MetricsProcessor
+    internal class MetricsProcessor
     {
         private static readonly TimeSpan TTL = TimeSpan.FromSeconds(5);
         private static readonly string INTERNAL_NAMESPACE = "True Origin";
@@ -13,7 +13,7 @@ namespace TrueOrigin.Core.InternalMetrics
 
         private readonly Dictionary<MetricsKey, Entry> metrics = new();
 
-        internal MetricsProcessor(IMetricsService service, MetricsQueue queue)
+        public MetricsProcessor(IMetricsService service, MetricsQueue queue)
         {
             this.service = service;
             this.queue = queue;

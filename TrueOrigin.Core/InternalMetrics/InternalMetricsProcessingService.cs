@@ -1,9 +1,9 @@
 ﻿using Common.Primitives.Log;
-using TrueOrigin.Core.InternalMetrics;
+using Microsoft.Extensions.Hosting;
 
-namespace TrueOrigin.Service
+namespace TrueOrigin.Core.InternalMetrics
 {
-    public class InternalMetricsProcessingService : BackgroundService
+    internal class InternalMetricsProcessingService : BackgroundService
     {
         private readonly MetricsProcessor metricsProcessor;
         private readonly ILogger logger;

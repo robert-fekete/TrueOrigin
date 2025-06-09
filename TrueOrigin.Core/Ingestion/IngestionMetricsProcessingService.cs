@@ -1,9 +1,9 @@
-﻿using TrueOrigin.Core.Configuration;
-using TrueOrigin.Core.Ingestion;
+﻿using Microsoft.Extensions.Hosting;
+using TrueOrigin.Core.Configuration;
 
-namespace TrueOrigin.Service
+namespace TrueOrigin.Core.Ingestion
 {
-    public class IngestionMetricsProcessingService : BackgroundService
+    internal class IngestionMetricsProcessingService : BackgroundService
     {
         private readonly ServerConfig config;
         private readonly FileProcessor fileProcessor;

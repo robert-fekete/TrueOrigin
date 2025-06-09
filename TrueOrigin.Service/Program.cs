@@ -1,11 +1,15 @@
+using Common.Core.Extensions;
 using Common.Core.Log;
 using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using Microsoft.Extensions.FileProviders;
+using System.IO;
 using System.Text.Json.Serialization;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.Ingestion;
+using TrueOrigin.Core.InternalMetrics;
 
 namespace TrueOrigin.Service
 {
@@ -26,9 +30,9 @@ namespace TrueOrigin.Service
             // Add services to the container.
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy(name: dashboardOrigin, policy =>
+                options.AddDefaultPolicy(policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://192.168.0.199:30019")
+                    policy.WithOrigins("http://localhost:5173", "http://localhost:7177", "http://192.168.0.199:7177")
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
@@ -47,6 +51,14 @@ namespace TrueOrigin.Service
 
             var app = builder.Build();
 
+            var logger = app.Services.GetRequiredService<ILogger>();
+            logger.LogInfo("Starting the application");
+
+            using (var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1)))
+            {
+                await ValidateInitializables(app.Services.GetRequiredService<IEnumerable<IInitializable>>(), logger, cts.Token);
+            }
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
@@ -54,18 +66,26 @@ namespace TrueOrigin.Service
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
-            app.UseCors(dashboardOrigin);
-
-            app.UseAuthorization();
-
-
+            // NOTE!!!! This has to come before SPA stuff to "take" the /api/... routes
             app.MapControllers();
 
-            var logger = app.Services.GetRequiredService<ILogger>();
-            logger.LogInfo("Starting the application");
-            var initializables = app.Services.GetRequiredService<IEnumerable<IInitializable>>();
-            await ValidateInitializables(initializables, logger, CancellationToken.None);
+            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(
+                            PathExtensions.ResolveRelativePathToAssemblyLocation(app.Configuration.GetValue<string>("WebHostingConfiguration:FileRootRelative")!)));
+            app.UseSpaStaticFiles(new StaticFileOptions
+            {
+                RedirectToAppendTrailingSlash = true,
+                FileProvider = fileProvider,
+            });
+            app.UseSpa(config =>
+            {
+                config.Options.DefaultPage = "/index.html";
+                config.Options.DefaultPageStaticFileOptions = new StaticFileOptions
+                {
+                    FileProvider = fileProvider,
+                };
+            });
+
+            app.UseCors();
 
             app.Run();
             logger.LogInfo("Stopping the application");
@@ -89,9 +109,7 @@ namespace TrueOrigin.Service
             services.RegisterLogger(configuration);
             services.RegisterMetricsServices(configuration.GetSection("MetricsConfig"));
 
-            services.AddSingleton<FileProcessor>();
-            services.AddHostedService<IngestionMetricsProcessingService>();
-            services.AddHostedService<InternalMetricsProcessingService>();
+            services.RegisterMetricsProcessingServices();
         }
     }
 }
