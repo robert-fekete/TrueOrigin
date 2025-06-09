@@ -1,15 +1,13 @@
 ﻿using Common.Primitives.Log;
 using System.Buffers.Binary;
 using System.IO;
-using TrueOrigin.Core;
-using TrueOrigin.Core.Ingestion;
-using TrueOrigin.Server.Configuration;
+using TrueOrigin.Core.Configuration;
 
-namespace TrueOrigin.Server.Processing
+namespace TrueOrigin.Core.Ingestion
 {
     public class FileProcessor
     {
-        private readonly MetricsConfig config;
+        private readonly ServerConfig config;
         private readonly IMetricsService metricsService;
         private readonly MetricDataDeserializer deserializer;
         private readonly ILogger logger;
@@ -17,7 +15,7 @@ namespace TrueOrigin.Server.Processing
         private readonly byte[] sizeBuffer = new byte[4];
         private readonly MetricData metricData = new();
 
-        public FileProcessor(MetricsConfig config, IMetricsService metricsService, MetricDataDeserializer deserializer, ILogger logger)
+        public FileProcessor(ServerConfig config, IMetricsService metricsService, MetricDataDeserializer deserializer, ILogger logger)
         {
             this.config = config;
             this.metricsService = metricsService;
@@ -27,7 +25,7 @@ namespace TrueOrigin.Server.Processing
 
         public async Task ProcessFolders(CancellationToken cancellationToken)
         {
-            foreach(var folder in config.PublishFolderPaths)
+            foreach (var folder in config.PublishFolderPaths)
             {
                 await logger.LogTraceAsync("Processing folders...", cancellationToken);
                 await ProcessFolder(folder, cancellationToken);
@@ -36,7 +34,7 @@ namespace TrueOrigin.Server.Processing
 
         private async Task ProcessFolder(string folder, CancellationToken cancellationToken)
         {
-            foreach(var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(x => x))
+            foreach (var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(x => x))
             {
                 await logger.LogDebugAsync($"Starting processing file {filePath}", cancellationToken);
                 try
@@ -45,11 +43,11 @@ namespace TrueOrigin.Server.Processing
                     // When starting processing the file, check if it has a progress file and continue from there
                     // to avoid duplicating data in case the process crashed in the middle of reading and processing
                     // a file
-                    using(var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
                         var bytesRead = 0;
                         var endReached = false;
-                        while(!endReached)
+                        while (!endReached)
                         {
                             bytesRead = await stream.ReadAsync(sizeBuffer, 0, 4, cancellationToken);
                             if (bytesRead == 0)
@@ -83,7 +81,7 @@ namespace TrueOrigin.Server.Processing
                     File.Delete(filePath);
                     await logger.LogDebugAsync($"Deleted file {filePath}", cancellationToken);
                 }
-                catch (IOException ex) 
+                catch (IOException ex)
                 {
                     await logger.LogErrorAsync($"IO error while processing ingestion file", ex, cancellationToken);
                 }

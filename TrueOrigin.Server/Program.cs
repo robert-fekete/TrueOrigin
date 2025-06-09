@@ -4,8 +4,8 @@ using Common.Primitives.Initializable;
 using Common.Primitives.Log;
 using System.Text.Json.Serialization;
 using TrueOrigin.Core;
-using TrueOrigin.Server.Configuration;
-using TrueOrigin.Server.Processing;
+using TrueOrigin.Core.Configuration;
+using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Server
 {
@@ -85,7 +85,7 @@ namespace TrueOrigin.Server
 
         private static void RegisterServices(IServiceCollection services, IConfigurationRoot configuration)
         {
-            services.RegisterConfig<MetricsConfig>(configuration.GetSection("MetricsConfig"));
+            services.RegisterConfig<ServerConfig>(configuration.GetSection("MetricsConfig"));
             services.RegisterLogger(configuration);
             services.RegisterMetricsServices(configuration.GetSection("MetricsConfig"));
 

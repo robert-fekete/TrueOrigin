@@ -1,6 +1,6 @@
-﻿namespace TrueOrigin.Server.Configuration
+﻿namespace TrueOrigin.Core.Configuration
 {
-    public class MetricsConfig
+    public class ServerConfig
     {
         public IEnumerable<string> PublishFolderPaths { get; set; }
         public TimeSpan ProcessingLoopSleepTime { get; set; }

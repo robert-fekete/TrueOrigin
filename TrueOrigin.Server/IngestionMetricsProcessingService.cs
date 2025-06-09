@@ -1,14 +1,14 @@
-﻿using TrueOrigin.Server.Configuration;
-using TrueOrigin.Server.Processing;
+﻿using TrueOrigin.Core.Configuration;
+using TrueOrigin.Core.Ingestion;
 
 namespace TrueOrigin.Server
 {
     public class IngestionMetricsProcessingService : BackgroundService
     {
-        private readonly MetricsConfig config;
+        private readonly ServerConfig config;
         private readonly FileProcessor fileProcessor;
 
-        public IngestionMetricsProcessingService(MetricsConfig config, FileProcessor fileProcessor)
+        public IngestionMetricsProcessingService(ServerConfig config, FileProcessor fileProcessor)
         {
             this.config = config;
             this.fileProcessor = fileProcessor;

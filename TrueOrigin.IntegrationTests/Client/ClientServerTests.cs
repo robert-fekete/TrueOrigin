@@ -17,7 +17,6 @@ using TrueOrigin.Core.InternalMetrics;
 using TrueOrigin.Core.ObjectPool;
 using TrueOrigin.Core.Query;
 using TrueOrigin.IntegrationTests.Helpers;
-using TrueOrigin.Server.Processing;
 
 namespace TrueOrigin.IntegrationTests.Client
 {
@@ -222,7 +221,7 @@ namespace TrueOrigin.IntegrationTests.Client
         private static FileProcessor CreateProcessor(IMetricsService service, string busPath)
         {
             var logger = new Mock<ILogger>();
-            var config = new Server.Configuration.MetricsConfig()
+            var config = new ServerConfig()
             {
                 PublishFolderPaths = new[] { busPath },
                 ProcessingLoopSleepTime = TimeSpan.FromMilliseconds(100),

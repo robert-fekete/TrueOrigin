@@ -103,6 +103,8 @@ namespace TrueOrigin.MetricsCollector.Collectors
             await logger.LogDebugAsync($"Counting error logs from {logPath}", cancellationToken);
             foreach(var line in lines)
             {
+                // TODO Filter by date
+
                 if (line.Contains("[Warning]"))
                 {
                     warnings++;
