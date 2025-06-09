@@ -1,23 +1,13 @@
-﻿{
-  "$schema": "https://json.schemastore.org/launchsettings.json",
-  "iisSettings": {
-    "windowsAuthentication": false,
-    "anonymousAuthentication": true,
-    "iisExpress": {
-      "applicationUrl": "http://localhost:59205",
-      "sslPort": 44348
-    }
-  },
+{
   "profiles": {
     "TrueOrigin.Server": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
-      //"launchBrowser": true,
-      "launchUrl": "swagger",
-      "applicationUrl": "https://localhost:7177;http://localhost:5103",
+        "launchUrl": "/index.html",
+        "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "dotnetRunMessages": true
     },
     "IIS Express": {
       "commandName": "IISExpress",
@@ -26,6 +16,15 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:9298/",
+      "sslPort": 44391
     }
   }
 }

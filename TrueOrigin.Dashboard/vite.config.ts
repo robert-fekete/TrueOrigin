@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
         build: {
             outDir,
             emptyOutDir: true,
+            chunkSizeWarningLimit: 1600,
         },
         resolve: {
             alias: {
