@@ -52,8 +52,8 @@ namespace TrueOrigin.Core.Ingestion
                             }
 
                             deserializer.Deserialize(dataBuffer, metricData);
-                            await logger.LogTraceAsync($"Deserialized data point: {metricData}", cancellationToken);
                             await metricsService.Insert(metricData, cancellationToken);
+                            await logger.LogTraceAsync($"Emitted data point: {metricData}", cancellationToken);
                         }
                     }
                     await logger.LogDebugAsync($"Finished processing file {filePath}", cancellationToken);
