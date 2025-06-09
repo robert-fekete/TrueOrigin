@@ -1,7 +1,7 @@
 ﻿using Common.Primitives.Log;
 using TrueOrigin.Core.InternalMetrics;
 
-namespace TrueOrigin.Server
+namespace TrueOrigin.Service
 {
     public class InternalMetricsProcessingService : BackgroundService
     {

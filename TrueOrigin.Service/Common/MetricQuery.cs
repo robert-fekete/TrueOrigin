@@ -1,6 +1,6 @@
 ﻿using TrueOrigin.Core;
 
-namespace TrueOrigin.Server.Common
+namespace TrueOrigin.Service.Common
 {
     public class MetricQuery
     {

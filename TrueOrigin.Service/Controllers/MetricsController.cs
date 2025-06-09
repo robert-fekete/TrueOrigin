@@ -3,9 +3,9 @@ using Common.Primitives.Log;
 using Microsoft.AspNetCore.Mvc;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Query;
-using TrueOrigin.Server.Common;
+using TrueOrigin.Service.Common;
 
-namespace TrueOrigin.Server.Controllers
+namespace TrueOrigin.Service.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

@@ -34,7 +34,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TrueOrigin.Client\TrueOrigin.Client.csproj" />
     <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
-    <ProjectReference Include="..\TrueOrigin.Server\TrueOrigin.Server.csproj" />
+    <ProjectReference Include="..\TrueOrigin.Service\TrueOrigin.Service.csproj" />
   </ItemGroup>
 
   <ItemGroup>

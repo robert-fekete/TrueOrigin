@@ -1,4 +1,4 @@
-﻿namespace TrueOrigin.Server.Common
+﻿namespace TrueOrigin.Service.Common
 {
     public class PagedResult<T>
     {

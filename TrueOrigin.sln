@@ -10,7 +10,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Console", "TrueO
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Client", "TrueOrigin.Client\TrueOrigin.Client.csproj", "{BBDCF7B7-25E5-4ACA-B12F-68A9B7C8EF99}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Server", "TrueOrigin.Server\TrueOrigin.Server.csproj", "{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Service", "TrueOrigin.Service\TrueOrigin.Service.csproj", "{75BF49C7-BB26-45E3-AA63-3BCF062EF45F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.Core.Tests", "TrueOrigin.Core.Tests\TrueOrigin.Core.Tests.csproj", "{C66F1B88-3031-4E30-AA36-6BD72663094F}"
 EndProject
@@ -22,7 +22,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.IntegrationTests
 EndProject
 Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "TrueOrigin.Dashboard", "TrueOrigin.Dashboard\TrueOrigin.Dashboard.njsproj", "{4770E16E-BA21-4506-BC1F-2528A46621DF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrueOrigin.MetricsCollector.Tests", "TrueOrigin.MetricsCollector.Tests\TrueOrigin.MetricsCollector.Tests.csproj", "{9972CE31-A468-4E84-90A1-158CB2160909}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.MetricsCollector.Tests", "TrueOrigin.MetricsCollector.Tests\TrueOrigin.MetricsCollector.Tests.csproj", "{9972CE31-A468-4E84-90A1-158CB2160909}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace TrueOrigin.Server.Common
+namespace TrueOrigin.Service.Common
 {
     public class ApiResponse<T>
     {

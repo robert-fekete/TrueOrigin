@@ -7,7 +7,7 @@ using TrueOrigin.Core;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.Ingestion;
 
-namespace TrueOrigin.Server
+namespace TrueOrigin.Service
 {
     public class Program
     {
