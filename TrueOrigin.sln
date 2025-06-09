@@ -20,8 +20,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.SegmentFileViewe
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.IntegrationTests", "TrueOrigin.IntegrationTests\TrueOrigin.IntegrationTests.csproj", "{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}"
 EndProject
-Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "TrueOrigin.Dashboard", "TrueOrigin.Dashboard\TrueOrigin.Dashboard.njsproj", "{4770E16E-BA21-4506-BC1F-2528A46621DF}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TrueOrigin.MetricsCollector.Tests", "TrueOrigin.MetricsCollector.Tests\TrueOrigin.MetricsCollector.Tests.csproj", "{9972CE31-A468-4E84-90A1-158CB2160909}"
 EndProject
 Global
@@ -66,10 +64,6 @@ Global
 		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C4F0A1E1-627A-46AC-9D28-9C852CA5A36D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4770E16E-BA21-4506-BC1F-2528A46621DF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9972CE31-A468-4E84-90A1-158CB2160909}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9972CE31-A468-4E84-90A1-158CB2160909}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9972CE31-A468-4E84-90A1-158CB2160909}.Release|Any CPU.ActiveCfg = Release|Any CPU
