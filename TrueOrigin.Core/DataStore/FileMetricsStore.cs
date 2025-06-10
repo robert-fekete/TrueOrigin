@@ -115,7 +115,7 @@ namespace TrueOrigin.Core.DataStore
                     { 
 
                         (var topicId, var dimensions) = await dimensionsCache.GetValue(aggregator.DimensionsId, cancellationToken);
-                        var dataPoint = aggregator.ToDataPoint(@namespace, topic, dimensions);
+                        var dataPoint = aggregator.ToDataPoint(@namespace, topic, dimensions, timeConverter.GetAveragingUnit(bucketSize));
 
                         results.Add(dataPoint);
                     }

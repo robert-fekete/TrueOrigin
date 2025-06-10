@@ -2,7 +2,9 @@
 {
     public class DataPoint
     {
-        public DataPoint(string @namespace, string topic, string dimensions, long dimensionsId, DateTime timestamp, long min, long max, long sum, long count)
+        private readonly int averagingUnit;
+
+        public DataPoint(string @namespace, string topic, string dimensions, long dimensionsId, DateTime timestamp, long min, long max, long sum, long count, int averagingUnit)
         {
             Namespace = @namespace;
             Topic = topic;
@@ -13,6 +15,7 @@
             Max = max;
             Sum = sum;
             Count = count;
+            this.averagingUnit = averagingUnit;
         }
 
         public string Namespace { get; }
@@ -24,7 +27,7 @@
         public long Max { get; }
         public long Sum { get; }
         public long Count { get; }
-        public decimal Average => (decimal)Sum / Count;
+        public decimal Average => Sum == Count ? (decimal)Count / averagingUnit : (decimal)Sum / Count;
 
         public override string ToString()
         {

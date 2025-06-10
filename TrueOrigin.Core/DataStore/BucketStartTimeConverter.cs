@@ -25,5 +25,24 @@
                     throw new InvalidOperationException($"Unsupported bucket size: {bucketSize}");
             }
         }
+
+        public int GetAveragingUnit(BucketSize bucketSize)
+        {
+            switch (bucketSize)
+            {
+                case BucketSize.Size1m:
+                    return 1;
+                case BucketSize.Size5m:
+                    return 5;
+                case BucketSize.Size1h:
+                    return 60;
+                case BucketSize.Size12h:
+                    return 720;
+                case BucketSize.Size1d:
+                    return 1440;
+                default:
+                    throw new InvalidOperationException($"Unsupported bucket size: {bucketSize}");
+            }
+        }
     }
 }

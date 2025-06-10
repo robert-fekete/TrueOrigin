@@ -52,9 +52,9 @@ namespace TrueOrigin.Core.DataStore.Serialization
             offset = WriteLong(offset, dataBuffer, count);
         }
 
-        public DataPoint ToDataPoint(string @namespace, string topic, string dimensions)
+        public DataPoint ToDataPoint(string @namespace, string topic, string dimensions, int averagingUnit)
         {
-            return new DataPoint(@namespace, topic, dimensions, DimensionsId, BucketStartTimestamp, min, max, sum, count);
+            return new DataPoint(@namespace, topic, dimensions, DimensionsId, BucketStartTimestamp, min, max, sum, count, averagingUnit);
         }
 
         public void Reset(DateTime bucketStartTimestamp, long metricDefinitionId)
