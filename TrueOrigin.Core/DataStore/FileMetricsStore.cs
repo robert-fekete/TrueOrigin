@@ -67,6 +67,11 @@ namespace TrueOrigin.Core.DataStore
                 await logger.LogErrorAsync($"[Aggregate] Possible data corruption in segment file.", ex, cancellationToken);
                 innerException = ex;
             }
+            catch (OperationCanceledException ex)
+            {
+                await logger.LogErrorAsync($"[Aggregate] Operation was cancelled.", ex, cancellationToken);
+                innerException = ex;
+            }
             catch (Exception ex)
             {
                 await logger.LogErrorAsync($"[Aggregate] Unexpected excetpion", ex, cancellationToken);
@@ -135,9 +140,14 @@ namespace TrueOrigin.Core.DataStore
                 await logger.LogErrorAsync($"[Query] Possible data corruption in segment file.", ex, cancellationToken);
                 innerException = ex;
             }
+            catch (OperationCanceledException ex)
+            {
+                await logger.LogErrorAsync($"[Query] Operation was cancelled.", ex, cancellationToken);
+                innerException = ex;
+            }
             catch (Exception ex)
             {
-                await logger.LogErrorAsync($"[Query] Unexpected excetpion", ex, cancellationToken);
+                await logger.LogErrorAsync($"[Query] Unexpected exception", ex, cancellationToken);
                 innerException = ex;
             }
 
