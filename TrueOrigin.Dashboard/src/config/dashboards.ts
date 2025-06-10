@@ -2,34 +2,9 @@ import DashboardConfig from "@/views/dashboard/DashboardConfig";
 
 export type DashboardConfigList = Record<string, DashboardConfig>;
 export const dashboardConfig = {
-  // "agent-performance": {
-  //   label: "Agent Performance",
-  //   metrics: [
-  //     {
-  //       from: new Date(),
-  //       to: new Date(),
-  //       resolution: "1h",
-  //       aggregation: "avg",
-  //       metrics: [{ namespace: "agents", topic: "profit", label: "Agent A" }]
-  //     },
-  //   ],
-  //   variants: ["agent-a", "agent-b"],
-  //   variantOverrides: {
-  //     "agent-a": {
-  //       metrics: [
-  //         {
-  //           from: new Date(),
-  //           to: new Date(),
-  //           resolution: "1h",
-  //           aggregation: "avg",
-  //           metrics: [{ namespace: "agents", topic: "profit", label: "Agent A" }]
-  //         }
-  //       ]
-  //     }
-  //   }
-  // }
   "true-origin-client": {
     label: "True Origin Client",
+    defaultDatePreset: "last_1_week",
     metrics: [
       {
         selection: {
@@ -65,5 +40,52 @@ export const dashboardConfig = {
         aggregation: "sum"
       },
     ],
+  },
+  "iphone": {
+    label: "iPhone",
+    defaultDatePreset: "last_3_days",
+    metrics: [
+      {
+        aggregation: "average",
+        selection: {
+          id: 6,
+          dimensionIds: [
+            10,
+            11,
+            12
+          ]
+        },
+        description: {
+          title: "iPhone Prices",
+          description: "Shows the iPhone 16 prices over time"
+        }
+      }
+    ]
   }
+  // "agent-performance": {
+  //   label: "Agent Performance",
+  //   metrics: [
+  //     {
+  //       from: new Date(),
+  //       to: new Date(),
+  //       resolution: "1h",
+  //       aggregation: "avg",
+  //       metrics: [{ namespace: "agents", topic: "profit", label: "Agent A" }]
+  //     },
+  //   ],
+  //   variants: ["agent-a", "agent-b"],
+  //   variantOverrides: {
+  //     "agent-a": {
+  //       metrics: [
+  //         {
+  //           from: new Date(),
+  //           to: new Date(),
+  //           resolution: "1h",
+  //           aggregation: "avg",
+  //           metrics: [{ namespace: "agents", topic: "profit", label: "Agent A" }]
+  //         }
+  //       ]
+  //     }
+  //   }
+  // }
 } as DashboardConfigList;

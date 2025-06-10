@@ -17,9 +17,11 @@ export default function DashboardView() {
   const [to, setTo] = useState<Date>(new Date());
   const [resolution, setResolution] = useState<Resolution>("1h");
 
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>("last_1_month");
-
   const definition = dashboardConfig[dashboard ?? ""];
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(
+    definition.defaultDatePreset ?? "last_1_month"
+  );
+
   // const metrics = useMemo(() => {
   //   if (!definition) return [];
   //   return variant && definition.variantOverrides?.[variant]?.metrics

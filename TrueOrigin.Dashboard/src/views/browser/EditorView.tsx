@@ -8,6 +8,8 @@ import { MultiSelect } from "@/components/ui/custom/multi-select";
 import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation, AllAggregations } from "@/models/metrics/Aggregation";
 import DateAndResolutionPicker from "../helpers/DateAndResolutionPicker";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function EditorView() {
   const metricsClient = new MetricsClient();
@@ -116,6 +118,12 @@ export default function EditorView() {
             </SelectContent>
           </Select>
         </div>
+
+        <div>
+          <Button className="cursor-pointer" variant="outline" onClick={async (e) => await exportSelection()}>
+            Export
+          </Button>
+        </div>
       </div>
       {isPropsValid && (
         <MetricsView
@@ -127,6 +135,32 @@ export default function EditorView() {
       )}
     </div>
   );
+
+  async function exportSelection() {
+    const selection = {
+      aggregation: aggregation,
+      selection: {
+        id: Number(metricTopicId),
+        dimensionIds: selectedDimensionIds.map((id) => Number(id)),
+      },
+      description: {
+        title: "",
+        description: "",
+      },
+    };
+
+    const config = objectToCode(selection);
+    console.log(config);
+    await navigator.clipboard.writeText(config);
+
+    toast.success("Config was copied to the clipboard", {
+      position: "top-right",
+    });
+  }
+
+  function objectToCode(obj: any) {
+    return JSON.stringify(obj, null, 2).replace(/"([a-zA-Z_$][a-zA-Z0-9_$]*)"\s*:/g, "$1:");
+  }
 
   function updateSearchParams() {
     const nextParams = new URLSearchParams({

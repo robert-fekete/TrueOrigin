@@ -4,6 +4,7 @@ import MetricDescription from "../metrics/MetricDescription";
 
 export default interface DashboardConfig {
     label: string,
+    defaultDatePreset: string,
     metrics: {
         aggregation: Aggregation,
         selection: MetricSelection,
