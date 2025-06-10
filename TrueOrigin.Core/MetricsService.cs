@@ -80,7 +80,7 @@ namespace TrueOrigin.Core
             var topics = await catalogService.GetAllTopics(cancellationToken);
             var dimensions = await catalogService.GetAllDimensions(cancellationToken);
             var dimensionsMap = dimensions.GroupBy(d => d.TopicId)
-                                           .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Dimensions));
+                                          .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Dimensions));
 
             var result = new List<MetricTopic>();
             foreach(var topic in topics)
@@ -90,7 +90,7 @@ namespace TrueOrigin.Core
                 {
                     Id = d.Id,
                     TopicId = d.TopicId,
-                    Dimensions = d.Dimensions
+                    Dimensions = string.IsNullOrEmpty(d.Dimensions) ? "(default)" : d.Dimensions
                 });
 
                 result.Add(new MetricTopic()

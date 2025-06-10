@@ -35,9 +35,12 @@ namespace TrueOrigin.Core.Catalog.Cache
             return await valueToIdCache.GetValue((topicId, dimensions), cancellationToken);
         }
 
-        public Task<(long TopicId, string Dimensions)> GetValue(long id, CancellationToken cancellationToken)
+        public async Task<(long TopicId, string Dimensions)> GetValue(long id, CancellationToken cancellationToken)
         {
-            return idToValueCache.GetValue(id, cancellationToken);
+            (var topicId, var dimensions) = await idToValueCache.GetValue(id, cancellationToken);
+            var dimensionsOverride = string.IsNullOrEmpty(dimensions) ? "(default)" : dimensions;
+
+            return (topicId, dimensionsOverride);
         }
 
         private async Task<DimensionsEntry> CreateDimensionsEntry((long, string) key, CancellationToken cancellationToken)
