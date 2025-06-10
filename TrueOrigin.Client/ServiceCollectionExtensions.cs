@@ -1,4 +1,5 @@
-﻿using Common.DependencyInjection;
+﻿using Common.Core.Log;
+using Common.DependencyInjection;
 using Common.Primitives.Initializable;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,10 +13,16 @@ namespace TrueOrigin.Client
     {
         public static void RegisterMetricsClient(this IServiceCollection services, IConfigurationSection config)
         {
-            services.RegisterConfig<MetricsConfig>(config);
-            services.AddSingleton<FilePublisher>();
-            services.AddSingleton<MetricsBuilderObjectPool>();
-            services.AddSingleton<IInitializable, IDisposable, MetricsBackgroundService>();
+            var serviceCollection = new ServiceCollection();
+            serviceCollection.RegisterLogger(config);
+
+            serviceCollection.RegisterConfig<MetricsConfig>(config);
+            serviceCollection.AddSingleton<FilePublisher>();
+            serviceCollection.AddSingleton<MetricsBuilderObjectPool>();
+            serviceCollection.AddSingleton<MetricsBackgroundService>();
+
+            var serviceProvider = serviceCollection.BuildServiceProvider();
+            services.AddSingleton<IInitializable, IDisposable, MetricsBackgroundService>(serviceProvider.GetRequiredService<MetricsBackgroundService>());
             services.AddTransient<IMetricsClient>(sp => sp.GetRequiredService<MetricsBackgroundService>().CreateClient());
         }
     }
