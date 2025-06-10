@@ -31,17 +31,21 @@ namespace TrueOrigin.Core.Ingestion
 
         public async Task ProcessFolders(CancellationToken cancellationToken)
         {
+            await logger.LogTraceAsync("Processing folders...", cancellationToken);
             foreach (var folder in config.PublishFolderPaths)
             {
-                await logger.LogTraceAsync("Processing folders...", cancellationToken);
                 await ProcessFolder(folder, cancellationToken);
-
-                metricsClient.Emit(1, "Ingestion Folder Processing", "");
+                foreach (var subFolder in Directory.GetDirectories(folder))
+                {
+                    await ProcessFolder(subFolder, cancellationToken);
+                }
             }
+            metricsClient.Emit(1, "Ingestion Folder Processing", "");
         }
 
         private async Task ProcessFolder(string folder, CancellationToken cancellationToken)
         {
+            await logger.LogDebugAsync($"Processing folder {folder}...", cancellationToken);
             foreach (var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(ParseDate))
             {
                 await logger.LogDebugAsync($"Starting processing file {filePath}", cancellationToken);
@@ -82,7 +86,10 @@ namespace TrueOrigin.Core.Ingestion
 
         private DateTime ParseDate(string path)
         {
-            return DateTime.ParseExact(Path.GetFileNameWithoutExtension(path), "yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
+            var name = Path.GetFileNameWithoutExtension(path);
+            var index = name.IndexOf("_");
+            var rawDate = name.Substring(index + 1);
+            return DateTime.ParseExact(rawDate, "yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
         }
     }
 }
