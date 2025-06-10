@@ -7,8 +7,8 @@ namespace TrueOrigin.Client.Publishing
 {
     internal class MetricsBuilderObjectPool
     {
-        private const int STARTING_CAPACITY = 1000;
-        private const int INCREMENT = 1000;
+        private const int STARTING_CAPACITY = 10;
+        private const int INCREMENT = 10;
         private readonly Stack<MetricDataBuilder> pool = new();
         private readonly object poolLock = new();
         private readonly ILogger logger;
@@ -57,7 +57,12 @@ namespace TrueOrigin.Client.Publishing
             return value;
         }
 
-        public long ReportSize() => size;
+        public long ReportSize()
+        {
+            return rented - returned;
+        }
+
+        public long ReportCapacity() => size;
 
         private void Populate(int additionalCapacity)
         {
