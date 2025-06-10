@@ -22,10 +22,11 @@ export default function EditorView() {
   const [to, setTo] = useState<Date>(new Date(searchParams.get("to") ?? new Date()));
   const [resolution, setResolution] = useState<Resolution>((searchParams.get("resolution") as Resolution) ?? "1m");
   const [aggregation, setAggregation] = useState(searchParams.get("aggregation") ?? "sum");
+  const [namespace, setNamespace] = useState<string>(searchParams.get("namespace") ?? "");
+  const [topic, setTopic] = useState<string>(searchParams.get("topic") ?? "");
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
-  const [metricTopicId, setMetricTopicId] = useState<string>("");
   let [selectedDimensionIds, setSelectDimensionIds] = useState<string[]>([]);
-  const selectedMetricTopic = metricTopicList.find((m) => m.id.toString() === metricTopicId);
+  const selectedMetricTopic = metricTopicList.find((m) => m.namespace === namespace && m.topic == topic);
 
   const metricProps: MetricsViewProps = {
     client: metricsClient,
@@ -44,9 +45,18 @@ export default function EditorView() {
   if (isPropsValid) {
     console.log(`id: ${selectedMetricTopic.id}, dimensionIds: ${selectedDimensionIds}`);
   }
-  useEffect(updateSearchParams, [from, to, resolution, aggregation, metricTopicId]);
+  useEffect(updateSearchParams, [from, to, resolution, aggregation, namespace, topic]);
   useEffect(fetchMetricsTopics, []);
   const allDimensions = useMemo(() => selectedMetricTopic?.dimensions ?? [], [selectedMetricTopic?.id]);
+  const allNamespaces = useMemo(
+    () => Array.from(new Set(metricTopicList?.map((t) => t.namespace) ?? [])),
+    [metricTopicList]
+  );
+  const allTopics = useMemo(
+    () => Array.from(new Set(metricTopicList?.filter((t) => t.namespace == namespace)?.map((t) => t.topic) ?? [])),
+    [namespace]
+  );
+  useEffect(() => setTopic(allTopics[0] ?? ""), [allTopics]);
   useEffect(() => {
     if (selectedMetricTopic !== undefined && allDimensions.length > 0) {
       setSelectDimensionIds(allDimensions.map((d) => d.id.toString()));
@@ -58,14 +68,14 @@ export default function EditorView() {
       <div className="flex gap-4 items-end">
         <div>
           <label className="block text-sm font-medium">Namespace</label>
-          <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
-            <SelectTrigger className="w-[250px]">
+          <Select value={namespace ?? ""} onValueChange={setNamespace}>
+            <SelectTrigger className="w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {metricTopicList.map((metricClass) => (
-                <SelectItem key={metricClass.id} value={metricClass.id.toString()}>
-                  {`${metricClass.namespace}\\${metricClass.topic}`}
+              {allNamespaces.map((ns) => (
+                <SelectItem key={ns} value={ns}>
+                  {ns}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -73,14 +83,14 @@ export default function EditorView() {
         </div>
         <div>
           <label className="block text-sm font-medium">Metric name</label>
-          <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
-            <SelectTrigger className="w-[250px]">
+          <Select value={topic ?? ""} onValueChange={setTopic}>
+            <SelectTrigger className="w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {metricTopicList.map((metricClass) => (
-                <SelectItem key={metricClass.id} value={metricClass.id.toString()}>
-                  {`${metricClass.namespace}\\${metricClass.topic}`}
+              {allTopics.map((t) => (
+                <SelectItem key={t} value={t}>
+                  {t}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -190,7 +200,8 @@ export default function EditorView() {
       to: to.toISOString(),
       resolution,
       aggregation,
-      metricTopicId,
+      namespace,
+      topic,
     });
     setSearchParams(nextParams);
   }
@@ -202,8 +213,16 @@ export default function EditorView() {
         const res = await metricsClient.fetchAllTopics(controller.signal);
         setMetricTopicList(res);
         if (res) {
-          const searchParamId = searchParams.get("metricTopicId");
-          setMetricTopicId(!searchParamId ? res[0].id.toString() : searchParamId);
+          let searchParamNamespace = searchParams.get("namespace");
+          if (!searchParamNamespace) {
+            searchParamNamespace = res[0].namespace;
+          }
+          let searchParamTopic = searchParams.get("topic");
+          if (!searchParamTopic) {
+            searchParamTopic = res[0].topic;
+          }
+          setNamespace(searchParamNamespace);
+          setTopic(searchParamTopic);
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
