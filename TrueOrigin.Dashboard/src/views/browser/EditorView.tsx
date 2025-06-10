@@ -159,7 +159,9 @@ export default function EditorView() {
   }
 
   function objectToCode(obj: any) {
-    return JSON.stringify(obj, null, 2).replace(/"([a-zA-Z_$][a-zA-Z0-9_$]*)"\s*:/g, "$1:");
+    return JSON.stringify(obj, null, 2)
+      .replace(/"([a-zA-Z_$][a-zA-Z0-9_$]*)"\s*:/g, "$1:")
+      .replace(/\n/g, "\n      ");
   }
 
   function updateSearchParams() {
