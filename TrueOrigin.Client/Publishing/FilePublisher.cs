@@ -35,7 +35,7 @@ namespace TrueOrigin.Client.Publishing
             this.config = config;
             this.logger = logger;
 
-            orphanedFilesMetric.Reset(DateTime.UtcNow, 0, config.DefaultNamespace, "True Origin", ("instance", "Client File Publisher"), ("type", "Orphaned files"));
+            orphanedFilesMetric.Reset(DateTime.UtcNow, 0, "True Origin", "Orphaned files", ("app", config.DefaultNamespace));
         }
 
         public async Task Publish(MetricDataBuilder metricsData, CancellationToken cancellationToken)

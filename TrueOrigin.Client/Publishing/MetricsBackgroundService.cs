@@ -41,12 +41,12 @@ namespace TrueOrigin.Client.Publishing
             this.logger = logger;
 
             queueSizeEmitter = new PeriodicMetricEmitter(CreateClient(), config.QueueSizeReportingInterval);
-            queueSizeEmitter.Register(() => queue.Count, "True Origin", "Queue Size");
-            queueSizeEmitter.Register(objectPool.ReportSize, "True Origin", "Client Object Pool", ("action", "Size"));
-            queueSizeEmitter.Register(objectPool.ReportRented, "True Origin", "Client Object Pool", ("action", "Rented"));
-            queueSizeEmitter.Register(objectPool.ReportReturned, "True Origin", "Client Object Pool", ("action", "Returned"));
-            queueSizeEmitter.Register(objectPool.ReportCapacity, "True Origin", "Client Object Pool", ("action", "Capacity"));
-            queueSizeEmitter.Register(() => Interlocked.Exchange(ref writeSpeedMetric, 0), "True Origin", "Processed items");
+            queueSizeEmitter.Register(() => queue.Count, "True Origin", "Client Queue Size", ("app", config.DefaultNamespace));
+            queueSizeEmitter.Register(objectPool.ReportSize, "True Origin", "Client Object Pool", ("action", "Size"), ("app", config.DefaultNamespace));
+            queueSizeEmitter.Register(objectPool.ReportRented, "True Origin", "Client Object Pool", ("action", "Rented"), ("app", config.DefaultNamespace));
+            queueSizeEmitter.Register(objectPool.ReportReturned, "True Origin", "Client Object Pool", ("action", "Returned"), ("app", config.DefaultNamespace));
+            queueSizeEmitter.Register(objectPool.ReportCapacity, "True Origin", "Client Object Pool", ("action", "Capacity"), ("app", config.DefaultNamespace));
+            queueSizeEmitter.Register(() => Interlocked.Exchange(ref writeSpeedMetric, 0), "True Origin", "Client Processing Rate", ("app", config.DefaultNamespace));
         }
 
         public IMetricsClient CreateClient()
