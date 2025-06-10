@@ -25,7 +25,7 @@ export default function EditorView() {
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
   const [metricTopicId, setMetricTopicId] = useState<string>("");
   let [selectedDimensionIds, setSelectDimensionIds] = useState<string[]>([]);
-  const metricTopic = metricTopicList.find((m) => m.id.toString() === metricTopicId);
+  const selectedMetricTopic = metricTopicList.find((m) => m.id.toString() === metricTopicId);
 
   const metricProps: MetricsViewProps = {
     client: metricsClient,
@@ -34,21 +34,21 @@ export default function EditorView() {
     resolution: resolution as Resolution,
     aggregation: aggregation as Aggregation,
     metricSelection: {
-      id: Number(metricTopicId),
+      id: selectedMetricTopic?.id,
       dimensionIds: selectedDimensionIds.map((id) => Number(id)),
     },
   };
 
-  const isPropsValid = metricTopicId && metricTopicId !== "0" && selectedDimensionIds.length > 0;
+  const isPropsValid = selectedMetricTopic !== undefined && selectedDimensionIds.length > 0;
 
   if (isPropsValid) {
-    console.log(`id: ${metricTopicId}, dimensionIds: ${selectedDimensionIds}`);
+    console.log(`id: ${selectedMetricTopic.id}, dimensionIds: ${selectedDimensionIds}`);
   }
   useEffect(updateSearchParams, [from, to, resolution, aggregation, metricTopicId]);
   useEffect(fetchMetricsTopics, []);
-  const allDimensions = useMemo(() => metricTopic?.dimensions ?? [], [metricTopicId]);
+  const allDimensions = useMemo(() => selectedMetricTopic?.dimensions ?? [], [selectedMetricTopic?.id]);
   useEffect(() => {
-    if (metricTopicId !== "0" && allDimensions.length > 0) {
+    if (selectedMetricTopic !== undefined && allDimensions.length > 0) {
       setSelectDimensionIds(allDimensions.map((d) => d.id.toString()));
     }
   }, [allDimensions]);
@@ -56,6 +56,21 @@ export default function EditorView() {
   const component = (
     <div className="p-4 space-y-6 select-none">
       <div className="flex gap-4 items-end">
+        <div>
+          <label className="block text-sm font-medium">Namespace</label>
+          <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
+            <SelectTrigger className="w-[250px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {metricTopicList.map((metricClass) => (
+                <SelectItem key={metricClass.id} value={metricClass.id.toString()}>
+                  {`${metricClass.namespace}\\${metricClass.topic}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div>
           <label className="block text-sm font-medium">Metric name</label>
           <Select value={metricTopicId ?? ""} onValueChange={setMetricTopicId}>
@@ -120,7 +135,12 @@ export default function EditorView() {
         </div>
 
         <div>
-          <Button className="cursor-pointer" variant="outline" onClick={async (e) => await exportSelection()}>
+          <Button
+            className="cursor-pointer"
+            variant="outline"
+            onClick={async (e) => await exportSelection()}
+            disabled={selectedMetricTopic === undefined}
+          >
             Export
           </Button>
         </div>
@@ -140,7 +160,7 @@ export default function EditorView() {
     const selection = {
       aggregation: aggregation,
       selection: {
-        id: Number(metricTopicId),
+        id: selectedMetricTopic!.id,
         dimensionIds: selectedDimensionIds.map((id) => Number(id)),
       },
       description: {
