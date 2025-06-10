@@ -46,7 +46,7 @@ namespace TrueOrigin.Client.Publishing
             queueSizeEmitter.Register(objectPool.ReportRented, "True Origin", "Client Object Pool", ("action", "Rented"));
             queueSizeEmitter.Register(objectPool.ReportReturned, "True Origin", "Client Object Pool", ("action", "Returned"));
             queueSizeEmitter.Register(objectPool.ReportCapacity, "True Origin", "Client Object Pool", ("action", "Capacity"));
-            queueSizeEmitter.Register(() => Interlocked.Exchange(ref writeSpeedMetric, 0), "True Origin", "Processed itmes");
+            queueSizeEmitter.Register(() => Interlocked.Exchange(ref writeSpeedMetric, 0), "True Origin", "Processed items");
         }
 
         public IMetricsClient CreateClient()
