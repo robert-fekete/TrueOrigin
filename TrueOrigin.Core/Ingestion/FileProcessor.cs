@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using System.Globalization;
 using System.IO;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.InternalMetrics;
@@ -41,7 +42,7 @@ namespace TrueOrigin.Core.Ingestion
 
         private async Task ProcessFolder(string folder, CancellationToken cancellationToken)
         {
-            foreach (var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(x => x))
+            foreach (var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(ParseDate))
             {
                 await logger.LogDebugAsync($"Starting processing file {filePath}", cancellationToken);
                 try
@@ -77,6 +78,11 @@ namespace TrueOrigin.Core.Ingestion
                     return;
                 }
             }
+        }
+
+        private DateTime ParseDate(string path)
+        {
+            return DateTime.ParseExact(Path.GetFileNameWithoutExtension(path), "yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
         }
     }
 }

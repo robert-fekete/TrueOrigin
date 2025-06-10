@@ -142,14 +142,14 @@ namespace TrueOrigin.Client.Publishing
             currentHour = utcNow.Hour;
             currentMinute = utcNow.Minute;
             currentSecond = utcNow.Second;
-            if (config.IsDebugFileRotation)
-            {
-                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmmss}{IN_PROGRESS_EXTENSION}");
-            }
-            else
-            {
-                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
-            }
+            //if (config.IsDebugFileRotation)
+            //{
+                return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmmss_fff}{IN_PROGRESS_EXTENSION}");
+            //}
+            //else
+            //{
+            //    return Path.Combine(config.PublishFolderPath, $"{config.PublishFilePrefix}_{utcNow:yyyyMMdd_HHmm}{IN_PROGRESS_EXTENSION}");
+            //}
         }
 
         private void CloseCurrentFile()

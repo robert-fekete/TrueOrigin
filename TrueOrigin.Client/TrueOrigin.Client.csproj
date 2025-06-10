@@ -41,7 +41,7 @@
             This package includes the client for the TrueOrigin metrics service
         </Description>
         <RepositoryUrl>https://github.com/robert-fekete/Common</RepositoryUrl>
-        <Version>1.1.11</Version>
+        <Version>1.1.12</Version>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>
 
