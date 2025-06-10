@@ -1,9 +1,8 @@
 
-interface MetricDefinition {
+interface MetricDimensions {
     id: number;
     topicId: number,
-    instance: string;
-    type: string;
+    dimensions: string;
 }
 
-export default MetricDefinition;
+export default MetricDimensions;
