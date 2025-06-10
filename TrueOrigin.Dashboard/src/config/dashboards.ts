@@ -1,7 +1,8 @@
 import DashboardConfig from "@/views/dashboard/DashboardConfig";
 
+const configType: string = import.meta.env.VITE_DASHBOARD_CONFIG;
 export type DashboardConfigList = Record<string, DashboardConfig>;
-export const dashboardConfig = {
+const prodDashboardConfig = {
   "true-origin-client": {
     label: "True Origin Client",
     defaultDatePreset: "last_1_week",
@@ -59,8 +60,105 @@ export const dashboardConfig = {
           title: "iPhone Prices",
           description: "Shows the iPhone 16 prices over time"
         }
+      },
+      {
+        aggregation: "average",
+        selection: {
+          id: 4,
+          dimensionIds: [
+            25,
+            23,
+            24,
+            22
+          ]
+        },
+        description: {
+          title: "True Origin Object Pool",
+          description: "Main metrics related to the client object pool"
+        }
+      },
+      {
+        aggregation: "average",
+        selection: {
+          id: 9,
+          dimensionIds: [
+            21
+          ]
+        },
+        description: {
+          title: "True Origin Queue Size",
+          description: "Queue Size in the True Origin client"
+        }
+      },
+      {
+        aggregation: "sum",
+        selection: {
+          id: 13,
+          dimensionIds: [
+            34
+          ]
+        },
+        description: {
+          title: "True Origin Metrics Processing Rate",
+          description: "The rate of the True Origin client emitting the metrics"
+        }
+      },
+      {
+        aggregation: "average",
+        selection: {
+          id: 12,
+          dimensionIds: [
+            31
+          ]
+        },
+        description: {
+          title: "Orphaned files",
+          description: "The number of files the True Origin client finds .inprogress during start up"
+        }
       }
+      
     ]
+  }
+} as DashboardConfigList;
+const devDashboardConfig = {
+  "true-origin-client": {
+    label: "True Origin Client",
+    defaultDatePreset: "last_1_week",
+    metrics: [
+      {
+        selection: {
+          id: 2,
+          dimensionIds: [6, 7, 8]
+        },
+        description: {
+          title: "Object Pool",
+          description: "Main metrics related to the client object pool"
+        },
+        aggregation: "sum"
+      },
+      {
+        selection: {
+          id: 2,
+          dimensionIds: [5, 9]
+        },
+        description: {
+          title: "Publishing Queue",
+          description: "Main metrics related to queue that stores the metrics in the client"
+        },
+        aggregation: "sum"
+      },
+      {
+        selection: {
+          id: 2,
+          dimensionIds: [3]
+        },
+        description: {
+          title: "Orphaned files",
+          description: "Shows how many files the server found orphaned on start up"
+        },
+        aggregation: "sum"
+      },
+    ],
   }
   // "agent-performance": {
   //   label: "Agent Performance",
@@ -89,3 +187,5 @@ export const dashboardConfig = {
   //   }
   // }
 } as DashboardConfigList;
+
+export const dashboardConfig = configType == "Dev" ? devDashboardConfig : prodDashboardConfig;
