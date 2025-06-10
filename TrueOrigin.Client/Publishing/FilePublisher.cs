@@ -40,6 +40,8 @@ namespace TrueOrigin.Client.Publishing
 
         public async Task Publish(MetricDataBuilder metricsData, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (isDisposed)
             {
                 await logger.LogWarningAsync($"Publish was called after the object was disposed", cancellationToken);
@@ -152,8 +154,6 @@ namespace TrueOrigin.Client.Publishing
 
         private void CloseCurrentFile()
         {
-            logger.LogInfo($"Closing {inProgressFilePath}");
-
             var oldStream = Interlocked.Exchange(ref stream, null!);
             oldStream?.Dispose();
 

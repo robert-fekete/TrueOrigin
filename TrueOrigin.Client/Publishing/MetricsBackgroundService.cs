@@ -55,9 +55,22 @@ namespace TrueOrigin.Client.Publishing
 
         public async void ProcessQueue()
         {
-            var waitHandles = new WaitHandle[] { workPublished, cts.Token.WaitHandle }; 
-            while (!isDisposed && !cts.IsCancellationRequested)
+            try
             {
+                await Loop();
+            }
+            catch (OperationCanceledException)
+            {
+                // Noop
+            }
+        }
+
+        public async Task Loop()
+        {
+            var waitHandles = new WaitHandle[] { workPublished, cts.Token.WaitHandle };
+            while (!isDisposed)
+            {
+                cts.Token.ThrowIfCancellationRequested();
                 // TODO: It might make sense to remove the timout as we would only lose the last
                 // metric. 
                 // We wake the thread up after the loop sleep time, so we can True Origin client
@@ -67,13 +80,14 @@ namespace TrueOrigin.Client.Publishing
                 if (indexOfWaitHandleTriggered == 1)
                 {
                     await logger.LogInfoAsync($"Metric client background service was cancelled", CancellationToken.None);
-                    break;
+                    return;
                 }
                 queueSizeEmitter.EmitIfNeeded();
 
                 await logger.LogTraceAsync($"There are {queue.Count} items in the metrics queue to process", cts.Token);
                 while (queue.Count > 0)
                 {
+                    // Initially try to allow the loop to clean up the queue cts.Token.ThrowIfCancellationRequested();
                     queueSizeEmitter.EmitIfNeeded();
 
                     if (queue.TryDequeue(out var metricsData))
@@ -93,7 +107,7 @@ namespace TrueOrigin.Client.Publishing
                 await logger.LogTraceAsync($"Finished processing the metrics queue", cts.Token);
             }
 
-            await logger.LogTraceAsync($"Object was disposed, stopping processing loop", cts?.Token ?? CancellationToken.None);
+            await logger.LogTraceAsync($"Object was disposed, stopping processing loop", CancellationToken.None);
         }
 
         async Task IInitializable.InitAsync(CancellationToken cancellationToken)
@@ -112,6 +126,8 @@ namespace TrueOrigin.Client.Publishing
             }
 
             cts?.Cancel();
+            worker.Join(TimeSpan.FromSeconds(10));
+
             cts?.Dispose();
             var oldCts = Interlocked.Exchange(ref cts, null!);
             if (oldCts is null)
@@ -119,7 +135,6 @@ namespace TrueOrigin.Client.Publishing
                 return; // More thread safe way of checking if dispose was already called
             }
             filePublisher?.Dispose();
-            worker.Join(TimeSpan.FromSeconds(1));
             workPublished.Dispose();
 
             isDisposed = true;

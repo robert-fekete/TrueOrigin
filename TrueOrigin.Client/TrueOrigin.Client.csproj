@@ -12,13 +12,22 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="7.0.0" />
         <PackageReference Include="Microsoft.Extensions.Options" Version="7.0.1" />
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="7.0.0" />
-        <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.0" />
+        <PackageReference Include="RF.Common.DependencyInjection" Version="1.0.2" />
         <PackageReference Include="RF.Common.Primitives" Version="3.3.0" />
     </ItemGroup>
 
 
+    <!-- This whole section makes sure TrueOrigin.Core.dll is packed in the TrueOrigin.Client nuget instead of being a dependency -->
     <ItemGroup>
-      <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
+        <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj">
+            <PrivateAssets>all</PrivateAssets>
+        </ProjectReference>
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\TrueOrigin.Core\bin\$(Configuration)\$(TargetFramework)\TrueOrigin.Core.dll">
+            <Pack>true</Pack>
+            <PackagePath>lib\$(TargetFramework)\TrueOrigin.Core.dll</PackagePath>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -32,8 +41,9 @@
             This package includes the client for the TrueOrigin metrics service
         </Description>
         <RepositoryUrl>https://github.com/robert-fekete/Common</RepositoryUrl>
-        <Version>0.0.1</Version>
+        <Version>1.1.11</Version>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>
 
 </Project>
+
