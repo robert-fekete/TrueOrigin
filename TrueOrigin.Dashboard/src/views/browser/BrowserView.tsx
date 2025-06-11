@@ -12,9 +12,11 @@ export default function BrowserView() {
 
   const [query, setQuery] = useState("");
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
+  const [namespace, setNamespace] = useState<string[]>([]);
+  const [topic, setTopic] = useState<string[]>([]);
   const filteredList = filterMetrics();
 
-  const groupedMetrics = metricTopicList.reduce((acc, metric) => {
+  const groupedMetrics = filteredList.reduce((acc, metric) => {
     if (!acc[metric.namespace]) {
       acc[metric.namespace] = [];
     }
@@ -50,12 +52,21 @@ export default function BrowserView() {
   const component = (
     <div className="w-full max-w-4xl mx-auto p-4">
       <h2 className="text-2xl font-bold mb-4">Metrics Configuration</h2>
+      <Input placeholder="Search topics..." value={query} onChange={(e) => setQuery(e.target.value)} />
 
       {/* Namespace level accordion */}
-      <Accordion type="multiple" className="w-full">
+      <Accordion
+        type="multiple"
+        className="w-full"
+        onValueChange={(e) => {
+          setNamespace(e.slice(-1, undefined));
+          setTopic([]);
+        }}
+        value={namespace}
+      >
         {Object.entries(groupedMetrics).map(([namespace, namespaceMetrics]) => (
           <AccordionItem key={namespace} value={`namespace-${namespace}`}>
-            <AccordionTrigger className="text-lg font-semibold cursor-pointer">
+            <AccordionTrigger className="text-lg font-semibold cursor-pointer pb-0">
               <div className="flex items-center gap-2">
                 {namespace}
                 <Badge variant="outline" className="text-xs">
@@ -63,9 +74,14 @@ export default function BrowserView() {
                 </Badge>
               </div>
             </AccordionTrigger>
-            <AccordionContent>
+            <AccordionContent className="pb-0">
               {/* Metrics level accordion */}
-              <Accordion type="multiple" className="w-full pl-4">
+              <Accordion
+                type="multiple"
+                className="w-full pl-4 divide-solid divide-neutral-600"
+                onValueChange={(e) => setTopic(e.slice(-1, undefined))}
+                value={topic}
+              >
                 {namespaceMetrics.map((metric) => (
                   <AccordionItem
                     key={`${metric.namespace}-${metric.topic}`}
@@ -88,18 +104,17 @@ export default function BrowserView() {
                       </div>
                     </AccordionTrigger>
                     <div className="absolute right-8 top-4 transform flex items-center gap-2 z-10">
-                      <span className="text-sm text-muted-foreground">Enable</span>
                       <Switch
                         checked={!metric.disabled}
                         onCheckedChange={() => toggleMetricDisabled(metric.namespace, metric.topic)}
                       />
                     </div>
-                    <AccordionContent>
+                    <AccordionContent className="pb-2 mr-6">
                       <div className="pl-4 space-y-2">
                         {metric.dimensions.map((dimension) => (
                           <div
                             key={dimension.id}
-                            className={`flex items-center justify-between p-2 rounded border ${
+                            className={`flex items-center justify-between p-2 rounded border border-neutral-600 ${
                               dimension.disabled ? "opacity-50 bg-muted/30" : "bg-background"
                             }`}
                           >
@@ -112,7 +127,6 @@ export default function BrowserView() {
                               )}
                             </span>
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground">Enable</span>
                               <Switch
                                 checked={!dimension.disabled}
                                 onCheckedChange={() =>
