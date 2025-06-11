@@ -260,7 +260,6 @@ export function MetricsView({
         const res = await client.fetchMetrics(query, controller.signal);
         //console.log(res);
         setRawData(res);
-        console.log(res);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
           return;

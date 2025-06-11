@@ -39,12 +39,10 @@ export function ChartLegendLabel({ value, ...props }: ChartLegendProps) {
     <div>
       {dimensions.map((d) => {
         return (
-          <div>
-            <Badge variant="outline" className="text-muted-foreground">
-              {!hideLabel && `${d.label}: `}
-              {d.value}
-            </Badge>
-          </div>
+          <Badge key={`${d.label}-${d.value}`} variant="outline" className="text-muted-foreground">
+            {!hideLabel && `${d.label}: `}
+            {d.value}
+          </Badge>
         );
       })}
     </div>
