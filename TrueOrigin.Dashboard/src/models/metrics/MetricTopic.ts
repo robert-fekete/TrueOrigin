@@ -5,6 +5,7 @@ interface MetricTopic {
     namespace: string;
     topic: string;
     dimensions: MetricDimensions[];
+    disabled: boolean;
 }
 
 export default MetricTopic;
