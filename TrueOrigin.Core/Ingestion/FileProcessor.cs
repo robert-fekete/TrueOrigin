@@ -44,7 +44,7 @@ namespace TrueOrigin.Core.Ingestion
                 }
             }
             stopwatch.Stop();
-            metricsClient.Emit((long)stopwatch.Elapsed.TotalSeconds, "Ingestion Folder Processing Time", "Runtime (seconds)");
+            metricsClient.Emit((long)stopwatch.Elapsed.TotalMilliseconds, "Ingestion Folder Processing Time", "action:Runtime (ms)");
             metricsClient.Emit(1, "Ingestion Folder Processing", "action:Run (times)");
         }
 
