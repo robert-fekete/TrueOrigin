@@ -21,7 +21,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedNamespace = "Test Namespace";
             var expectedTopic = "Test Topic";
             catalogService.Setup(c => c.CreateTopic(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .Returns<string, string, CancellationToken>((ns, topic, ct) => Task.FromResult(new TopicEntry(expectedId, ns, topic)));
+                .Returns<string, string, CancellationToken>((ns, topic, ct) => Task.FromResult(new TopicEntry(expectedId, ns, topic, false)));
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedNamespace, expectedTopic, CancellationToken.None);
@@ -39,7 +39,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedNamespace = "Test Namespace";
             var expectedTopic = "Test Topic";
             catalogService.Setup(c => c.CreateTopic(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .Returns<string, string, CancellationToken>((ns, topic, ct) => Task.FromResult(new TopicEntry(expectedId, ns, topic)));
+                .Returns<string, string, CancellationToken>((ns, topic, ct) => Task.FromResult(new TopicEntry(expectedId, ns, topic, false)));
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedNamespace, expectedTopic, CancellationToken.None);
@@ -58,7 +58,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedNamespace = "Test Namespace";
             var expectedTopic = "Test Topic";
             catalogService.Setup(c => c.GetTopic(It.IsAny<long>(), It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<TopicEntry?>(new TopicEntry(expectedId, expectedNamespace, expectedTopic)));
+                .Returns(() => Task.FromResult<TopicEntry?>(new TopicEntry(expectedId, expectedNamespace, expectedTopic, false)));
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             (var actualNamespace, var actualTopic) = await sut.GetValue(expectedId, CancellationToken.None);
@@ -91,7 +91,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedNamespace = "Test Namespace";
             var expectedTopic = "Test Topic";
             catalogService.Setup(c => c.GetAllTopics(It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<IEnumerable<TopicEntry>>(new[] { new TopicEntry(expectedId, expectedNamespace, expectedTopic) }));
+                .Returns(() => Task.FromResult<IEnumerable<TopicEntry>>(new[] { new TopicEntry(expectedId, expectedNamespace, expectedTopic, false) }));
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             var initializable = sut as IInitializable;

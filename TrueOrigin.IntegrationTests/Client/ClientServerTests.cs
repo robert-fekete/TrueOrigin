@@ -72,7 +72,7 @@ namespace TrueOrigin.IntegrationTests.Client
 
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
-                Assert.AreEqual("", points[0].Dimensions);
+                Assert.AreEqual("(default)", points[0].Dimensions);
                 Assert.AreEqual(10, points[0].Sum);
 
                 Assert.AreEqual("Test Namespace", points[1].Namespace);
@@ -115,7 +115,7 @@ namespace TrueOrigin.IntegrationTests.Client
 
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
-                Assert.AreEqual("", points[0].Dimensions);
+                Assert.AreEqual("(default)", points[0].Dimensions);
                 Assert.AreEqual(10, points[0].Sum);
 
                 Assert.AreEqual("Test Namespace", points[1].Namespace);
@@ -183,7 +183,7 @@ namespace TrueOrigin.IntegrationTests.Client
 
                 Assert.AreEqual("Test Namespace", points[0].Namespace);
                 Assert.AreEqual("Queue Size", points[0].Topic);
-                Assert.AreEqual("", points[0].Dimensions);
+                Assert.AreEqual("(default)", points[0].Dimensions);
                 Assert.AreEqual(10, points[0].Sum);
 
                 Assert.AreEqual("Test Namespace", points[1].Namespace);
@@ -260,7 +260,7 @@ namespace TrueOrigin.IntegrationTests.Client
             var clientConfig = new MetricsConfig()
             {
                 PublishFolderPath = busPath,
-                PublishFilePrefix = "test_",
+                PublishFilePrefix = "test",
                 DefaultNamespace = "Test Namespace",
                 IsDebugFileRotation = true,
                 LoopSleepTime = TimeSpan.FromMinutes(10),

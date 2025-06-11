@@ -13,7 +13,7 @@ namespace TrueOrigin.IntegrationTests.Helpers
             var key = (topicId, dimensions);
             if (!this.dimensions.ContainsKey(key))
             {
-                this.dimensions[key] = new DimensionsEntry(id++, topicId, dimensions);
+                this.dimensions[key] = new DimensionsEntry(id++, topicId, dimensions, false);
             }
 
             return Task.FromResult(this.dimensions[key]);
@@ -24,7 +24,7 @@ namespace TrueOrigin.IntegrationTests.Helpers
             var key = (@namespace, topic);
             if (!topics.ContainsKey(key))
             {
-                topics[key] = new TopicEntry(id++, @namespace, topic);
+                topics[key] = new TopicEntry(id++, @namespace, topic, false);
             }
 
             return Task.FromResult(topics[key]);
@@ -48,6 +48,16 @@ namespace TrueOrigin.IntegrationTests.Helpers
         public Task<TopicEntry?> GetTopic(long id, CancellationToken cancellationToken)
         {
             return Task.FromResult(topics.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
+        }
+
+        public Task UpdateDimensionDisabled(long id, bool isDisabled, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateTopicDisabled(long id, bool isDisabled, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
         }
     }
 }

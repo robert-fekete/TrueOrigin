@@ -21,7 +21,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedTopicId = 456;
             var expectedDimensions = "Test Dimensions";
             catalogService.Setup(c => c.CreateDimensions(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .Returns<long, string, CancellationToken>((topicId, dimensions, ct) => Task.FromResult(new DimensionsEntry(expectedId, topicId, dimensions)));
+                .Returns<long, string, CancellationToken>((topicId, dimensions, ct) => Task.FromResult(new DimensionsEntry(expectedId, topicId, dimensions, false)));
 
             var sut = new DimensionsCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedTopicId, expectedDimensions, CancellationToken.None);
@@ -39,7 +39,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedTopicId = 456;
             var expectedDimensions = "Test Dimensions";
             catalogService.Setup(c => c.CreateDimensions(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .Returns<long, string, CancellationToken>((topicId, dimensions, ct) => Task.FromResult(new DimensionsEntry(expectedId, topicId, dimensions)));
+                .Returns<long, string, CancellationToken>((topicId, dimensions, ct) => Task.FromResult(new DimensionsEntry(expectedId, topicId, dimensions, false)));
 
             var sut = new DimensionsCache(catalogService.Object, logger.Object);
             var id = await sut.GetId(expectedTopicId, expectedDimensions, CancellationToken.None);
@@ -58,7 +58,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedTopicId = 456;
             var expectedDimensions = "Test Dimensions";
             catalogService.Setup(c => c.GetDimensions(It.IsAny<long>(), It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<DimensionsEntry?>(new DimensionsEntry(expectedId, expectedTopicId, expectedDimensions)));
+                .Returns(() => Task.FromResult<DimensionsEntry?>(new DimensionsEntry(expectedId, expectedTopicId, expectedDimensions, false)));
 
             var sut = new DimensionsCache(catalogService.Object, logger.Object);
             (var actualTopicId, var actualDimensions) = await sut.GetValue(expectedId, CancellationToken.None);
@@ -91,7 +91,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var expectedTopicId = 456;
             var expectedDimensions = "Test Dimensions";
             catalogService.Setup(c => c.GetAllDimensions(It.IsAny<CancellationToken>()))
-                .Returns(() => Task.FromResult<IEnumerable<DimensionsEntry>>(new[] { new DimensionsEntry(expectedId, expectedTopicId, expectedDimensions) }));
+                .Returns(() => Task.FromResult<IEnumerable<DimensionsEntry>>(new[] { new DimensionsEntry(expectedId, expectedTopicId, expectedDimensions, false) }));
 
             var sut = new DimensionsCache(catalogService.Object, logger.Object);
             var initializable = sut as IInitializable;
