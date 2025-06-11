@@ -1,5 +1,5 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,14 @@ export default function BrowserView() {
 
   const [query, setQuery] = useState("");
   const [metricTopicList, setMetricTopicList] = useState<MetricTopic[]>([]);
+  const filteredList = useMemo(() => filterMetrics(), [query, metricTopicList]);
   const [namespace, setNamespace] = useState<string[]>([]);
   const [topic, setTopic] = useState<string[]>([]);
-  const filteredList = filterMetrics();
+
+  useEffect(() => {
+    setNamespace(query === "" ? [] : filteredList.map((t) => `namespace-${t.namespace}`));
+    console.log(namespace);
+  }, [query]);
 
   const groupedMetrics = filteredList.reduce((acc, metric) => {
     if (!acc[metric.namespace]) {
@@ -59,14 +64,16 @@ export default function BrowserView() {
         type="multiple"
         className="w-full"
         onValueChange={(e) => {
-          setNamespace(e.slice(-1, undefined));
-          setTopic([]);
+          if (query === "") {
+            setNamespace(e.slice(-1, undefined));
+            setTopic([]);
+          }
         }}
         value={namespace}
       >
         {Object.entries(groupedMetrics).map(([namespace, namespaceMetrics]) => (
           <AccordionItem key={namespace} value={`namespace-${namespace}`}>
-            <AccordionTrigger className="text-lg font-semibold cursor-pointer pb-0">
+            <AccordionTrigger className="text-lg font-semibold cursor-pointer">
               <div className="flex items-center gap-2">
                 {namespace}
                 <Badge variant="outline" className="text-xs">
@@ -149,18 +156,17 @@ export default function BrowserView() {
   );
 
   function filterMetrics(): MetricTopic[] {
+    if (query == "") {
+      return metricTopicList;
+    }
     const filteredMetrics = metricTopicList
       .map((metric) => {
         const topicMatches =
           metric.namespace.toLowerCase().includes(query.toLowerCase()) ||
-          metric.topic.toLowerCase().includes(query.toLowerCase());
+              metric.topic.toLowerCase().includes(query.toLowerCase());
 
-        const filteredDimensions = metric.dimensions.filter((s) =>
-          s.dimensions.toLowerCase().includes(query.toLowerCase())
-        );
-
-        if (topicMatches || filteredDimensions.length > 0) {
-          return { ...metric, dimensions: filteredDimensions };
+        if (topicMatches) {
+          return metric;
         }
         return null;
       })
