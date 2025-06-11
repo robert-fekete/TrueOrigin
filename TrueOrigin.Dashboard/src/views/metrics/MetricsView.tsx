@@ -18,6 +18,7 @@ import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation } from "@/models/metrics/Aggregation";
 import MetricDescription from "./MetricDescription";
 import LinePropsGenerator from "./LinePropsGenerator";
+import { ChartLegendLabel } from "./ChartLegendLabel";
 
 export interface MetricsViewProps {
   client: MetricsClient;
@@ -131,7 +132,16 @@ export function MetricsView({
               {refArea.left !== null && refArea.right !== null && (
                 <ReferenceArea x1={refArea.left} x2={refArea.right} strokeOpacity={0.3} />
               )}
-              <ChartLegend content={<ChartLegendContent />} />
+              <ChartLegend
+                content={
+                  <ChartLegendContent
+                    labelFormatter={(e) => {
+                      //console.log(e);
+                      return <ChartLegendLabel value={e} hideDimensions={metricSelection.hiddenDimensions} />;
+                    }}
+                  />
+                }
+              />
             </LineChart>
           </ChartContainer>
         </ResponsiveContainer>

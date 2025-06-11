@@ -3,42 +3,56 @@ import DashboardConfig from "@/views/dashboard/DashboardConfig";
 const configType: string = import.meta.env.VITE_DASHBOARD_CONFIG;
 export type DashboardConfigList = Record<string, DashboardConfig>;
 const prodDashboardConfig = {
-  "true-origin-client": {
-    label: "True Origin Client",
+  "true-origin-health": {
+    label: "True Origin Health",
     defaultDatePreset: "last_1_week",
     metrics: [
       {
+        aggregation: "count",
         selection: {
           id: 2,
-          dimensionIds: [6, 7, 8]
+          dimensionIds: [
+            17,
+            35,
+            28,
+            2,
+            33,
+            30,
+            3
+          ],
+          hiddenDimensions: ["namespace"]
         },
         description: {
-          title: "Object Pool",
-          description: "Main metrics related to the client object pool"
-        },
-        aggregation: "sum"
+          title: "File Read counts (True Origin)",
+          description: "Amount of times a reader was created for this metric"
+        }
       },
       {
+        aggregation: "count",
         selection: {
           id: 2,
-          dimensionIds: [5, 9]
+          dimensionIds: [
+            13
+          ],
+          hiddenDimensions: ["namespace"]
         },
         description: {
-          title: "Publishing Queue",
-          description: "Main metrics related to queue that stores the metrics in the client"
-        },
-        aggregation: "sum"
+          title: "File Read counts (JobScraper)",
+          description: "Amount of times a reader was created for this metric"
+        }
       },
       {
+        aggregation: "average",
         selection: {
-          id: 2,
-          dimensionIds: [3]
+          id: 1,
+          dimensionIds: [
+            1
+          ]
         },
         description: {
-          title: "Orphaned files",
-          description: "Shows how many files the server found orphaned on start up"
-        },
-        aggregation: "sum"
+          title: "Ingestion Folder Processing",
+          description: "Metrics about the ingestion folder processing"
+        }
       },
     ],
   },
@@ -70,7 +84,8 @@ const prodDashboardConfig = {
             23,
             24,
             22
-          ]
+          ],
+          hiddenDimensions: ["app"]
         },
         description: {
           title: "True Origin Object Pool",
