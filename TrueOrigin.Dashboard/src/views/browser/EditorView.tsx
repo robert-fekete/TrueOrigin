@@ -210,7 +210,7 @@ export default function EditorView() {
     const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const res = await metricsClient.fetchAllTopics(controller.signal);
+        const res = await metricsClient.fetchEnabledTopics(controller.signal);
         setMetricTopicList(res);
         if (res) {
           let searchParamNamespace = searchParams.get("namespace");

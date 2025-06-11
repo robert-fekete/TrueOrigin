@@ -75,7 +75,7 @@ namespace TrueOrigin.Core
             GC.SuppressFinalize(this);
         }
 
-        public async Task<IEnumerable<MetricTopic>> QueryAllTopics(CancellationToken cancellationToken)
+        public async Task<IEnumerable<MetricTopic>> QueryAllTopics(bool onlyEnabled, CancellationToken cancellationToken)
         {
             var topics = await catalogService.GetAllTopics(cancellationToken);
             var dimensions = await catalogService.GetAllDimensions(cancellationToken);
@@ -83,14 +83,20 @@ namespace TrueOrigin.Core
                                           .ToDictionary(g => g.Key, g => g.OrderBy(d => d.Dimensions));
 
             var result = new List<MetricTopic>();
-            foreach(var topic in topics)
+            foreach (var topic in topics)
             {
+                if (onlyEnabled && topic.IsDisabled)
+                {
+                    continue;
+                }
+
                 var relatedDimensions = dimensionsMap.ContainsKey(topic.Id) ? dimensionsMap[topic.Id] : Enumerable.Empty<DimensionsEntry>();
-                var dimensionsDtos = relatedDimensions.Select(d => new MetricDimensions()
+                var dimensionsDtos = relatedDimensions.Where(d => !onlyEnabled || !d.IsDisabled).Select(d => new MetricDimensions()
                 {
                     Id = d.Id,
                     TopicId = d.TopicId,
-                    Dimensions = string.IsNullOrEmpty(d.Dimensions) ? "(default)" : d.Dimensions
+                    Dimensions = string.IsNullOrEmpty(d.Dimensions) ? "(default)" : d.Dimensions,
+                    Disabled = d.IsDisabled
                 });
 
                 result.Add(new MetricTopic()
@@ -98,7 +104,8 @@ namespace TrueOrigin.Core
                     Id = topic.Id,
                     Namespace = topic.Namespace,
                     Topic = topic.Topic,
-                    Dimensions = dimensionsDtos
+                    Dimensions = dimensionsDtos,
+                    Disabled = topic.IsDisabled
                 });
             }
 

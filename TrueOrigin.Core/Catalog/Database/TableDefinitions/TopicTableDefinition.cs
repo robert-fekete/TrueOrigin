@@ -9,7 +9,8 @@ namespace TrueOrigin.Core.Catalog.Database.TableDefinitions
         public IReadOnlyCollection<ColumnDefinition> Columns => new ColumnDefinition[]
         {
             new ColumnDefinition("NAMESPACE", "TEXT"),
-            new ColumnDefinition("TOPIC", "TEXT")
+            new ColumnDefinition("TOPIC", "TEXT"),
+            new ColumnDefinition("DISABLED", "INTEGER"),
         };
 
         public (string OnConflict, IReadOnlyCollection<string> Columns) UniqueConstraint => ("ROLLBACK", new[] { "NAMESPACE", "TOPIC" });

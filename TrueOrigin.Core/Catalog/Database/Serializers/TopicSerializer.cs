@@ -5,13 +5,13 @@ namespace TrueOrigin.Core.Catalog.Database.Serializers
 {
     internal class TopicSerializer
     {
-
-        public IReadOnlyCollection<DbParameter> GetInsertParameters(string @namespace, string topic)
+        public IReadOnlyCollection<DbParameter> GetInsertParameters(string @namespace, string topic, bool isDisabled)
         {
             return new[]
             {
                 new SQLiteParameter("@NAMESPACE", @namespace),
                 new SQLiteParameter("@TOPIC", topic),
+                new SQLiteParameter("@DISABLED", isDisabled),
             };
         }
 
@@ -20,8 +20,9 @@ namespace TrueOrigin.Core.Catalog.Database.Serializers
             var id = reader.GetInt64(0);
             var @namespace = reader.GetString(1);
             var topic = reader.GetString(2);
+            var isDisabled = reader.GetBoolean(3);
 
-            return new TopicEntry(id, @namespace, topic);
+            return new TopicEntry(id, @namespace, topic, isDisabled);
         }
     }
 }

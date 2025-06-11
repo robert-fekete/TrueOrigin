@@ -23,7 +23,16 @@ namespace TrueOrigin.Service.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MetricTopic>>> GetMetricsClasses(CancellationToken cancellationToken)
         {
-            var metrics = await service.QueryAllTopics(cancellationToken);
+            var metrics = await service.QueryAllTopics(true, cancellationToken);
+
+            return ApiResponse.Ok(metrics);
+        }
+
+        [HttpGet]
+        [Route("all")]
+        public async Task<ActionResult<IEnumerable<MetricTopic>>> GetAllMetricsClasses(CancellationToken cancellationToken)
+        {
+            var metrics = await service.QueryAllTopics(false, cancellationToken);
 
             return ApiResponse.Ok(metrics);
         }

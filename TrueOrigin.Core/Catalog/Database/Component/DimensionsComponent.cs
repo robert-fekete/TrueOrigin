@@ -34,7 +34,7 @@ namespace TrueOrigin.Core.Catalog.Database.Component
             return await databaseExecutor.RunWithTransaction(async op =>
             {
                 var query = queryFactory.CreateInsertDimensionsQuery(tableDefinition);
-                var parameters = serializer.GetInsertParameters(topicId, dimensions);
+                var parameters = serializer.GetInsertParameters(topicId, dimensions, false);
                 var createdEntries = await op.ExecuteReaderAsync(query, parameters, serializer.GetTopic, cancellationToken);
 
                 if (createdEntries.Count == 0)
