@@ -24,6 +24,14 @@ class MetricsClient {
         return await this.cache.get(query, signal);
     }
 
+    public async toggleTopicDisabled(topicId: Number, signal: AbortSignal): Promise<void> {
+        await this.client.postData(`${this.apiUrl}/disableTopic`, { id: topicId }, signal);
+    }
+
+    public async toggleDimensionsDisabled(dimensionId: Number, signal: AbortSignal): Promise<void> {
+        await this.client.postData(`${this.apiUrl}/disableDimension`, { id: dimensionId }, signal);
+    }
+
     public clearCache() {
         this.cache.clear();
     }

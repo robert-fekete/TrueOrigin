@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import MetricTopic from "@/models/metrics/MetricTopic";
 import MetricsClient from "@/models/metrics/MetricsClient";
 import { Input } from "@/components/ui/input";
-import { stringify } from "querystring";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import MetricDimensions from "@/models/metrics/MetricDimensions";
 
 export default function BrowserView() {
   const metricsClient = new MetricsClient();
@@ -18,7 +18,7 @@ export default function BrowserView() {
 
   useEffect(() => {
     setNamespace(query === "" ? [] : filteredList.map((t) => `namespace-${t.namespace}`));
-    console.log(namespace);
+    setTopic([]);
   }, [query]);
 
   const groupedMetrics = filteredList.reduce((acc, metric) => {
@@ -28,29 +28,6 @@ export default function BrowserView() {
     acc[metric.namespace].push(metric);
     return acc;
   }, {} as Record<string, MetricTopic[]>);
-
-  const toggleMetricDisabled = (namespace: string, topic: string) => {
-    setMetricTopicList((prev) =>
-      prev.map((metric) =>
-        metric.namespace === namespace && metric.topic === topic ? { ...metric, disabled: !metric.disabled } : metric
-      )
-    );
-  };
-
-  const toggleDimensionDisabled = (namespace: string, topic: string, dimensionId: Number) => {
-    setMetricTopicList((prev) =>
-      prev.map((metric) =>
-        metric.namespace === namespace && metric.topic === topic
-          ? {
-              ...metric,
-              dimensions: metric.dimensions.map((dim) =>
-                dim.id === dimensionId ? { ...dim, disabled: !dim.disabled } : dim
-              ),
-            }
-          : metric
-      )
-    );
-  };
 
   useEffect(fetchMetricsTopics, []);
 
@@ -76,9 +53,14 @@ export default function BrowserView() {
             <AccordionTrigger className="text-lg font-semibold cursor-pointer">
               <div className="flex items-center gap-2">
                 {namespace}
-                <Badge variant="outline" className="text-xs">
+                <Badge variant="outline" className="text-xs border-neutral-600">
                   {namespaceMetrics.length} metrics
                 </Badge>
+                {namespaceMetrics.some((m) => m.disabled) && (
+                  <Badge variant="outline" className="text-xs border-neutral-600">
+                    {namespaceMetrics.reduce((acc, metric) => (acc += metric.disabled ? 1 : 0), 0)} disabled
+                  </Badge>
+                )}
               </div>
             </AccordionTrigger>
             <AccordionContent className="pb-0">
@@ -102,19 +84,23 @@ export default function BrowserView() {
                       <div className="flex items-center gap-3 w-full">
                         <span className="flex-1 text-left">
                           {metric.topic}
-                          {metric.disabled && (
+                          {metric.disabled ? (
                             <Badge variant="secondary" className="ml-2 text-xs">
                               Disabled
                             </Badge>
+                          ) : (
+                            metric.dimensions.some((m) => m.disabled) && (
+                              <Badge variant="outline" className="text-xs ml-3 border-neutral-600">
+                                {metric.dimensions.reduce((acc, metric) => (acc += metric.disabled ? 1 : 0), 0)}{" "}
+                                disabled
+                              </Badge>
+                            )
                           )}
                         </span>
                       </div>
                     </AccordionTrigger>
                     <div className="absolute right-8 top-4 transform flex items-center gap-2 z-10">
-                      <Switch
-                        checked={!metric.disabled}
-                        onCheckedChange={() => toggleMetricDisabled(metric.namespace, metric.topic)}
-                      />
+                      <Switch checked={!metric.disabled} onCheckedChange={() => toggleMetricDisabled(metric)} />
                     </div>
                     <AccordionContent className="pb-2 mr-6">
                       <div className="pl-4 space-y-2">
@@ -136,9 +122,7 @@ export default function BrowserView() {
                             <div className="flex items-center gap-2">
                               <Switch
                                 checked={!dimension.disabled}
-                                onCheckedChange={() =>
-                                  toggleDimensionDisabled(metric.namespace, metric.topic, dimension.id)
-                                }
+                                onCheckedChange={() => toggleDimensionDisabled(dimension)}
                               />
                             </div>
                           </div>
@@ -155,6 +139,39 @@ export default function BrowserView() {
     </div>
   );
 
+  async function toggleMetricDisabled(disabledMetric: MetricTopic) {
+    // console.log(filteredList.find((t) => t.namespace == namespace && t.topic == topic));
+    // console.log(metricTopicList.find((t) => t.namespace == namespace && t.topic == topic));
+    const controller = new AbortController();
+    await metricsClient.toggleTopicDisabled(disabledMetric.id, controller.signal);
+
+    setMetricTopicList((prev) =>
+      prev.map((metric) =>
+        metric.namespace === disabledMetric.namespace && metric.topic === disabledMetric.topic
+          ? { ...metric, disabled: !metric.disabled }
+          : metric
+      )
+    );
+  }
+
+  async function toggleDimensionDisabled(disabledDimension: MetricDimensions) {
+    const controller = new AbortController();
+    await metricsClient.toggleDimensionsDisabled(disabledDimension.id, controller.signal);
+
+    setMetricTopicList((prev) =>
+      prev.map((metric) =>
+        metric.id === disabledDimension.topicId
+          ? {
+              ...metric,
+              dimensions: metric.dimensions.map((dim) =>
+                dim.id === disabledDimension.id ? { ...dim, disabled: !dim.disabled } : dim
+              ),
+            }
+          : metric
+      )
+    );
+  }
+
   function filterMetrics(): MetricTopic[] {
     if (query == "") {
       return metricTopicList;
@@ -162,7 +179,9 @@ export default function BrowserView() {
     const filteredMetrics = metricTopicList
       .map((metric) => {
         const topicMatches =
-          metric.namespace.toLowerCase().includes(query.toLowerCase()) ||
+          query === "#disabled"
+            ? metric.disabled || metric.dimensions.some((d) => d.disabled)
+            : metric.namespace.toLowerCase().includes(query.toLowerCase()) ||
               metric.topic.toLowerCase().includes(query.toLowerCase());
 
         if (topicMatches) {

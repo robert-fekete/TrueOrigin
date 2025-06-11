@@ -6,7 +6,6 @@ class RestClient {
     public async fetchData<T>(url: string, signal: AbortSignal): Promise<T> {
 
         // console.log(url);
-        const controller = new AbortController();
         const res = await fetch(url, {
             signal: signal,
         });
@@ -31,7 +30,6 @@ class RestClient {
         })
 
         // console.log(url);
-        const controller = new AbortController();
         const res = await fetch(url.toString(), {
             signal: signal,
         });
@@ -51,7 +49,6 @@ class RestClient {
 
         this.addQueryParameters(params, url);
 
-        const controller = new AbortController();
         let hasMore = true;
         let pagingToken: string | null = null;
         const result: T[] = [];
@@ -82,6 +79,27 @@ class RestClient {
 
         // console.log(result);
         return result;
+    }
+
+    public async postData<T>(url: string, body: Record<string, object>, signal: AbortSignal): Promise<T> {
+
+        // console.log(url);
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            },
+            signal: signal,
+            body: JSON.stringify(body)
+        });
+        const json = (await res.json()) as ApiResponse<T>;
+        if (json.success) {
+            // console.log(json.data);
+            return json.data;
+        } else {
+            console.error(json.error);
+            throw new Error(json.error.message);
+        }
     }
 
 
