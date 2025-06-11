@@ -20,6 +20,7 @@ using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Ingestion;
 using TrueOrigin.Core.InternalMetrics;
 using TrueOrigin.Core.ObjectPool;
+using TrueOrigin.Core.Query;
 
 namespace TrueOrigin.Core
 {
@@ -50,6 +51,7 @@ namespace TrueOrigin.Core
             services.AddSingleton<ISegmentFileAccessCache, SegmentFileAccessCache>();
             services.AddSingleton<IMetricsStore, FileMetricsStore>();
             services.AddSingleton<IMetricsService, MetricsService>();
+            services.AddSingleton<IMetricTopicsService, MetricTopicsService>();
 
             services.AddSingleton<FileProcessor>();
             services.AddSingleton<MetricDataDeserializer>();

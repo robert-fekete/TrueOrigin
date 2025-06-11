@@ -36,6 +36,16 @@ namespace TrueOrigin.Core.Catalog.Database
             return CreateGenericQuerySingleItemQuery(tableDefinition);
         }
 
+        internal string CreateUpdateTopicDisabledQuery(ITableDefinition<MetricsDb> tableDefinition)
+        {
+            return CreateGenericUpdateDisabledQuery(tableDefinition);
+        }
+
+        internal string CreateUpdateDimensionsDisabledQuery(ITableDefinition<MetricsDb> tableDefinition)
+        {
+            return CreateGenericUpdateDisabledQuery(tableDefinition);
+        }
+
         private string CreateGenericInsertItemQuery(ITableDefinition<MetricsDb> tableDefinition)
         {
             var builder = new StringBuilder();
@@ -75,6 +85,17 @@ namespace TrueOrigin.Core.Catalog.Database
             var builder = new StringBuilder();
 
             AppendGenericQueryAllItemsQuery(builder, tableDefinition);
+            builder.Append("WHERE ID = @ID");
+
+            return builder.ToString();
+        }
+
+        internal string CreateGenericUpdateDisabledQuery(ITableDefinition<MetricsDb> tableDefinition)
+        {
+            var builder = new StringBuilder();
+
+            builder.Append("UPDATE Topics ");
+            builder.Append("SET DISABLED = @DISABLED ");
             builder.Append("WHERE ID = @ID");
 
             return builder.ToString();

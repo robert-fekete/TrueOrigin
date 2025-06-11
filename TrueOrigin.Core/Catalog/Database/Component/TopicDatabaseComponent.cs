@@ -75,5 +75,20 @@ namespace TrueOrigin.Core.Catalog.Database.Component
                 return entries;
             }, cancellationToken);
         }
+
+        internal async Task UpdateDisabled(long id, bool isDisabled, CancellationToken cancellationToken)
+        {
+            await databaseExecutor.Run(async op =>
+            {
+                var query = queryFactory.CreateUpdateTopicDisabledQuery(tableDefinition);
+                var parameters = new[]
+                {
+                    new SQLiteParameter("@ID", id),
+                    new SQLiteParameter("@DISABLED", isDisabled ? 1: 0),
+                };
+
+                await op.ExecuteNonQueryAsync(query, parameters, cancellationToken);
+            }, cancellationToken);
+        }
     }
 }

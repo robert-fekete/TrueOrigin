@@ -9,6 +9,12 @@ namespace TrueOrigin.Service.Common
         public ApiError? Error { get; init; }
     }
 
+    public class ApiResponseVoid
+    {
+        public bool Success { get; init; }
+        public ApiError? Error { get; init; }
+    }
+
     public static class ApiResponse
     {
         public static ActionResult<T> Ok<T>(T data)
@@ -17,6 +23,18 @@ namespace TrueOrigin.Service.Common
             {
                 Success = true,
                 Data = data,
+            };
+
+            return new ObjectResult(response)
+            {
+                StatusCode = 200
+            };
+        }
+        public static ActionResult Ok()
+        {
+            var response = new ApiResponseVoid()
+            {
+                Success = true,
             };
 
             return new ObjectResult(response)
