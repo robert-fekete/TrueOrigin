@@ -43,7 +43,7 @@ export default function EditorView() {
   const isPropsValid = selectedMetricTopic !== undefined && selectedDimensionIds.length > 0;
 
   if (isPropsValid) {
-    console.log(`id: ${selectedMetricTopic.id}, dimensionIds: ${selectedDimensionIds}`);
+    //console.log(`id: ${selectedMetricTopic.id}, dimensionIds: ${selectedDimensionIds}`);
   }
   useEffect(updateSearchParams, [from, to, resolution, aggregation, namespace, topic]);
   useEffect(fetchMetricsTopics, []);
@@ -181,7 +181,8 @@ export default function EditorView() {
 
     const config = objectToCode(selection);
     console.log(config);
-    await navigator.clipboard.writeText(config);
+    //await navigator.clipboard.writeText(config);
+    fallbackCopy(config);
 
     toast.success("Config was copied to the clipboard", {
       position: "top-right",
@@ -192,6 +193,26 @@ export default function EditorView() {
     return JSON.stringify(obj, null, 2)
       .replace(/"([a-zA-Z_$][a-zA-Z0-9_$]*)"\s*:/g, "$1:")
       .replace(/\n/g, "\n      ");
+  }
+
+  function fallbackCopy(text: string) {
+    // Need to use fallback as I am not running HTTPS
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-999999px";
+    textArea.style.top = "-999999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+      document.execCommand("copy");
+    } catch (err) {
+      console.error("Fallback copy failed:", err);
+    }
+
+    document.body.removeChild(textArea);
   }
 
   function updateSearchParams() {
