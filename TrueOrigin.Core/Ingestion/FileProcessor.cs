@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using TrueOrigin.Core.Configuration;
@@ -32,6 +33,8 @@ namespace TrueOrigin.Core.Ingestion
         public async Task ProcessFolders(CancellationToken cancellationToken)
         {
             await logger.LogTraceAsync("Processing folders...", cancellationToken);
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
             foreach (var folder in config.PublishFolderPaths)
             {
                 await ProcessFolder(folder, cancellationToken);
@@ -40,7 +43,9 @@ namespace TrueOrigin.Core.Ingestion
                     await ProcessFolder(subFolder, cancellationToken);
                 }
             }
-            metricsClient.Emit(1, "Ingestion Folder Processing", "");
+            stopwatch.Stop();
+            metricsClient.Emit((long)stopwatch.Elapsed.TotalSeconds, "Ingestion Folder Processing Time", "Runtime (seconds)");
+            metricsClient.Emit(1, "Ingestion Folder Processing", "action:Run (times)");
         }
 
         private async Task ProcessFolder(string folder, CancellationToken cancellationToken)
