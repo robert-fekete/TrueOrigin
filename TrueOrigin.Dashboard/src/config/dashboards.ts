@@ -17,7 +17,6 @@ const prodDashboardConfig = {
             28,
             2,
             33,
-            30,
             3
           ],
           hiddenDimensions: ["namespace"]
@@ -52,6 +51,19 @@ const prodDashboardConfig = {
         description: {
           title: "Ingestion Folder Processing",
           description: "Metrics about the ingestion folder processing"
+        }
+      },
+      {
+        aggregation: "average",
+        selection: {
+          id: 14,
+          dimensionIds: [
+            40
+          ]
+        },
+        description: {
+          title: "Ingestion Folder Processing (ms)",
+          description: "Amount of time it took to process the ingestion folders"
         }
       },
     ],
