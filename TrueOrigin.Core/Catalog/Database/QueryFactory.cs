@@ -94,7 +94,7 @@ namespace TrueOrigin.Core.Catalog.Database
         {
             var builder = new StringBuilder();
 
-            builder.Append("UPDATE Topics ");
+            builder.Append($"UPDATE {tableDefinition.TableName} ");
             builder.Append("SET DISABLED = @DISABLED ");
             builder.Append("WHERE ID = @ID");
 
