@@ -12,7 +12,21 @@ namespace TrueOrigin.IntegrationTests.Helpers
             }
         }
 
-        public static void ThrowsException<T>(Action action, Action<T> matcher)
+        public static void ThrowsException<T>(Action action, string exceptionMessage) where T : Exception
+        {
+            ThrowsException<T>(action, exceptionMessage, ex => { });
+        }
+
+        public static void ThrowsException<T>(Action action, string message, Action<T> matcher) where T : Exception
+        {
+            ThrowsException<T>(action, ex =>
+            {
+                Assert.AreEqual(message, ex.Message.Substring(0, message.Length));
+                matcher(ex);
+            });
+        }
+
+        public static void ThrowsException<T>(Action action, Action<T> matcher) where T : Exception
         {
             try
             {
@@ -30,7 +44,22 @@ namespace TrueOrigin.IntegrationTests.Helpers
             }
             Assert.Fail($"Expected {typeof(T)} to be thrown, but there was no exception");
         }
-        public static async Task ThrowsException<T>(Func<Task> action, Action<T> matcher)
+
+        public static async Task ThrowsException<T>(Func<Task> action, string exceptionMessage) where T : Exception
+        {
+            await ThrowsException<T>(action, exceptionMessage, ex => { });
+        }
+
+        public static async Task ThrowsException<T>(Func<Task> action, string message, Action<T> matcher) where T : Exception
+        {
+            await ThrowsException<T>(action, ex =>
+            {
+                Assert.AreEqual(message, ex.Message.Substring(0, message.Length));
+                matcher(ex);
+            });
+        }
+
+        public static async Task ThrowsException<T>(Func<Task> action, Action<T> matcher) where T : Exception
         {
             try
             {
