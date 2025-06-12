@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using TrueOrigin.Core;
 using TrueOrigin.MetricsCollector.Collectors;
 
 namespace TrueOrigin.MetricsCollector.Scheduling
@@ -6,18 +7,24 @@ namespace TrueOrigin.MetricsCollector.Scheduling
     internal class ScheduledMetricCollector : ScheduledTask
     {
         private readonly ICollector collector;
+        private readonly IMetricsService metricsService;
 
-        public ScheduledMetricCollector(Schedule schedule, ICollector collector, ILogger logger)
+        public ScheduledMetricCollector(Schedule schedule, ICollector collector, IMetricsService metricsService, ILogger logger)
             :base(schedule, collector.Name, logger)
         {
             this.collector = collector;
+            this.metricsService = metricsService;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
             var metrics = await collector.CollectMetrics(cancellationToken);
+            await logger.LogDebugAsync($"{collector.Name} collected {metrics.Count} metrics", cancellationToken);
 
-            throw new NotImplementedException();
+            foreach (var metric in metrics)
+            {
+                await metricsService.Insert(metric, cancellationToken);
+            }
         }
     }
 }

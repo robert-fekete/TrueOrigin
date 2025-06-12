@@ -25,7 +25,9 @@ namespace TrueOrigin.MetricsCollector.Collectors
             this.logger = logger;
         }
 
-        public async Task<IEnumerable<MetricData>> CollectMetrics(CancellationToken cancellationToken)
+        public string Name => metricDescription.Name;
+
+        public async Task<IReadOnlyCollection<MetricData>> CollectMetrics(CancellationToken cancellationToken)
         {
             var metrics = new List<MetricData>();
             foreach(var instance in instances)
