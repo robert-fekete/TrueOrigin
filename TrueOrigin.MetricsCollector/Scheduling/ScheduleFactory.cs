@@ -35,7 +35,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling
             return new Schedule(start, period);
         }
 
-        private TimeSpan ParsePeriod(string periodConfig)
+        public TimeSpan ParsePeriod(string periodConfig)
         {
             var rawPeriod = periodConfig.ToLower();
             if (rawPeriod == "daily")

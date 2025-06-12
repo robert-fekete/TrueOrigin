@@ -1,4 +1,6 @@
 ﻿using Common.Primitives.Log;
+using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using System.Globalization;
 using System.IO;
 using TrueOrigin.Core.Ingestion;
 using TrueOrigin.MetricsCollector.Configuration;
@@ -9,24 +11,25 @@ namespace TrueOrigin.MetricsCollector.Collectors
     {
         private readonly MetricDescription metricDescription;
         private readonly IEnumerable<InstanceConfiguration> instances;
+        private readonly TimeSpan period;
         private readonly string dimensionName;
         private readonly ILogger logger;
         
-        private DateTime lastRun;
-
         public LogFileErrorCollector(MetricDescription metricDescription,
                                      IEnumerable<InstanceConfiguration> instances,
+                                     TimeSpan period,
                                      ILogger logger)
         {
             this.metricDescription = metricDescription;
             this.instances = instances;
+            this.period = period;
             dimensionName = metricDescription.DimensionName.ToLower();
             this.logger = logger;
-
-            lastRun = DateTime.UtcNow.AddHours(-1);
         }
 
-        public async Task<IEnumerable<MetricData>> CollectMetrics(CancellationToken cancellationToken)
+        public string Name => metricDescription.Name;
+
+        public async Task<IReadOnlyCollection<MetricData>> CollectMetrics(CancellationToken cancellationToken)
         {
             var result = new List<MetricData>();
             var now = DateTime.UtcNow;
@@ -45,18 +48,20 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 }
             }
 
-            lastRun = now;
-
             return result;
         }
 
         private async Task<IEnumerable<MetricData>> CollectErrorMetrics(string dimensionValue, string logFolder, DateTime now, CancellationToken cancellationToken)
         {
+            var warningDimensions = $"{dimensionName}:{Path.GetFileName(dimensionValue)};level:warning";
+            var errorDimensions = $"{dimensionName}:{Path.GetFileName(dimensionValue)};level:error";
+
             var logFiles = Directory.GetFiles(logFolder);
 
-            var iter = lastRun;
+            var start = now - period;
+            var iter = start.Date;
             var result = new List<MetricData>();
-            await logger.LogInfoAsync($"Reading logs between {iter} and {now}", cancellationToken);
+            await logger.LogInfoAsync($"Reading logs between {start} and {now}", cancellationToken);
             while (iter.Date <= now.Date)
             {
                 var dateString = iter.Date.ToString("yyyy-MM-dd");
@@ -68,26 +73,25 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 }
                 if (selectedLogFiles.Count()  == 0)
                 {
-                    await logger.LogWarningAsync($"Couldn't find any log files for {iter}:{now} in {logFolder}", cancellationToken);
-                    return Enumerable.Empty<MetricData>();
+                    await logger.LogWarningAsync($"Couldn't find any log files for 'critical' + {dateString} in {logFolder}", cancellationToken);
+                    iter = iter.AddDays(1);
+                    continue;
                 }
 
                 var totalWarnings = 0;
                 var totalErrors = 0;
                 foreach(var logPath in selectedLogFiles)
                 {
-                    (var warnings, var errors) = await CountErrors(logPath, iter, now, cancellationToken);
-                    totalWarnings += warnings;
-                    totalErrors += errors;
+                    var bucketStart = iter.Date == start.Date ? start : iter.Date;
+                    var fileMetrics = await CollectErrorMetricsFromFile(logPath,
+                                                                        bucketStart,
+                                                                        start,
+                                                                        now,
+                                                                        warningDimensions,
+                                                                        errorDimensions,
+                                                                        cancellationToken);
+                    result.AddRange(fileMetrics);
                 }
-
-                await logger.LogInfoAsync($"{totalWarnings} warnings on {iter.Date}", cancellationToken);
-                await logger.LogInfoAsync($"{totalErrors} errors on {iter.Date}", cancellationToken);
-
-                var warningDimensions = $"{dimensionName}:{dimensionValue};level:warning";
-                var errorDimensions = $"{dimensionName}:{dimensionValue};level:error";
-                result.Add(new MetricData(now, totalWarnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
-                result.Add(new MetricData(now, totalErrors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
 
                 iter = iter.AddDays(1);
             }
@@ -95,15 +99,56 @@ namespace TrueOrigin.MetricsCollector.Collectors
             return result;
         }
 
-        private async Task<(int Warnings, int Errors)> CountErrors(string logPath, DateTime start, DateTime end, CancellationToken cancellationToken)
+        private async Task<IEnumerable<MetricData>> CollectErrorMetricsFromFile(string logPath,
+                                                                                DateTime bucketStart,
+                                                                                DateTime start,
+                                                                                DateTime end,
+                                                                                string warningDimensions,
+                                                                                string errorDimensions,
+                                                                                CancellationToken cancellationToken)
         {
+            var result = new List<MetricData>();
             var warnings = 0;
             var errors = 0;
+
+            var iter = bucketStart;
+            var nextBucket = iter.AddHours(1);
             var lines = await File.ReadAllLinesAsync(logPath, cancellationToken);
             await logger.LogDebugAsync($"Counting error logs from {logPath}", cancellationToken);
             foreach(var line in lines)
             {
-                // TODO Filter by date
+                var rawDate = line.Substring(0, 17);
+                if (!DateTime.TryParseExact(rawDate, "MM/dd/yy HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var timestamp))
+                {
+                    continue;
+                }
+                
+                if (timestamp < start)
+                {
+                    continue;
+                }
+                if (timestamp > end)
+                {
+                    break;
+                }
+                if (timestamp >= nextBucket)
+                {
+                    if (warnings > 0)
+                    {
+                        result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
+                    }
+                    if(errors > 0)
+                    {
+                        result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
+                    }
+                    warnings = 0;
+                    errors = 0;
+                    while (timestamp >= nextBucket)
+                    {
+                        iter = iter.AddHours(1);
+                        nextBucket = iter.AddHours(1);
+                    }
+                }
 
                 if (line.Contains("[Warning]"))
                 {
@@ -115,7 +160,16 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 }
             }
 
-            return (warnings, errors);
+            if (warnings > 0)
+            {
+                result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
+            }
+            if (errors > 0)
+            {
+                result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
+            }
+
+            return result;
         }
     }
 }

@@ -1,17 +1,20 @@
 ﻿using Common.Primitives.Log;
 using TrueOrigin.MetricsCollector.Collectors;
 using TrueOrigin.MetricsCollector.Configuration;
+using TrueOrigin.MetricsCollector.Scheduling;
 using TrueOrigin.MetricsCollector.Utils;
 
 namespace TrueOrigin.MetricsCollector.Factory
 {
     internal class CollectorFactory
     {
+        private readonly ScheduleFactory scheduleFactory;
         private readonly IShellCommand shellCommand;
         private readonly ILogger logger;
 
-        public CollectorFactory(IShellCommand shellCommand, ILogger logger)
+        public CollectorFactory(ScheduleFactory scheduleFactory, IShellCommand shellCommand, ILogger logger)
         {
+            this.scheduleFactory = scheduleFactory;
             this.shellCommand = shellCommand;
             this.logger = logger;
         }
@@ -43,7 +46,8 @@ namespace TrueOrigin.MetricsCollector.Factory
 
         private ICollector CreateLogFileErrorCollector(CollectorConfiguration config)
         {
-            return new LogFileErrorCollector(config.MetricDescription, config.Instances, logger);
+            var period = scheduleFactory.ParsePeriod(config.Schedule.Period!);
+            return new LogFileErrorCollector(config.MetricDescription, config.Instances, period, logger);
         }
     }
 }
