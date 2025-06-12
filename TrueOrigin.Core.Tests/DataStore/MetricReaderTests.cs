@@ -1,8 +1,8 @@
 ﻿using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using TrueOrigin.Core.DataStore.Serialization;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.Core.DataStore.Tests
 {
@@ -150,7 +150,7 @@ namespace TrueOrigin.Core.DataStore.Tests
             var sut = new MetricReader(lease.Object, reader.Object, logger.Object);
             sut.Dispose();
 
-            await AssertUtils.ThrowsException<ObjectDisposedException>(async () => await sut.GetBuckets(DateTime.Now, DateTime.Now, CancellationToken.None), ex => { });
+            await ExceptionAssert.ThrowsException<ObjectDisposedException>(async () => await sut.GetBuckets(DateTime.Now, DateTime.Now, CancellationToken.None), ex => { });
         }
 
         [TestMethod]

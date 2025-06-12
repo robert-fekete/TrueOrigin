@@ -1,8 +1,8 @@
 ﻿using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using TrueOrigin.Core.Cache.Leasing;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.Core.Tests.Cache.Leasing
 {
@@ -128,7 +128,7 @@ namespace TrueOrigin.Core.Tests.Cache.Leasing
 
             cache.Dispose();
 
-            await AssertUtils.ThrowsException<ObjectDisposedException>(async () => await cache.TryGetItem("a", CancellationToken.None), ex =>
+            await ExceptionAssert.ThrowsException<ObjectDisposedException>(async () => await cache.TryGetItem("a", CancellationToken.None), ex =>
             {
                 Assert.AreEqual("LeaseCache", ex.ObjectName.Substring(0, 10));
             });

@@ -1,5 +1,5 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using TrueOrigin.IntegrationTests.Helpers;
+using Common.Test.Asserts;
 
 namespace TrueOrigin.Core.Ingestion.Tests
 {

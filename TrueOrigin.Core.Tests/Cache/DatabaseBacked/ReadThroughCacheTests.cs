@@ -1,8 +1,8 @@
 ﻿using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using TrueOrigin.Core.Cache.DatabaseBacked;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.Core.Tests.Cache.DatabaseBacked
 {
@@ -72,7 +72,7 @@ namespace TrueOrigin.Core.Tests.Cache.DatabaseBacked
         public async Task GetValue_MissingId_StillMissing_Throws()
         {
             var cache = CreateCache(readEntry: (id, ct) => Task.FromResult<TestCacheEntry?>(null));
-            await AssertUtils.ThrowsException<EntryNotFoundException>(() => cache.GetValue(999, CancellationToken.None), ex =>
+            await ExceptionAssert.ThrowsException<EntryNotFoundException>(() => cache.GetValue(999, CancellationToken.None), ex =>
             {
                 var expectedPrefix = "Entry with ID 999 is not in the DB";
                 Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));

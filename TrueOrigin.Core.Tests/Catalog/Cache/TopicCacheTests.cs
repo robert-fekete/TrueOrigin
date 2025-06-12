@@ -1,11 +1,11 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using TrueOrigin.Core.Cache.DatabaseBacked;
 using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Catalog.Cache;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.Core.Tests.Catalog.Cache
 {
@@ -75,7 +75,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var catalogService = new Mock<ICatalogService>();
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
-            await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+            await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
             {
                 Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
             });
