@@ -1,5 +1,7 @@
-﻿using Common.Test.Asserts;
+﻿using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using TrueOrigin.MetricsCollector.Configuration;
 
 namespace TrueOrigin.MetricsCollector.Scheduling.Tests
@@ -10,11 +12,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectly_WhenPeriodIsBelowMinute()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "00:00:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -31,11 +34,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectly_WhenPeriodIsBelowHour()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "00:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -52,12 +56,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectlyWithTimeSpecified_WhenPeriodIsBelowHour()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "10:00:00",
                 Period = "00:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -74,11 +79,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectly_WhenPeriodIsBelowDay()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "04:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -95,12 +101,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectlyWithTimeSpecified_WhenPeriodIsBelowDay()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "06:00:00",
                 Period = "04:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -117,11 +124,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectly_WhenPeriodIsOneDay()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "1.00:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -138,12 +146,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectlyWithTimeSpecified_WhenPeriodIsOneDay()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "15:00:00",
                 Period = "1.00:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -160,11 +169,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectly_WhenPeriodIsAboveDay()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "1.04:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -181,12 +191,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void StartTimeCalculatedCorrectlyWithTimeSpecified_WhenTimeIsInTheFuture()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "11:00:00",
                 Period = "04:11:05"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 6, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -203,13 +214,14 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithDailyScheduleWithDayOfWeekWithTime_StartsNextMatchingDate()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "06:00",
                 Date = "Monday",
                 Period = "Daily"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 0, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -226,13 +238,14 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithWeeklyScheduleWithDayOfWeekWithTime_StartsNextMatchingDate()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "06:00",
                 Date = "Monday",
                 Period = "Weekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 0, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -249,13 +262,14 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithBiweeklyScheduleWithDayOfWeekWithTime_StartsNextMatchingDate()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "06:00",
                 Date = "Monday",
                 Period = "Biweekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 0, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -272,12 +286,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithDailyScheduleWithTime_StartsTodayIfBeforeTime()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "01:00:00",
                 Period = "Daily"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 0, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -294,12 +309,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithDailyScheduleWithTime_StartsNextDayIfPassedTime()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "01:00:00",
                 Period = "Daily"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 1, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -316,12 +332,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithPeriodWithTime_Success()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "01:00:00",
                 Period = "1.00:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -464,13 +481,14 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [DataRow("Biweekly", "tue", 17, 14)]
         public void Create_WithPeriod_WithDate_WithTime_Success(string period, string date, int day, int periodDays)
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "01:00:00",
                 Date = date,
                 Period = period
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -487,11 +505,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WitSubDayPeriod_Success()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "01:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -508,12 +527,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WitSubDayPeriodWithTime_Success()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "15:00:00",
                 Period = "01:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var now = new DateTime(2025, 06, 10, 10, 30, 0, DateTimeKind.Utc);
             var schedule = factory.Create(config, now);
@@ -530,11 +550,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithDailyScheduleWithoutTime_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "Daily"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use 'Daily' Period without Time";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -546,11 +567,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [DataRow("quite frequently")]
         public void Create_WithInvalidPeriod_ShouldThrow(string periodConfig)
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = periodConfig
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = $"Invalid Period value provided: '{periodConfig}'";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -559,11 +581,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithWeeklyScheduleWithoutTime_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "Weekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use 'Weekly' Period without Time";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -572,12 +595,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithWeeklyScheduleWithoutDate_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "10:00:00",
                 Period = "Weekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use 'Weekly' Period without Date";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -586,11 +610,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithBiweeklyScheduleWithoutTime_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Period = "Biweekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use 'Biweekly' Period without Time";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -599,12 +624,13 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithBiweeklyScheduleWithoutDate_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "10:00:00",
                 Period = "Biweekly"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use 'Biweekly' Period without Date";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
@@ -613,11 +639,12 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
         [TestMethod]
         public void Create_WithoutPeriod_ShouldThrow()
         {
+            var logger = new Mock<ILogger>();
             var config = new ScheduleConfiguration()
             {
                 Time = "01:00:00"
             };
-            var factory = new ScheduleFactory();
+            var factory = new ScheduleFactory(logger.Object);
 
             var message = "Invalid schedule config: Can't use schedule without Period specified";
             ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
