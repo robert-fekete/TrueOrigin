@@ -1,18 +1,27 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
+  <RunConfiguration>
+    <!-- <DisableAppDomain>false</DisableAppDomain>
+    <DisableParallelization>true</DisableParallelization> -->
+  </RunConfiguration>
   <DataCollectionRunSettings>
     <DataCollectors>
       <DataCollector friendlyName="xplat code coverage">
         <Configuration>
+          <!-- <Format>lcov</Format> -->
+          <IncludeTestAssembly>false</IncludeTestAssembly>
           <ExcludeByAttribute>
             <Exclude>System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute</Exclude>
           </ExcludeByAttribute>
-          <ExcludeByFile>
+          <!-- <ExcludeByFile>
             <File>**/TrueOrigin.IntegrationTests/**/*.cs</File>
           </ExcludeByFile>
           <ExcludeByFile>
             <File>**/TrueOrigin.Core.Tests/**/*.cs</File>
           </ExcludeByFile>
+          <ExcludeByFile>
+            <File>**/TrueOrigin.MetricsCollector.Tests/**/*.cs</File>
+          </ExcludeByFile> -->
         </Configuration>
       </DataCollector>
     </DataCollectors>
