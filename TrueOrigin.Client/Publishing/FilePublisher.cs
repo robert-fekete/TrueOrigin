@@ -180,7 +180,7 @@ namespace TrueOrigin.Client.Publishing
             foreach (var filePath in files)
             {
                 await logger.LogInfoAsync($"Closing orphaned file: {filePath}", cancellationToken);
-                var readyFilePath = filePath.Replace(IN_PROGRESS_EXTENSION, CRASH_EXTENSION);
+                var readyFilePath = filePath.Replace(IN_PROGRESS_EXTENSION, READY_EXTENSION);
                 File.Move(filePath, readyFilePath);
             }
         }

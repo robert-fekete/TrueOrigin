@@ -51,7 +51,7 @@ namespace TrueOrigin.Core.Ingestion
         private async Task ProcessFolder(string folder, CancellationToken cancellationToken)
         {
             await logger.LogDebugAsync($"Processing folder {folder}...", cancellationToken);
-            foreach (var filePath in Directory.GetFiles(folder, "*.ready").OrderBy(ParseDate))
+            foreach (var filePath in Directory.GetFiles(folder, "*.ready").Where(p => !p.Contains("crash")).OrderBy(ParseDate))
             {
                 await logger.LogDebugAsync($"Starting processing file {filePath}", cancellationToken);
                 try
