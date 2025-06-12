@@ -49,7 +49,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
                 logger.LogError($"Opening writer for a sealed file: {FilePath}");
             }
 
-            logger.LogInfo($"Creating writer for segment file: {FilePath}");
+            logger.LogDebug($"Creating writer for segment file: {FilePath}");
             return new SegmentFileStreamWriter(fileStream, headerSerializer, bucketPool, FilePath, fileDate, BATCH_SIZE, logger);
         }
 
@@ -58,6 +58,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
             return CreateReader(mmf =>
             { 
                 var header = headerSerializer.GetHeader();
+                logger.LogDebug($"Creating header reader for segment file: {FilePath}");
                 var reader = new SegmentFileMmfReader(mmf, header, fileStream.Length, BATCH_SIZE, FilePath);
                 return reader;
             });
@@ -67,6 +68,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
         {
             return CreateReader(mmf =>
             {
+                logger.LogDebug($"Creating full reader for segment file: {FilePath}");
                 return new SegmentFileMmfReader(mmf, 0, fileStream.Length, BATCH_SIZE, FilePath);
             });
         }
@@ -79,7 +81,6 @@ namespace TrueOrigin.Core.DataStore.Serialization
             }
 
             logger.LogTrace($"File Stream size when opening reader: {fileStream.Length}");
-            logger.LogInfo($"Creating full reader for segment file: {FilePath}");
 
             // Only map the file again if the length has changed
             if (memoryMappedFile is null || previousFileSize != fileStream.Length)
