@@ -25,7 +25,9 @@ namespace TrueOrigin.MetricsCollector.Collectors
             this.logger = logger;
         }
 
-        public async Task<IEnumerable<MetricData>> CollectMetrics(CancellationToken cancellationToken)
+        public string Name => metricDescription.Name;
+
+        public async Task<IReadOnlyCollection<MetricData>> CollectMetrics(CancellationToken cancellationToken)
         {
             var metrics = new List<MetricData>();
             foreach (var instance in instances)
@@ -46,7 +48,7 @@ namespace TrueOrigin.MetricsCollector.Collectors
             return metrics;
         }
 
-        public async Task<long> CollectAvailableDiskSpace(string partition, CancellationToken cancellationToken)
+        private async Task<long> CollectAvailableDiskSpace(string partition, CancellationToken cancellationToken)
         {
             (var output, var error) = await command.Run("df", "", cancellationToken);
             if (!string.IsNullOrEmpty(error))
