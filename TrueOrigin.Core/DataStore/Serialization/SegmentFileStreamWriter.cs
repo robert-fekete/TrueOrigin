@@ -61,7 +61,7 @@ namespace TrueOrigin.Core.DataStore.Serialization
 
         public async Task WriteBucket(MetricBucketBuffer bucket, long position, CancellationToken cancellationToken)
         {
-            await logger.LogDebugAsync($"Updating bucket in file at {position}", cancellationToken);
+            await logger.LogTraceAsync($"Updating bucket in file at {position}", cancellationToken);
 
             if (IsSealed())
             {

@@ -29,7 +29,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
             var statusKey = (@namespace, topic, bucketSize);
             if (!latestFileDates.ContainsKey(statusKey))
             {
-                await logger.LogDebugAsync($"Storing previous file date for {(@namespace, topic, bucketSize)} in file sealer", cancellationToken);
+                await logger.LogTraceAsync($"Storing previous file date for {(@namespace, topic, bucketSize)} in file sealer", cancellationToken);
                 latestFileDates[statusKey] = fileDate;
                 return;
             }
@@ -37,7 +37,7 @@ namespace TrueOrigin.Core.DataStore.LifeCycle
             var previousDate = latestFileDates[statusKey];
             if (previousDate == fileDate)
             {
-                await logger.LogDebugAsync($"File date for {(@namespace, topic, bucketSize)} didn't change in file sealer", cancellationToken);
+                await logger.LogTraceAsync($"File date for {(@namespace, topic, bucketSize)} didn't change in file sealer", cancellationToken);
                 return;
             }
             if (fileDate < previousDate)
