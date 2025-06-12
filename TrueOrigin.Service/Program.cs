@@ -8,8 +8,7 @@ using System.IO;
 using System.Text.Json.Serialization;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Configuration;
-using TrueOrigin.Core.Ingestion;
-using TrueOrigin.Core.InternalMetrics;
+using TrueOrigin.MetricsCollector;
 
 namespace TrueOrigin.Service
 {
@@ -106,6 +105,7 @@ namespace TrueOrigin.Service
         private static void RegisterServices(IServiceCollection services, IConfigurationRoot configuration)
         {
             services.RegisterConfig<ServerConfig>(configuration.GetSection("MetricsConfig"));
+            services.RegisterMetricCollectors(configuration.GetSection("MetricCollectorConfiguration"));
             services.RegisterLogger(configuration);
             services.RegisterMetricsServices(configuration.GetSection("MetricsConfig"));
 
