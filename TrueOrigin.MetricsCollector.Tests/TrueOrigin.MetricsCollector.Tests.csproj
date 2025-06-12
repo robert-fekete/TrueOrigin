@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TrueOrigin.IntegrationTests\TrueOrigin.IntegrationTests.csproj" />
     <ProjectReference Include="..\TrueOrigin.MetricsCollector\TrueOrigin.MetricsCollector.csproj" />
   </ItemGroup>
 
