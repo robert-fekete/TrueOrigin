@@ -1,5 +1,5 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using TrueOrigin.IntegrationTests.Helpers;
+﻿using Common.Test.Asserts;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TrueOrigin.MetricsCollector.Configuration;
 
 namespace TrueOrigin.MetricsCollector.Scheduling.Tests
@@ -537,7 +537,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use 'Daily' Period without Time";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -553,7 +553,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = $"Invalid Period value provided: '{periodConfig}'";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -566,7 +566,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use 'Weekly' Period without Time";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -580,7 +580,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use 'Weekly' Period without Date";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -593,7 +593,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use 'Biweekly' Period without Time";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -607,7 +607,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use 'Biweekly' Period without Date";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         [TestMethod]
@@ -620,7 +620,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling.Tests
             var factory = new ScheduleFactory();
 
             var message = "Invalid schedule config: Can't use schedule without Period specified";
-            AssertUtils.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
+            ExceptionAssert.ThrowsException<InvalidConfigurationException>(() => factory.Create(config), message);
         }
 
         private TimeSpan CalculatePeriod(Schedule schedule, DateTime nextEpoch)
