@@ -16,7 +16,7 @@ namespace TrueOrigin.MetricsCollector.Factory
             this.logger = logger;
         }
 
-        public ICollector CreateCollector(CollectorConfiguration config)
+        public ICollector Create(CollectorConfiguration config)
         {
             switch (config.Type)
             {

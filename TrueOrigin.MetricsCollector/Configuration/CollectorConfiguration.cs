@@ -7,7 +7,7 @@ namespace TrueOrigin.MetricsCollector.Configuration
         public MetricDescription MetricDescription { get; set; }
         public IEnumerable<InstanceConfiguration> Instances { get; set; }
         public CollectorType Type {get; set;}
-        public TimeSpan Period { get; set; }
+        public ScheduleConfiguration Schedule { get; set; }
     }
 
     internal class InstanceConfiguration
