@@ -54,7 +54,7 @@ export default function EditorView() {
   );
   const allTopics = useMemo(
     () => Array.from(new Set(metricTopicList?.filter((t) => t.namespace == namespace)?.map((t) => t.topic) ?? [])),
-    [namespace]
+    [namespace, metricTopicList]
   );
   useEffect(() => setTopic(allTopics[0] ?? ""), [allTopics]);
   useEffect(() => {
