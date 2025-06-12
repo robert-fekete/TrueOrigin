@@ -1,9 +1,17 @@
-﻿using TrueOrigin.MetricsCollector.Configuration;
+﻿using Common.Primitives.Log;
+using TrueOrigin.MetricsCollector.Configuration;
 
 namespace TrueOrigin.MetricsCollector.Scheduling
 {
     internal class ScheduleFactory
     {
+        private readonly ILogger logger;
+
+        public ScheduleFactory(ILogger logger)
+        {
+            this.logger = logger;
+        }
+
         public Schedule Create(ScheduleConfiguration schedule)
         {
             return Create(schedule, DateTime.UtcNow);
@@ -23,6 +31,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling
                 start = start.Add(period);
             }
 
+            logger.LogDebug($"First collection at {start} (with loop of {period})");
             return new Schedule(start, period);
         }
 
