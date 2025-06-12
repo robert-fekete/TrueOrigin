@@ -1,5 +1,6 @@
 using Common.Core.Utils;
 using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Moq;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Catalog.Cache;
@@ -748,7 +749,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                 data = new MetricData(now, 1, "TestNS", "Metrics Client", "instance:Queue Size;type:default");
 
-                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None), ex =>
+                await ExceptionAssert.ThrowsException<OperationFailedException>(() => sut.Aggregate(data, BucketSize.Size1m, CancellationToken.None), ex =>
                 {
                     var expectedPrefix = "Failed to aggregate metric data";
                     Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));
@@ -781,7 +782,7 @@ namespace TrueOrigin.IntegrationTests.DataStore
 
                 var bucketSize = BucketSize.Size1m;
                 var ct = CancellationToken.None;
-                await AssertUtils.ThrowsException<OperationFailedException>(() => sut.Query("TestNS", "Metrics Client", now, now, bucketSize, Optional.Empty<PagingToken>(), 100, ct), ex =>
+                await ExceptionAssert.ThrowsException<OperationFailedException>(() => sut.Query("TestNS", "Metrics Client", now, now, bucketSize, Optional.Empty<PagingToken>(), 100, ct), ex =>
                 {
                     var expectedPrefix = "Failed to query metric data";
                     Assert.AreEqual(expectedPrefix, ex.Message.Substring(0, expectedPrefix.Length));

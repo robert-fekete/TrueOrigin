@@ -1,4 +1,5 @@
 ﻿using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Moq;
 using TrueOrigin.Core.Configuration;
 using TrueOrigin.Core.DataStore.LifeCycle;
@@ -6,7 +7,6 @@ using TrueOrigin.Core.DataStore.PathResolution;
 using TrueOrigin.Core.DataStore.Serialization;
 using TrueOrigin.Core.Exceptions;
 using TrueOrigin.Core.ObjectPool;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.Validation
 {
@@ -64,7 +64,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -79,7 +79,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -95,7 +95,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -111,7 +111,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -127,7 +127,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -143,7 +143,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -159,7 +159,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -175,7 +175,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -191,7 +191,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -207,7 +207,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -223,7 +223,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -239,7 +239,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -255,7 +255,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -271,7 +271,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -287,7 +287,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -303,7 +303,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -319,7 +319,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Header", ex.FilePart);
@@ -335,7 +335,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -353,7 +353,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -369,7 +369,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -385,7 +385,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -401,7 +401,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -417,7 +417,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -433,7 +433,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -449,7 +449,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -465,7 +465,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Sealed data", ex.FilePart);
@@ -481,7 +481,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Validation
             var segmentFileDate = new DateTime(2025, 05, 09, 0, 0, 0, DateTimeKind.Utc);
             var factory = CreateFactory();
 
-            AssertUtils.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
+            ExceptionAssert.ThrowsException<DataCorruptionException>(() => factory.GetSegmentFileObject(filePath, segmentFileDate), ex =>
             {
                 Assert.AreEqual("Segment file", ex.FileType);
                 Assert.AreEqual("Last bucket data", ex.FilePart);

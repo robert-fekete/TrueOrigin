@@ -1,15 +1,14 @@
 ﻿using Common.Primitives.Initializable;
 using Common.Primitives.Log;
+using Common.Test.Asserts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using System.Xml.Linq;
 using TrueOrigin.Core;
 using TrueOrigin.Core.Cache.DatabaseBacked;
 using TrueOrigin.Core.Catalog;
 using TrueOrigin.Core.Catalog.Cache;
 using TrueOrigin.Core.Catalog.Database.Component;
-using TrueOrigin.IntegrationTests.Helpers;
 
 namespace TrueOrigin.IntegrationTests.DataStore.Cache
 {
@@ -105,7 +104,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
                 (tempFolder, sut, var initializables) = CreateTopicCache();
                 await Initialize(initializables);
 
-                await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+                await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
                 {
                     Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
                 });
@@ -238,7 +237,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
                 (tempFolder, sut, var initializables) = CreateDimensionsCache();
                 await Initialize(initializables);
 
-                await AssertUtils.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
+                await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
                 {
                     Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
                 });
