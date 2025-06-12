@@ -29,7 +29,18 @@ namespace TrueOrigin.Core.InternalMetrics
                     break;
                 }
 
-                await metricsProcessor.Process(cancellationToken);
+                try
+                {
+                    await metricsProcessor.Process(cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Clean shutdown
+                }
+                catch (Exception ex)
+                {
+                    await logger.LogErrorAsync($"Unexpected exception while processing internal metrics", ex, cancellationToken);
+                }
             }
         }
     }

@@ -18,12 +18,19 @@ namespace TrueOrigin.MetricsCollector.Scheduling
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            var metrics = await collector.CollectMetrics(cancellationToken);
-            await logger.LogDebugAsync($"{collector.Name} collected {metrics.Count} metrics", cancellationToken);
-
-            foreach (var metric in metrics)
+            try
             {
-                await metricsService.Insert(metric, cancellationToken);
+                var metrics = await collector.CollectMetrics(cancellationToken);
+                await logger.LogDebugAsync($"{collector.Name} collected {metrics.Count} metrics", cancellationToken);
+
+                foreach (var metric in metrics.OrderBy(m => m.Timestamp))
+                {
+                    await metricsService.Insert(metric, cancellationToken);
+                }
+            }
+            catch (Exception ex)
+            {
+                await logger.LogErrorAsync($"Unexpected exception while collecting metrics", ex, cancellationToken);
             }
         }
     }

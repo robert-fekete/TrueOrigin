@@ -52,14 +52,25 @@ namespace TrueOrigin.MetricsCollector
             while(!cancellationToken.IsCancellationRequested)
             {
                 await Task.Delay(schedulingConfig.LoopTime, cancellationToken);
-                foreach(var task in tasks)
+                try
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    if (task.IsDue())
+                    foreach (var task in tasks)
                     {
-                        await task.Execute(cancellationToken);
+                        cancellationToken.ThrowIfCancellationRequested();
+
+                        if (task.IsDue())
+                        {
+                            await task.Execute(cancellationToken);
+                        }
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    // Clean shutdown
+                }
+                catch(Exception ex)
+                {
+                    await logger.LogErrorAsync($"Unexpected exception while scheduling tasks", ex, cancellationToken);
                 }
             }
         }
