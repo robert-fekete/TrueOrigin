@@ -158,7 +158,7 @@ namespace TrueOrigin.IntegrationTests.Client
 
             var metricsService = CreateService(storePath);
 
-            var fileProcessor = CreateProcessor(metricsService, busPath, true);
+            var fileProcessor = CreateProcessor(metricsService, busPath, true, $"{testNamespace}/{testTopic}");
 
             try
             {
@@ -174,6 +174,9 @@ namespace TrueOrigin.IntegrationTests.Client
                 backgroundService.Dispose();
 
                 // Process folders stops after first metrics, so for 4 metrics we need to call it 4 times
+                // Note: There are more metrics being emitted than the 4 test metrics. The mock is set up
+                // in a way to only fail for the test metrics. Each ProcessFolders should pick up X amount
+                // of other metrics + 1 test metric.
                 await fileProcessor.ProcessFolders(CancellationToken.None);
                 await fileProcessor.ProcessFolders(CancellationToken.None);
                 await fileProcessor.ProcessFolders(CancellationToken.None);
@@ -233,7 +236,7 @@ namespace TrueOrigin.IntegrationTests.Client
 
             var metricsService = CreateService(storePath);
 
-            var fileProcessor = CreateProcessor(metricsService, busPath, false);
+            var fileProcessor = CreateProcessor(metricsService, busPath);
 
             try
             {
@@ -306,14 +309,18 @@ namespace TrueOrigin.IntegrationTests.Client
 
             return service;
         }
+        private static FileProcessor CreateProcessor(IMetricsService service, string busPath)
+        {
+            return CreateProcessor(service, busPath, false, "");
+        }
 
-        private static FileProcessor CreateProcessor(IMetricsService service, string busPath, bool withError)
+        private static FileProcessor CreateProcessor(IMetricsService service, string busPath, bool withError, string matcher)
         {
             var logger = new Mock<ILogger>();
             var metricsClient = new Mock<IMetricsClient>();
             if (withError)
             {
-                logger.Setup(l => l.LogTraceAsync(It.Is<string>(s => s.StartsWith("Emitted data point")), It.IsAny<CancellationToken>())).Throws<IOException>();
+                logger.Setup(l => l.LogTraceAsync(It.Is<string>(s => s.StartsWith("Emitted data point") && s.Contains(matcher)), It.IsAny<CancellationToken>())).Throws<IOException>();
             }
             var config = new ServerConfig()
             {
