@@ -1,13 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Version>1.0.3</Version>
+        <Version>1.1.0</Version>
     </PropertyGroup>
 
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net7.0-windows</TargetFramework>
         <UseWPF>true</UseWPF>
+        <ApplicationIcon>TrueOrigin.ico</ApplicationIcon>
     </PropertyGroup>
+
+    <ItemGroup>
+      <Content Include="TrueOrigin.ico" />
+    </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
