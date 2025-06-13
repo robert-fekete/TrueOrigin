@@ -23,12 +23,9 @@
     <PackageReference Include="coverlet.collector" Version="3.2.0" />
     <PackageReference Include="RF.Common.Test" Version="0.1.1" />
   </ItemGroup>
-    <PropertyGroup>
-        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    </PropertyGroup>
+    
   <ItemGroup>
     <ProjectReference Include="..\TrueOrigin.MetricsCollector\TrueOrigin.MetricsCollector.csproj" />
-        <ProjectReference Include="..\TrueOrigin.Core\TrueOrigin.Core.csproj" />
   </ItemGroup>
 
 </Project>
