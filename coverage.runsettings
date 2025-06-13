@@ -6,22 +6,43 @@
   </RunConfiguration>
   <DataCollectionRunSettings>
     <DataCollectors>
-      <DataCollector friendlyName="xplat code coverage">
+      <DataCollector friendlyName="Code Coverage" uri="datacollector://Microsoft/CodeCoverage/2.0" assemblyQualifiedName="Microsoft.VisualStudio.Coverage.DynamicCoverageDataCollector, Microsoft.VisualStudio.TraceCollector">
         <Configuration>
           <!-- <Format>lcov</Format> -->
-          <IncludeTestAssembly>false</IncludeTestAssembly>
-          <ExcludeByAttribute>
-            <Exclude>System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute</Exclude>
-          </ExcludeByAttribute>
-          <!-- <ExcludeByFile>
-            <File>**/TrueOrigin.IntegrationTests/**/*.cs</File>
-          </ExcludeByFile>
-          <ExcludeByFile>
-            <File>**/TrueOrigin.Core.Tests/**/*.cs</File>
-          </ExcludeByFile>
-          <ExcludeByFile>
-            <File>**/TrueOrigin.MetricsCollector.Tests/**/*.cs</File>
-          </ExcludeByFile> -->
+          <Format>cobertura</Format>
+          <IncludeTestAssembly>False</IncludeTestAssembly>
+          <CodeCoverage>
+            <!-- https://github.com/microsoft/codecoverage/blob/main/docs/configuration.md#example -->
+            <Attributes>
+              <Exclude>
+                <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+              </Exclude>
+            </Attributes>
+            <Sources>
+              <Exclude>
+                <Source>.*\\TrueOrigin.MetricsCollector.Tests\\.*</Source>
+                <Source>.*\\TrueOrigin.Core.Tests\\.*</Source>
+                <Source>.*\\TrueOrigin.IntegrationTests\\.*</Source>
+                <Source>.*\\Common\\Submodules\\.*</Source>
+              </Exclude>
+            </Sources>
+            <Functions>
+              <Exclude>
+                <Function>.*\.ToString.*</Function>
+                <Function>^Moq.*</Function>
+                <!-- <Function>^std::.*</Function>
+                <Function>^ATL::.*</Function>
+                <Function>.*::__GetTestMethodInfo.*</Function>
+                <Function>^Microsoft::VisualStudio::CppCodeCoverageFramework::.*</Function>
+                <Function>^Microsoft::VisualStudio::CppUnitTestFramework::.*</Function> -->
+              </Exclude>
+            </Functions>
+            <!-- <CompanyNames>
+              <Exclude>
+                <CompanyName>.*microsoft.*</CompanyName>
+              </Exclude>
+            </CompanyNames> -->
+          </CodeCoverage>
         </Configuration>
       </DataCollector>
     </DataCollectors>
