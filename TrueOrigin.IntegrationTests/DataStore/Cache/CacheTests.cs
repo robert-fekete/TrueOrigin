@@ -303,7 +303,7 @@ namespace TrueOrigin.IntegrationTests.DataStore.Cache
         private static (CatalogService, ILogger, IEnumerable<IInitializable>) CreateCatalogService(string dbPath)
         {
             var config = new ConfigurationBuilder()
-                            .AddInMemoryCollection(new Dictionary<string, string>
+                            .AddInMemoryCollection(new Dictionary<string, string?>
                             {
                                 {"Test:Database:Path", dbPath},
                                 {"Test:Database:AutoCreateTables", "true"},
