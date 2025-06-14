@@ -6,8 +6,18 @@ namespace TrueOrigin.IntegrationTests.Helpers
     {
         private readonly Dictionary<(string, string), TopicEntry> topics = new();
         private readonly Dictionary<(long, string), DimensionsEntry> dimensions = new();
-
+        private readonly bool withDelay;
         private long id = 0;
+
+        public InMemoryCatalogService()
+            :this(false)
+        { }
+
+        public InMemoryCatalogService(bool withDelay)
+        {
+            this.withDelay = withDelay;
+        }
+
         public Task<DimensionsEntry> CreateDimensions(long topicId, string dimensions, CancellationToken cancellationToken)
         {
             var key = (topicId, dimensions);
@@ -40,9 +50,17 @@ namespace TrueOrigin.IntegrationTests.Helpers
             return Task.FromResult<IEnumerable<TopicEntry>>(topics.Values);
         }
 
-        public Task<DimensionsEntry?> GetDimensions(long id, CancellationToken cancellationToken)
+        public async Task<DimensionsEntry?> GetDimensions(long id, CancellationToken cancellationToken)
         {
-            return Task.FromResult(dimensions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault());
+            if (withDelay)
+            {
+                await Task.Delay(1000, cancellationToken);
+                return await Task.Run(() =>  dimensions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault(), cancellationToken);
+            }
+            else
+            {
+                return dimensions.Where(kvp => kvp.Value.Id == id).Select(kvp => kvp.Value).FirstOrDefault();
+            }
         }
 
         public Task<TopicEntry?> GetTopic(long id, CancellationToken cancellationToken)
