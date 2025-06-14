@@ -112,8 +112,8 @@ namespace TrueOrigin.Core.DataStore
                                                                                 pageSize - results.Count,
                                                                                 cancellationToken);
                     foreach(var aggregator in aggregators) 
-                    { 
-
+                    {
+                        await logger.LogDebugAsync($"Fetching dimension for {aggregator.DimensionsId}", cancellationToken);
                         (var topicId, var dimensions) = await dimensionsCache.GetValue(aggregator.DimensionsId, cancellationToken);
                         var dataPoint = aggregator.ToDataPoint(@namespace, topic, dimensions, timeConverter.GetAveragingUnit(bucketSize));
 
