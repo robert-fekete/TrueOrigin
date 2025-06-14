@@ -54,7 +54,7 @@ const prodDashboardConfig = {
         }
       },
       {
-        aggregation: "average",
+        aggregation: "max",
         selection: {
           id: 14,
           dimensionIds: [
