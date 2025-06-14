@@ -170,7 +170,7 @@ namespace TrueOrigin.Core.Tests.Cache.DatabaseBacked
                 await Task.Yield(); // Need to give control back, so we don't wait here
                 endDelay.WaitOne();
                 var value = await Task.Run(() => new TestCacheEntry(id, expectedValues[index++]), ct);
-                callCount++;
+                Interlocked.Increment(ref callCount);
                 return value;
             });
 
@@ -216,7 +216,7 @@ namespace TrueOrigin.Core.Tests.Cache.DatabaseBacked
                 await Task.Yield(); // Need to give control back, so we don't wait here
                 endDelay.Wait();
                 var value = await Task.Run(() => new TestCacheEntry(id, 'a'), ct);
-                callCount++;
+                Interlocked.Increment(ref callCount);
                 return value;
             }, logInfo: async () =>
             {

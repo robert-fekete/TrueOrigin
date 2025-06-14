@@ -38,7 +38,31 @@ namespace TrueOrigin.Core.Cache.DatabaseBacked
                 return new Lazy<Task<TValue>>(() => CreateEntry(k, cancellationToken), LazyThreadSafetyMode.ExecutionAndPublication);
             });
 
-            return await value.Value;
+            if (!value.Value.IsCompleted || value.Value.IsCompletedSuccessfully)
+            {
+                return await value.Value;
+            }
+
+            await logger.LogInfoAsync($"Previous task was cancelled for {key} in {name} write through cache. Re-creating entry", cancellationToken);
+            var newValue = new Lazy<Task<TValue>>(() => CreateEntry(key, cancellationToken), LazyThreadSafetyMode.ExecutionAndPublication);
+            if (keyToValue.TryUpdate(key, newValue, value))
+            {
+                await logger.LogInfoAsync($"Re-created entry for {key} successfully", cancellationToken);
+                return await newValue.Value;
+            }
+            else
+            {
+                await logger.LogInfoAsync($"Failed to update entry for {key}. There was probably a race condition", cancellationToken);
+                if (keyToValue.TryGetValue(key, out var oldNewValue))
+                {
+                    await logger.LogInfoAsync($"Returning entry for {key}", cancellationToken);
+                    return await oldNewValue.Value;
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Key {key} is not present in {name} write through cache, after failing to update a cancelled task");
+                }
+            }
         }
 
         private async Task<TValue> CreateEntry(TKey key, CancellationToken cancellationToken)
