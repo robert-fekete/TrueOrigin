@@ -25,6 +25,7 @@ namespace TrueOrigin.MetricsCollector.Scheduling
 
                 foreach (var metric in metrics.OrderBy(m => m.Timestamp))
                 {
+                    await logger.LogDebugAsync($"{metric}", cancellationToken);
                     await metricsService.Insert(metric, cancellationToken);
                 }
             }
