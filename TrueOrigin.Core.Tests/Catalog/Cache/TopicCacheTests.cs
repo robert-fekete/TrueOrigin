@@ -73,6 +73,7 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
         {
             var logger = new Mock<ILogger>();
             var catalogService = new Mock<ICatalogService>();
+            catalogService.Setup(c => c.GetTopic(It.Is<long>(l => l == 42), It.IsAny<CancellationToken>())).Returns(async () => { await Task.Delay(1000); return null; });
 
             var sut = new TopicCache(catalogService.Object, logger.Object);
             await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>

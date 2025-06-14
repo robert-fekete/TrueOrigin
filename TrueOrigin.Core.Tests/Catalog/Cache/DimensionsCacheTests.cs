@@ -74,11 +74,11 @@ namespace TrueOrigin.Core.Tests.Catalog.Cache
             var logger = new Mock<ILogger>();
             var catalogService = new Mock<ICatalogService>();
 
+            catalogService.Setup(c => c.GetDimensions(It.Is<long>(l => l == 42), It.IsAny<CancellationToken>())).Returns(async () => { await Task.Delay(1000); return null; });
             var sut = new DimensionsCache(catalogService.Object, logger.Object);
-            await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None), ex =>
-            {
-                Assert.AreEqual("Entry with ID 42 is not in the DB", ex.Message);
-            });
+            await ExceptionAssert.ThrowsException<EntryNotFoundException>(async () => await sut.GetValue(42L, CancellationToken.None),
+                                                                          "Entry with ID 42 is not in the DB");
+
             catalogService.Verify(c => c.GetDimensions(It.Is<long>(l => l == 42), It.IsAny<CancellationToken>()), Times.Once());
         }
 
