@@ -11,8 +11,11 @@
 
   <ItemGroup>
     <Compile Remove="coveragereport\**" />
+    <Compile Remove="TestResults\**" />
     <EmbeddedResource Remove="coveragereport\**" />
+    <EmbeddedResource Remove="TestResults\**" />
     <None Remove="coveragereport\**" />
+    <None Remove="TestResults\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +29,12 @@
     
   <ItemGroup>
     <ProjectReference Include="..\TrueOrigin.MetricsCollector\TrueOrigin.MetricsCollector.csproj" />
+  </ItemGroup>
+    
+  <ItemGroup>
+    <None Update="TestData\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

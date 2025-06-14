@@ -28,17 +28,20 @@ namespace TrueOrigin.MetricsCollector.Collectors
         }
 
         public string Name => metricDescription.Name;
-
         public async Task<IReadOnlyCollection<MetricData>> CollectMetrics(CancellationToken cancellationToken)
         {
+            return await CollectMetrics(DateTime.UtcNow, cancellationToken);
+        }
+
+        public async Task<IReadOnlyCollection<MetricData>> CollectMetrics(DateTime utcNow, CancellationToken cancellationToken)
+        {
             var result = new List<MetricData>();
-            var now = DateTime.UtcNow;
             foreach (var instance in instances)
             {
                 try
                 {
                     await logger.LogInfoAsync($"Checking error log messages for '{instance.Dimension}'...", cancellationToken);
-                    var metrics = await CollectErrorMetrics(instance.Dimension, instance.Value, now, cancellationToken);
+                    var metrics = await CollectErrorMetrics(instance.Dimension, instance.Value, utcNow, cancellationToken);
 
                     result.AddRange(metrics);
                 }
@@ -118,7 +121,7 @@ namespace TrueOrigin.MetricsCollector.Collectors
             foreach(var line in lines)
             {
                 var rawDate = line.Substring(0, 17);
-                if (!DateTime.TryParseExact(rawDate, "MM/dd/yy HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var timestamp))
+                if (!DateTime.TryParseExact(rawDate, "MM/dd/yy HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
                 {
                     continue;
                 }
@@ -131,23 +134,14 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 {
                     break;
                 }
-                if (timestamp >= nextBucket)
+                while (timestamp >= nextBucket)
                 {
-                    if (warnings > 0)
-                    {
-                        result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
-                    }
-                    if(errors > 0)
-                    {
-                        result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
-                    }
+                    result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
+                    result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
                     warnings = 0;
                     errors = 0;
-                    while (timestamp >= nextBucket)
-                    {
-                        iter = iter.AddHours(1);
-                        nextBucket = iter.AddHours(1);
-                    }
+                    iter = iter.AddHours(1);
+                    nextBucket = iter.AddHours(1);
                 }
 
                 if (line.Contains("[Warning]"))
@@ -160,14 +154,8 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 }
             }
 
-            if (warnings > 0)
-            {
-                result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
-            }
-            if (errors > 0)
-            {
-                result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
-            }
+            result.Add(new MetricData(iter, warnings, metricDescription.Namespace, metricDescription.Name, warningDimensions));
+            result.Add(new MetricData(iter, errors, metricDescription.Namespace, metricDescription.Name, errorDimensions));
 
             return result;
         }
