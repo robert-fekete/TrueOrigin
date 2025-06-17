@@ -13,7 +13,7 @@ import MetricsClient from "@/models/metrics/MetricsClient";
 import MetricSelection from "./MetricSelection";
 import MetricData from "@/models/metrics/MetricData";
 import MetricQuery from "@/models/metrics/MetricQuery";
-import { format } from "date-fns";
+import { toZonedTime, format } from "date-fns-tz";
 import { Resolution } from "@/models/metrics/Resolution";
 import { Aggregation } from "@/models/metrics/Aggregation";
 import MetricDescription from "./MetricDescription";
@@ -206,10 +206,11 @@ export function MetricsView({
 
   function formatLabel(milliseconds: number): string {
     const date = new Date(milliseconds);
+    const utc = toZonedTime(date, "UTC");
     if (date.getHours() == 0 && date.getMinutes() == 0) {
-      return format(date, "yyyy/MM/dd");
+      return format(utc, "yyyy/MM/dd", { timeZone: "UTC" });
     } else {
-      return format(date, "yyyy/MM/dd HH:mm");
+      return format(utc, "yyyy/MM/dd HH:mm", { timeZone: "UTC" });
     }
   }
 
@@ -260,6 +261,7 @@ export function MetricsView({
         const res = await client.fetchMetrics(query, controller.signal);
         //console.log(res);
         setRawData(res);
+        console.log(res);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
           return;

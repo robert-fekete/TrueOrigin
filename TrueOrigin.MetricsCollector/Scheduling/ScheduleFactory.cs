@@ -17,16 +17,16 @@ namespace TrueOrigin.MetricsCollector.Scheduling
             return Create(schedule, DateTime.UtcNow);
         }
 
-        internal Schedule Create(ScheduleConfiguration schedule, DateTime now)
+        internal Schedule Create(ScheduleConfiguration schedule, DateTime utcNow)
         {
             ThrowIfInvalid(schedule);
 
             var period = ParsePeriod(schedule.Period!);
-            var time = ParseTime(schedule.Time, period, now);
-            var date = ParseDate(schedule.Date, period, time, now);
+            var time = ParseTime(schedule.Time, period, utcNow);
+            var date = ParseDate(schedule.Date, period, time, utcNow);
 
-            var start = new DateTime(date.Ticks + time.Ticks);
-            if (start < now)
+            var start = new DateTime(date.Ticks + time.Ticks, DateTimeKind.Utc);
+            if (start < utcNow)
             {
                 start = start.Add(period);
             }
