@@ -121,7 +121,7 @@ namespace TrueOrigin.MetricsCollector.Collectors
             foreach(var line in lines)
             {
                 var rawDate = line.Substring(0, 17);
-                if (!DateTime.TryParseExact(rawDate, "MM/dd/yy HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
+                if (!DateTime.TryParseExact(rawDate, "MM/dd/yy HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var timestamp))
                 {
                     continue;
                 }
@@ -130,7 +130,7 @@ namespace TrueOrigin.MetricsCollector.Collectors
                 {
                     continue;
                 }
-                if (timestamp > end)
+                if (timestamp >= end)
                 {
                     break;
                 }
