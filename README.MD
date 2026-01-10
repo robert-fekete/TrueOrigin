@@ -14,7 +14,7 @@ Each datapoint has a Namespace, a Topic and zero or more dimensions.
 
 **Dimensions**: If needed, you can differentiate data within a topic using dimensions. In case of log errors a dimension could be the log level (`level: warning`, `level: error`), the type of the log message (`type: audit`) or the class/component the log is comming from (`name: archiver`, `name: user_service`)
 
-# Resolution and Aggregates
+# Resolution and Aggregation
 
 The data can be viewed in the following resolutions:
 
@@ -24,7 +24,7 @@ The data can be viewed in the following resolutions:
 - 12 hours
 - 1 day
 
-The following aggregates are available for the selected resolution:
+The following aggregation strategy are available for the selected resolution:
 
 - Min
 - Max
@@ -51,7 +51,7 @@ In the Editor view, the user can explore the data for the namespace and topic th
 
 # Dashboard
 
-In the Dashboard view, the user can explore one of the dashboards they set up. The aggregate (sum/avg/etc.) is selected for each graph when the dashboard is created, but the time range and resolution can be changed for each dashboard. For both the time range and resolution a default value is configured for the most common use case.
+In the Dashboard view, the user can explore one of the dashboards they set up. The aggregation (sum/avg/etc.) is selected for each graph when the dashboard is created, but the time range and resolution can be changed for each dashboard. For both the time range and resolution a default value is configured for the most common use case.
 
 Example:
 [![Dashboard 1](screenshots/dashboard1.png)](screenshots/dashboard1.png)
