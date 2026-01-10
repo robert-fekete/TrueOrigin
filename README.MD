@@ -2,7 +2,7 @@
 
 True Origin is a metric service that can collect various user defined metrics and display them on dashboards.
 
-With True Origin I can abstract away the data gathering and metrics from my services and I can add independent monitors (e.g. disk space) without doing redundant work.
+With True Origin you can abstract away the data gathering and metrics from your services and you can create independent monitors (e.g. disk space) without doing redundant work.
 
 # Schema
 
